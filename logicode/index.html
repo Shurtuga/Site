@@ -657,7 +657,7 @@ function lesson(){
  }
  if(mode!=='idle'){
  heading='Наблюдение'
- text='В красной зоне R становится равным 1. Зелёные дорожки показывают, куда идёт сигнал. Для правок нажмите «Сброс».'
+ text='В красной зоне R становится равным 1. Зелёные дорожки показывают, куда идёт сигнал. Схему можно менять сразу.'
  }else{
  if(!gate){
  target=tool==='NOT'?null:document.querySelector('[data-gate="NOT"]')
@@ -714,9 +714,12 @@ put('keys',m.inputs.filter(k=>/^[KS]/.test(k)).map(k=>'<button data-key="'+k[1]+
 $('note').textContent=m.info||'Зелёный сигнал — 1, серый — 0. Для справки наведите курсор на датчик или элемент.'
 reset();window.scrollTo(0,0)}
 function hint(){
-let tips=idx===0?['Слева датчики, справа команды. Соедините кружки двумя нажатиями. Зелёный цвет означает 1, серый — 0.','Если запутались, нажмите «Сброс», затем «Очистить». Пройдите пять шагов над игровым полем.']:m.h
+let tips=idx===0?['Слева датчики, справа команды. Соедините кружки двумя нажатиями. Зелёный цвет означает 1, серый — 0.','Если запутались, нажмите «Очистить». Пройдите пять шагов над игровым полем.']:m.h
 $('hint').textContent=tips[hIndex++];$('nextHint').disabled=hIndex>=tips.length}
-function reset(){mode='idle';state=init();historySteps=[];acc=0;keys.clear();from=null;tool=selected='';drag=null;render()}
+function rewindAttempt(){
+ mode='idle';state=init();historySteps=[];acc=0;keys.clear()
+}
+function reset(){rewindAttempt();from=null;tool=selected='';drag=null;render()}
 const scale={world:1,big:1}
 function zoom(id,delta){
 let el=$(id),before=scale[id],v=scale[id]=delta?Math.max(1,Math.min(3,before+delta)):1
@@ -740,9 +743,8 @@ $('status').textContent=mode==='run'?'● В движении':mode==='pause'?'�
 $('sensors').hidden=!(m.zones||m.inputs.some(k=>k.startsWith('W')||'news'.includes(k)))
 $('sensors').classList.toggle('sel',zones)
 put('tools',(m.g||[]).map(k=>'<button data-gate="'+k+'" draggable="true" class="'+(k===tool?'sel':'')+'">'+label(k)+'</button>').join('')+'<span class="mono">'+(m.max?c.nodes.length+'/'+m.max:'Прямые соединения')+'</span><button class="push" title="Отмена" onclick="back()">↶</button><button title="Повтор" onclick="back(true)">↷</button><button onclick="removeSel()">Удалить</button><button onclick="clearBoard()">Очистить</button>')
-for(let b of $('tools').querySelectorAll('button'))b.disabled=mode!=='idle'
-$('run').disabled=mode==='run';$('pause').disabled=mode!=='run'
-$('msg').textContent=mode!=='idle'?'Для редактирования нажмите «Сброс».':tool?'Щёлкните на сетке, чтобы разместить '+label(tool):m.max?'Соедините датчики с командами и испытайте схему.':'Соедините два контакта щелчками или протяните провод.'
+$('run').textContent=mode==='pause'&&!state.won?'▶ Продолжить':'▶ Запуск';$('run').disabled=mode==='run';$('pause').disabled=mode!=='run'
+$('msg').textContent=tool?'Щёлкните на сетке, чтобы разместить '+label(tool):mode!=='idle'?'Можно править схему сразу. После изменения робот вернётся на старт.':m.max?'Соедините датчики с командами и испытайте схему.':'Соедините два контакта щелчками или протяните провод.'
 draw()}
 function draw(){
 for(let b of $('keys').children){let k=b.dataset.key;b.disabled=mode!=='run';b.classList.toggle('sel',!!state.sw[k]||keys.has(k))}
@@ -752,18 +754,25 @@ $(id).style.setProperty('--zoom',scale[id]*100+'%')
 $(id+'Pct').textContent=scale[id]*100+'%'}
 $('fill').style.width=state.f+'%';$('fill').style.background=vcol(state.f<25?'warm':'on');$('fuel').textContent=Math.ceil(state.f)+'%'
 $('time').textContent=(state.t/100).toFixed(2)+' с'+(m.cells?' · Собрано '+(m.cells.length-state.cells.length)+'/'+m.cells.length:'')}
-function change(fn){if(mode!='idle')return
+function change(fn){
 let old=copy(c)
-try{fn();signals();undo.push(old);redo=[];save()}catch(e){c=data().c=old;note(e.message)}
+try{
+ fn();signals()
+ if(JSON.stringify(old)!==JSON.stringify(c)){
+ undo.push(old);redo=[]
+ if(mode!=='idle')rewindAttempt()
+ save()
+ }
+}catch(e){c=data().c=old;note(e.message)}
 from=null;selected='';render()}
-function back(f=false){let a=f?redo:undo;if(mode!='idle'||!a.length)return;(f?undo:redo).push(c);c=data().c=a.pop();from=null;selected='';save();render()}
+function back(f=false){let a=f?redo:undo;if(!a.length||drag)return;(f?undo:redo).push(c);c=data().c=a.pop();save();reset()}
 function removeSel(id=selected){if(!id)return;change(()=>{let gone=new Set([id]);c.nodes=c.nodes.filter(n=>n.id!==id)
 c.links=c.links.filter(l=>{if(gone.has(l.parent)||l.a===id||l.b===id||l.b===id+'a'||l.b===id+'b'){gone.add(l.b);return false}return true})})}
 function setDelay(id,t){closeDlg();change(()=>{c.nodes.find(n=>n.id===id).delay=t})}
 function clearBoard(){change(()=>{c.nodes=[];c.links=[]})}
 function note(t){setTimeout(()=>{$('msg').textContent=t;$('msg').classList.add('warning')},0)}
 function snap(x,y){return {x:Math.min(792,Math.max(168,Math.round((x-8)/16)*16+8)),y:Math.min(488,Math.max(40,Math.round((y-8)/16)*16+8))}}
-function add(k,x,y){if(!m.g?.includes(k)||mode!='idle')return
+function add(k,x,y){if(!m.g?.includes(k))return
 tool='';change(()=>{if(c.nodes.length>=m.max)throw Error('Достигнут лимит элементов')
 c.nodes.push({id:'g'+Date.now()+'_'+serial++,k,...snap(x,y)})})}
 function sink(id){return id[0]==='o'||id[0]==='g'&&/[ab]$/.test(id)}
@@ -780,10 +789,13 @@ function branch(id,x,y){
 routeBoard()
 return {a:c.links.find(l=>l.b===id).a,parent:id,branch:project(traces.get(id),x,y)}}
 area.onpointerdown=e=>{
-if(mode==='run'&&port(e.target)?.startsWith('iS'))toggleSwitch(port(e.target).slice(2))
-if(mode!=='idle'||e.button!==0)return
+if(e.button!==0)return
+if(mode==='run'&&e.target.closest('[data-port]')?.dataset.port.startsWith('iS')){
+ toggleSwitch(port(e.target).slice(2));return
+}
 let [x,y]=point(e),id=port(e.target),w=wire(e.target),n=e.target.closest('[data-node]')?.dataset.node,mid=e.target.dataset.mid
 if(tool){add(tool,x,y);return}
+if(id||w||n||mid)pauseRun()
 let p=id?{a:id}:w?branch(w,x,y):null
 drag={x,y,p,w,n,mid,old:copy(c)}
 if(!p&&!n&&!mid){selected='';from=null;drag=null;render();return}
@@ -801,14 +813,18 @@ let d=drag;drag=null
 let el=document.elementFromPoint(e.clientX,e.clientY),end=port(el),w=wire(el)
 if(d.n&&!d.moved&&c.nodes.find(n=>n.id===d.n)?.k==='DELAY'){
 dialog('Задержка, с','<p>Выберите длительность</p>'+delays.map(t=>'<button onclick="setDelay(\''+d.n+'\','+t+')">'+t/100+'</button>').join(''));return}
-if(d.n||d.mid){selected=d.n||d.mid;from=null;if(d.moved){for(let l of c.links)if(l.parent)l.branch=traces.get(l.b)[0];undo.push(d.old);redo=[];save()}}
+if(d.n||d.mid){selected=d.n||d.mid;from=null;if(d.moved&&JSON.stringify(d.old)!==JSON.stringify(c)){
+for(let l of c.links)if(l.parent)l.branch=traces.get(l.b)[0]
+undo.push(d.old);redo=[];save()
+if(mode!=='idle'){rewindAttempt();render();return}
+}}
 else if(d.p){if(end&&end!==d.p.a){from=d.p;connect({a:end})}
 else if(w&&!d.w){from=d.p;connect(branch(w,...point(e)))}
 else {selected=d.w||'';connect(d.p);if(from)$('msg').textContent=d.w?'Выберите свободный вход для ответвления или удалите провод.':'Выберите второй контакт. Для отмены нажмите на пустое место.'}}
 draw()}
 area.onpointercancel=()=>{if(drag){c=data().c=drag.old;drag=null;draw()}}
 area.oncontextmenu=e=>{{e.preventDefault();removeSel(wire(e.target)||e.target.closest('[data-node]')?.dataset.node||'')}}
-$('tools').onclick=e=>{let k=e.target.dataset.gate;if(k){tool=k===tool?'':k;from=null;render()}}
+$('tools').onclick=e=>{let k=e.target.dataset.gate;if(k){pauseRun();tool=k===tool?'':k;from=null;render()}}
 $('tools').ondragstart=e=>{if(e.target.dataset.gate)e.dataTransfer.setData('text/plain',e.target.dataset.gate)}
 area.ondragover=e=>e.preventDefault()
 area.ondrop=e=>{e.preventDefault();add(e.dataTransfer.getData('text/plain'),...point(e))}
@@ -819,7 +835,7 @@ const arrows={ArrowUp:'↑',ArrowDown:'↓',ArrowLeft:'←',ArrowRight:'→'}
 onkeydown=e=>{if(idx<0||$('dlg').open)return
 if(!e.repeat&&/^[1-4]$/.test(e.key))toggleSwitch(e.key)
 if(mode==='run'&&arrows[e.key]){keys.add(arrows[e.key]);e.preventDefault()}
-if(mode==='idle'){if(e.key==='Delete')removeSel()
+if(!drag){if(e.key==='Delete')removeSel()
 if(e.ctrlKey&&['KeyZ','KeyY'].includes(e.code)){e.preventDefault();back(e.code==='KeyY')}
 if(e.key==='Escape'){from=null;tool=selected='';render()}}}
 onkeyup=e=>keys.delete(arrows[e.key])
@@ -849,7 +865,7 @@ function dialog(title,html){pauseRun();put('dlg','<h2>'+title+'</h2>'+html);$('d
 function closeDlg(){$('dlg').close()}
 const closeButton='<button onclick="closeDlg()">Закрыть</button>'
 function settings(){dialog('Настройки','<p>Оформление и обозначения</p><p><button onclick="db.dark=document.body.classList.toggle(\'dark\');save()">Сменить тему</button></p><p><select id="lang" onchange="db.notation=notation=+this.value;save();render()"><option value="0">AND, OR, NOT</option><option value="1">И, ИЛИ, НЕ</option><option value="2">&amp;, ≥1, 1○</option></select></p>'+closeButton);$('lang').value=notation}
-function help(){dialog('Как управлять роботом','<p>Соберите все батарейки и коснитесь дока. Подходит любая работающая схема в пределах лимита. Звезда отмечает решение, которое уложилось в целевое число элементов.</p><p>Датчики слева, команды справа. Зелёный означает 1, серый — 0. Соедините контакты двумя щелчками или перетаскиванием. Выберите дорожку и свободный вход для ответвления. Точка означает соединение, пересечение без точки — независимые сигналы. Потяните синий квадрат влево или вправо, чтобы сместить изгиб. Удаление — правой кнопкой или клавишей Delete.</p><p>Нажмите «Запуск», чтобы испытать схему, и «Сброс» для правки. Смена команды не гасит инерцию. Ранец J расходует 30% запаса за секунду, каждый воздушный двигатель — 6,5%. Тяга противоположных двигателей компенсируется.</p><p>Датчик цвета смотрит на центр робота. Жёлтый даёт RG, фиолетовый RB, голубой GB, белый RGB. Для просмотра зоны чувствительности используйте «Датчики».</p>'+closeButton)}
+function help(){dialog('Как управлять роботом','<p>Соберите все батарейки и коснитесь дока. Подходит любая работающая схема в пределах лимита. Звезда отмечает решение, которое уложилось в целевое число элементов.</p><p>Датчики слева, команды справа. Зелёный означает 1, серый — 0. Соедините контакты двумя щелчками или перетаскиванием. Выберите дорожку и свободный вход для ответвления. Точка означает соединение, пересечение без точки — независимые сигналы. Потяните синий квадрат влево или вправо, чтобы сместить изгиб. Удаление — правой кнопкой или клавишей Delete.</p><p>Нажмите «Запуск», чтобы испытать схему. Выбор элемента или дорожки ставит игру на паузу. После правки робот вернётся на старт автоматически. «Сброс» возвращает его на старт без правок. Смена команды не гасит инерцию. Ранец J расходует 30% запаса за секунду, каждый воздушный двигатель — 6,5%. Тяга противоположных двигателей компенсируется.</p><p>Датчик цвета смотрит на центр робота. Жёлтый даёт RG, фиолетовый RB, голубой GB, белый RGB. Для просмотра зоны чувствительности используйте «Датчики».</p>'+closeButton)}
 function download(file,str){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([str],{type:'text/plain;charset=utf-8'}));a.download=file;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
 function saveFile(){download('LogiCode.json',JSON.stringify({version:4,db}))}
 function report(){dialog('Отчёт CSV','<form id="form"><p>Имя <input required><br>Фамилия <input required><br>Класс <input required></p><button>Скачать</button></form>'+closeButton)

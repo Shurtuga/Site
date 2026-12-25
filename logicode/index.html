@@ -146,7 +146,7 @@ body:has(article.enlarged){overflow:hidden}
  }
  #level #top{display:flex;flex-wrap:nowrap;gap:6px;min-width:0;padding:0;border:0}
  #level #ttl{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0;font-size:15px}
- #level #top .row,#level #brief,#level #hint,#level #note,#level #goal,#level #grip,#level #foldLesson,#level #speedLabel{display:none}
+ #level #top .row,#level #brief,#level #hint,#level #note,#level #goal,#level #foldLesson,#level #speedLabel{display:none}
  #level #phoneTask{display:block;margin-left:auto}
  #level #top button,#level #guide button,#level #desk button,#level footer :is(button,select){min-height:var(--tap);padding:3px 7px;font-size:13px;white-space:nowrap}
  #level #top button{flex:none}
@@ -154,7 +154,12 @@ body:has(article.enlarged){overflow:hidden}
  #level #lessonTitle{font-size:12px}
  #level #lessonText{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
  #level #explain{grid-column:2;grid-row:1/3}
- #level #desk{flex:1;display:grid;min-height:0;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,calc(52.5% - var(--tap) - 7px)) minmax(0,1fr);gap:var(--gap)}
+ #level #desk{flex:1;display:grid;min-height:0;grid-template-columns:minmax(0,1fr);--axis:rows;--handle:18px;grid-template-rows:var(--field-size,43%) var(--handle) minmax(0,1fr);gap:0}
+ #level #desk #grip{display:block;position:relative;min-width:0;min-height:0;padding:0;cursor:row-resize;touch-action:none;user-select:none;z-index:2;background:none}
+ #level #desk #grip span{display:none}
+ #level #grip:before{inset:50% auto auto 50%;transform:translate(-50%,-50%);width:64px;height:5px;border:none;background:var(--wire)}
+ #level #grip:after{content:"";position:absolute;inset:-9px 22%}
+ #level #grip.held:before,#level #grip:focus-visible:before{background:var(--blue)}
  #level #desk article:not(.enlarged){min-height:0;position:relative;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:var(--head) minmax(0,1fr)}
  #level #desk article:first-child{grid-template-columns:minmax(0,1fr) auto}
  #level #desk article:first-child .panelhead{grid-area:1/2;font-size:0;gap:3px}
@@ -203,7 +208,17 @@ body:has(article.enlarged){overflow:hidden}
   #level footer #run:before{content:"▶";font-size:16px}
  }
  @media(orientation:landscape) and (min-width:520px){
-  #level #desk{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+  #level #desk{--axis:columns;grid-template-columns:var(--field-size,48%) var(--handle) minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+  #level #desk #grip{cursor:col-resize}
+  #level #grip:before{width:5px;height:56px}
+  #level #grip:after{inset:22% -8px}
+  #level #desk article{container-type:inline-size}
+  @container(max-width:349px){
+   #level #desk #bar,#level #desk #editorTitle{display:none}
+   #level #desk #tools .toolRow{gap:2px}
+   #level #desk #tools button{min-width:30px;font-size:11px}
+   #level #desk .panelhead button{min-width:30px;padding:2px 3px}
+  }
   #level #desk article:first-child{grid-template-rows:var(--head) minmax(0,1fr)}
   #level footer :is(button,select){flex:0 1 auto}
   #level footer #time{margin-left:auto}
@@ -234,6 +249,12 @@ body:has(article.enlarged){overflow:hidden}
  #level #desk .panelhead button,#level #desk #tools button,#level #desk #sensors{padding-block:0}
  #level #desk article:first-child nav,#level #desk .panelhead{min-height:0}
 }
+#big.fillTall svg{height:100%}
+#big.fillWide svg{width:100%}
+@media(max-height:530px) and (orientation:portrait){
+ #level #desk{--handle:12px}
+ #level #grip:before{height:4px}
+}
 </style>
 <body><header><b class="logo" onclick="home()"><svg style="width:34px" viewBox="0 0 34 34"><rect width="34" height="34" rx="6" fill="var(--blue)"/><path d="M4 10h8v14h18M4 24h4M16 10h8" stroke="var(--paper)" stroke-width="2.5" fill="none"/><circle cx="25" cy="10" r="4" fill="var(--paper)"/></svg>LogiCode</b><label class="minor"> / ИСПЫТАТЕЛЬНАЯ ЛАБОРАТОРИЯ</label><div class="push row"><button id="oldSave" hidden title="Скачать прогресс прежней кампании">Прежний прогресс</button><button onclick="saveFile()">Экспорт</button><button onclick="$('file').click()">Импорт</button><input id="file" type="file" accept=".json" hidden><button onclick="report()">CSV</button><button onclick="help()">Справка</button><button title="Настройки" onclick="settings()">⚙</button></div></header>
 <main><section id="home"></section>
@@ -245,7 +266,7 @@ body:has(article.enlarged){overflow:hidden}
 <article><div class="panelhead">Игровое поле <span id="status"></span><button class="push" title="Уменьшить поле" onclick="zoom('world',-.25)">−</button><button id="worldPct" title="Вписать поле" onclick="zoom('world',0)">100%</button><button title="Увеличить поле" onclick="zoom('world',.25)">+</button></div>
 <nav><label>ТОПЛИВО</label><div id="bar"><div id="fill"></div></div><b id="fuel"></b><button id="sensors" class="push" onclick="zones=!zones;render()">Датчики</button></nav>
 <div class="viewport" id="world"></div><div id="goal" class="info"></div></article>
-<button id="grip" title="Перетащите для изменения ширины. Двойной щелчок — поровну" aria-label="Ширина игрового поля"><span>⋮</span></button>
+<button id="grip" title="Перетащите границу. Двойное нажатие — поровну" aria-label="Размер игрового поля. Двойное нажатие — поровну" role="separator" aria-valuenow="50"><span>⋮</span></button>
 <article><div class="panelhead"><span id="editorTitle">Схема управления</span><button id="expandBoard" onclick="expandBoard()">Крупнее</button><button class="push" title="Уменьшить схему" onclick="zoom('big',-.25)">−</button><button id="bigPct" onclick="zoom('big',0)" title="Вписать схему">100%</button><button title="Увеличить схему" onclick="zoom('big',.25)">+</button></div>
 <nav id="tools"></nav><div class="viewport" id="big"></div><div id="msg" class="info"></div></article>
 </div>
@@ -922,7 +943,7 @@ if(m.cells?.length)$('goal').textContent+='　·　+'+(m.charge??25)+'% за б�
 if(m.range)$('goal').textContent+='　·　Дальность '+m.range+' кл.'
 put('keys',m.inputs.filter(k=>/^[KS]/.test(k)).map(k=>'<button data-key="'+k[1]+'">'+icon(k)+'</button>').join(''))
 $('note').textContent=(idx<20?'После выключения тяги робот ещё немного катится. На бесцветном фоне все датчики цвета выключены.':idx<40?'Нажмите «Датчики», чтобы увидеть подписи зон. Цвет считывается под центром робота.':m.info)||'Зелёный сигнал — 1, серый — 0. Для справки наведите курсор на датчик или элемент.'
-reset();window.scrollTo(0,0)}
+autoSize=true;reset();layoutPanels(true);window.scrollTo(0,0)}
 function phoneTask(){
  pauseRun()
  const button=(action,text)=>'<button onclick="closeDlg();'+action+'()">'+text+'</button>'
@@ -942,7 +963,7 @@ function rewindAttempt(){
 function reset(){rewindAttempt();from=null;tool=selected='';drag=null;render()}
 const scale={world:1,big:1}
 function zoom(id,delta){
-if(id==='big'&&compact())delta*=2
+if(id==='big'){autoSize=false;area.classList.remove('fillTall','fillWide');if(compact())delta*=2}
 let el=$(id),before=scale[id],v=scale[id]=delta?Math.max(1,Math.min(3,before+delta)):1
 let x=(el.scrollLeft+el.clientWidth/2)*v/before-el.clientWidth/2,y=(el.scrollTop+el.clientHeight/2)*v/before-el.clientHeight/2
 draw();el.scrollLeft=x;el.scrollTop=y}
@@ -950,12 +971,104 @@ for(let id of ['big','world'])$(id).addEventListener('wheel',e=>{
 if(!e.ctrlKey&&!e.metaKey||!e.deltaY)return
 e.preventDefault();zoom(id,e.deltaY>0?-.25:.25)
 },{passive:false})
-function resizePanels(p){$('desk').style.setProperty('--split','calc('+Math.max(32,Math.min(68,p))+'% - 9px)')}
-const grip=$('grip')
-grip.onpointerdown=e=>grip.setPointerCapture(e.pointerId)
-grip.onpointermove=e=>{if(grip.hasPointerCapture(e.pointerId)){let box=$('desk').getBoundingClientRect();resizePanels(100*(e.clientX-box.left)/box.width)}}
-grip.ondblclick=()=>resizePanels(50)
-grip.onkeydown=e=>{if(arrows[e.key])resizePanels(100*$('desk').firstElementChild.offsetWidth/$('desk').offsetWidth+(e.key==='ArrowRight'?6:-6))}
+const grip=$('grip'),desk=$('desk')
+const splits={rows:50,columns:50}
+try{
+ let saved=JSON.parse(localStorage.logicodeSplit||'{}')
+ for(let key in splits)if(Number.isFinite(saved[key]))splits[key]=Math.max(20,Math.min(80,saved[key]))
+}catch{}
+let resizing=null,lastTap=0,autoSize=true,previousAxis=''
+function splitMetrics(){
+ const css=getComputedStyle(desk),axis=css.getPropertyValue('--axis').trim()
+ const rows=axis==='rows',box=desk.getBoundingClientRect()
+ const gripSize=parseFloat(css.getPropertyValue('--handle'))||18
+ // Divide just the usable space, leaving both toolbars and the footer intact.
+ const top=rows?desk.querySelector('.panelhead').offsetHeight+2:0
+ const bottom=rows?top+$('tools').offsetHeight:0
+ const size=(rows?box.height:box.width)-gripSize-top-bottom
+ const min=rows?Math.min(size*.4,Math.max(72,size*.22)):Math.min(size*.47,Math.max(247,size*.28))
+ const max=rows?size-min:size-Math.min(size*.49,Math.max(270,size*.3))
+ return {axis,rows,size,top,min,max}
+}
+function setPanelRatio(p,metrics=splitMetrics()){
+ const {axis,size,top,min,max}=metrics
+ if(!axis){
+ desk.style.setProperty('--split','calc('+Math.max(32,Math.min(68,p))+'% - 9px)')
+ return
+ }
+ const pixels=Math.max(min,Math.min(max,size*p/100))
+ desk.style.setProperty('--field-size',(pixels+top)+'px')
+ grip.setAttribute('aria-valuenow',Math.round(100*pixels/size))
+}
+function saveSplit(){
+ try{localStorage.logicodeSplit=JSON.stringify(splits)}catch{}
+}
+function fitCircuit(metrics,forceCenter=false){
+ if(!autoSize||area.closest('.enlarged'))return
+ const {axis,size,rows}=metrics
+ const centerX=(area.scrollLeft+area.clientWidth/2)/Math.max(1,area.scrollWidth)
+ const centerY=(area.scrollTop+area.clientHeight/2)/Math.max(1,area.scrollHeight)
+ let zoom=1
+ if(axis&&splits[axis]<50){
+ // Enlarge only along the extra distance granted to the editor.
+ let length=rows?area.clientHeight:area.clientWidth
+ let fit=rows?area.clientWidth*540/1088:area.clientHeight*1088/540
+ zoom=Math.max(1,Math.min(2.5,length/Math.max(1,fit,size/2-2)))
+ }
+ scale.big=Math.round(zoom*100)/100
+ area.classList.toggle('fillTall',rows&&scale.big>1)
+ area.classList.toggle('fillWide',!rows&&scale.big>1)
+ area.style.setProperty('--zoom',Math.round(scale.big*100)+'%')
+ $('bigPct').textContent=Math.round(scale.big*100)+'%'
+ area.scrollLeft=(forceCenter ? .5 : centerX)*area.scrollWidth-area.clientWidth/2
+ area.scrollTop=(forceCenter ? .5 : centerY)*area.scrollHeight-area.clientHeight/2
+}
+function layoutPanels(center=false){
+ if(idx<0||area.closest('.enlarged'))return
+ const m=splitMetrics()
+ grip.setAttribute('aria-orientation',m.rows?'horizontal':'vertical')
+ if(m.axis!==previousAxis){autoSize=true;center=true;previousAxis=m.axis}
+ if(m.axis)setPanelRatio(splits[m.axis],m)
+ fitCircuit(m,center)
+}
+function resizePanels(p){
+ const m=splitMetrics()
+ if(!m.axis){setPanelRatio(p,m);return}
+ splits[m.axis]=p;autoSize=true
+ layoutPanels(true);saveSplit()
+}
+grip.onpointerdown=e=>{
+ if(!e.isPrimary||e.button!==0)return
+ let m=splitMetrics()
+ resizing={id:e.pointerId,m,start:m.rows?e.clientY:e.clientX,initial:desk.firstElementChild.getBoundingClientRect()[m.rows?'height':'width']-m.top,moved:false}
+ grip.setPointerCapture(e.pointerId)
+ grip.classList.add('held')
+}
+grip.onpointermove=e=>{
+ const d=resizing
+ if(!d||d.id!==e.pointerId)return
+ const {m}=d,delta=(m.rows?e.clientY:e.clientX)-d.start
+ if(!d.moved&&Math.abs(delta)<3)return
+ d.moved=true
+ if(!m.axis){setPanelRatio(100*(d.initial+delta+9)/(m.size+18),m);return}
+ autoSize=true
+ splits[m.axis]=100*Math.max(m.min,Math.min(m.max,d.initial+delta))/m.size
+ setPanelRatio(splits[m.axis],m);fitCircuit(m)
+}
+grip.onpointerup=e=>{
+ if(!resizing||resizing.id!==e.pointerId)return
+ if(resizing.moved){saveSplit();lastTap=0}
+ else if(performance.now()-lastTap<380&&lastTap){resizePanels(50);lastTap=0}
+ else lastTap=performance.now()
+ resizing=null;grip.classList.remove('held')
+}
+grip.onlostpointercapture=()=>{resizing=null;grip.classList.remove('held')}
+grip.onkeydown=e=>{
+ let m=splitMetrics(),step=m.rows?{ArrowUp:-5,ArrowDown:5}:{ArrowLeft:-5,ArrowRight:5}
+ if(e.key in step){e.preventDefault();resizePanels((m.axis?splits[m.axis]:100*(desk.firstElementChild.offsetWidth+9)/desk.offsetWidth)+step[e.key])}
+ else if(e.key==='Enter'||e.key===' '){e.preventDefault();resizePanels(50)}
+}
+new ResizeObserver(()=>layoutPanels()).observe(desk)
 function render(){
 $('tip').hidden=true
 if(idx<0)return
@@ -1017,10 +1130,12 @@ function expandBoard(force){
  pauseRun();let open=panel.classList.toggle('enlarged',force??!panel.classList.contains('enlarged'))
  $('expandBoard').textContent=open?'Готово':'Крупнее'
  $('expandBoard').setAttribute('aria-pressed',open)
+ area.classList.remove('fillTall','fillWide')
  scale.big=open?(innerWidth<600?2.5:1.5):1
  draw()
  area.scrollLeft=(area.scrollWidth-area.clientWidth)/2
  area.scrollTop=(area.scrollHeight-area.clientHeight)/2
+ if(!open){autoSize=true;layoutPanels(true)}
 }
 function contacts(){
  let sources=m.inputs.map(k=>({id:'i'+k,title:icon(k),info:name(k)}))
@@ -1092,6 +1207,7 @@ function fingers(e){
 area.addEventListener('touchstart',e=>{
  if(e.cancelable)e.preventDefault()
  if(e.touches.length!==2)return
+ autoSize=false;area.classList.remove('fillTall','fillWide')
  if(drag?.moved)c=data().c=drag.old
  drag=null
  const t=fingers(e)
@@ -1225,7 +1341,7 @@ function dialog(title,html){pauseRun();put('dlg','<h2>'+title+'</h2>'+html);$('d
 function closeDlg(){$('dlg').close()}
 const closeButton='<button onclick="closeDlg()">Закрыть</button>'
 function settings(){dialog('Настройки','<p>Оформление и обозначения</p><p><button onclick="db.dark=document.body.classList.toggle(\'dark\');save()">Сменить тему</button></p><p><select id="lang" onchange="db.notation=notation=+this.value;save();render()"><option value="0">AND, OR, NOT</option><option value="1">И, ИЛИ, НЕ</option><option value="2">&amp;, ≥1, 1○</option></select></p>'+closeButton);$('lang').value=notation}
-function help(){dialog('Как управлять роботом','<p>Соберите все батарейки и коснитесь дока. Подходит любая работающая схема в пределах лимита. Звезда отмечает решение, которое уложилось в целевое число элементов.</p><p>Датчики слева, команды справа. Зелёный означает 1, серый — 0. Соедините контакты двумя касаниями или перетаскиванием. В меню «Связи» можно выбрать источник и вход по названию. Номера над элементами соответствуют списку. Выберите дорожку и свободный вход для ответвления. Точка означает соединение, пересечение без точки — независимые сигналы. Потяните синий квадрат влево или вправо, чтобы сместить изгиб. Удаление — правой кнопкой или клавишей Delete.</p><p>Нажмите «Запуск», чтобы испытать схему. Выбор элемента или дорожки ставит игру на паузу. После правки робот вернётся на старт автоматически. «Сброс» возвращает его на старт без правок. Смена команды не гасит инерцию. Ранец J расходует 30% запаса за секунду, каждый воздушный двигатель — 6,5%. Тяга противоположных двигателей компенсируется.</p><p>Датчик цвета смотрит на центр робота. Жёлтый даёт RG, фиолетовый RB, голубой GB, белый RGB. Для просмотра зоны чувствительности используйте «Датчики».</p>'+closeButton)}
+function help(){dialog('Как управлять роботом','<p>Соберите все батарейки и коснитесь дока. Подходит любая работающая схема в пределах лимита. Звезда отмечает решение, которое уложилось в целевое число элементов.</p><p>Датчики слева, команды справа. Зелёный означает 1, серый — 0. Соедините контакты двумя касаниями или перетаскиванием. В меню «Связи» можно выбрать источник и вход по названию. Номера над элементами соответствуют списку. Потяните границу между полем и схемой, чтобы изменить их размеры. Двойное нажатие вернёт равные доли. Кнопка с процентами впишет схему целиком. Выберите дорожку и свободный вход для ответвления. Точка означает соединение, пересечение без точки — независимые сигналы. Потяните синий квадрат влево или вправо, чтобы сместить изгиб. Удаление — правой кнопкой или клавишей Delete.</p><p>Нажмите «Запуск», чтобы испытать схему. Выбор элемента или дорожки ставит игру на паузу. После правки робот вернётся на старт автоматически. «Сброс» возвращает его на старт без правок. Смена команды не гасит инерцию. Ранец J расходует 30% запаса за секунду, каждый воздушный двигатель — 6,5%. Тяга противоположных двигателей компенсируется.</p><p>Датчик цвета смотрит на центр робота. Жёлтый даёт RG, фиолетовый RB, голубой GB, белый RGB. Для просмотра зоны чувствительности используйте «Датчики».</p>'+closeButton)}
 function download(file,str){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([str],{type:'text/plain;charset=utf-8'}));a.download=file;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
 function saveFile(){download('LogiCode.json',JSON.stringify({version:4,db}))}
 function report(){dialog('Отчёт CSV','<form id="form"><p>Имя <input required><br>Фамилия <input required><br>Класс <input required></p><button>Скачать</button></form>'+closeButton)

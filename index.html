@@ -45,6 +45,17 @@
           </a>
         </div>
       </article>
+      <article>
+        <img src="./logicode/cover.svg" width="600" height="360" alt="Логическая схема управляет роботом">
+        <div>
+          <div class="meta"><strong>Логика</strong>200 уровней · 10 глав</div>
+          <h2><a href="./logicode/index.html">LogiCode</a></h2>
+          <p>Собери схему из логических элементов. Подключи датчики к двигателям, чтобы робот собрал батарейки и добрался до станции.</p>
+          <a class="button" href="./logicode/index.html" aria-label="Играть в LogiCode">
+            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1L15 8 3 15Z" fill="currentColor"/></svg>Играть
+          </a>
+        </div>
+      </article>
     </section>
     <section id="university" hidden>
       <h1>Вуз</h1>
@@ -118,7 +129,7 @@
     }
     window.addEventListener('hashchange', showSection);
     showSection();
-    if (location.protocol !== 'file:') document.querySelectorAll('a[href="./codebots/index.html"]').forEach(link => link.href = './codebots/');
+    if (location.protocol !== 'file:') document.querySelectorAll('article a[href$="/index.html"]').forEach(link => link.href = link.href.slice(0, -10));
   </script>
 </body>
 </html>

@@ -393,8 +393,8 @@ if(zones&&m.zones)for(let [a,b,w,h,k] of m.zones)if(w>1&&h>1&&k)r+='<text x="'+(
 if(zones&&(m.zones||m.inputs.some(k=>'news'.includes(k))))r+=m.inputs.some(k=>'news'.includes(k))?'<path d="M30 '+y+'h900v30H30Z M'+x+' 30v480h30V30Z" stroke="var(--blue)" stroke-dasharray="6 6" fill="none"/>':'<circle cx="'+(x+15)+'" cy="'+(y+15)+'" r="24" fill="none" stroke="var(--blue)" stroke-dasharray="4 4"/>'
 r+=robot(m.air,x,y,30,mode==='idle'?{}:s.f>0?signals().cmd:m.air?{}:{...signals().cmd,J:false})
 return grid('W',960,540,r)}
-function pos(id){let i=m.inputs.findIndex(k=>'i'+k==id);if(i>=0)return [92,540*(i+1)/(m.inputs.length+1)]
-i=outs().findIndex(k=>'o'+k==id);if(i>=0)return [868,540*(i+1)/(outs().length+1)]
+function pos(id){let i=m.inputs.findIndex(k=>'i'+k==id);if(i>=0)return [28,540*(i+1)/(m.inputs.length+1)]
+i=outs().findIndex(k=>'o'+k==id);if(i>=0)return [932,540*(i+1)/(outs().length+1)]
 let n=c.nodes.find(n=>id===n.id||id===n.id+'a'||id===n.id+'b')
 return id===n.id?[n.x+56,n.y]:[n.x-56,n.y+(single(n.k)?0:id.endsWith('a')?-16:16)]}
 // Route on an eight-unit lattice. Pin centres can lie between rows.
@@ -431,15 +431,49 @@ function routeBoard(){
  let key=idx+'|'+JSON.stringify(c)
  if(routeKey===key)return
  traces.clear()
- const W=121,N=W*68,blocked=new Uint8Array(N),busy=new Uint8Array(N)
+ const W=121,N=W*68,blocked=new Uint8Array(N),busy=new Uint16Array(N)
+ const halo=new Uint16Array(N),diagonals=new Uint8Array(N),trees=new Map()
+ const pads=[...m.inputs.map(k=>'i'+k),...outs().map(k=>'o'+k)]
+ for(let n of c.nodes)pads.push(n.id,n.id+'a',...(single(n.k)?[]:[n.id+'b']))
+ // Leave a 32-unit radius around each pad. Only the two terminals may enter.
+ const clearances=pads.map(id=>[id,...pos(id)])
+ function padCosts(l){
+ halo.fill(0)
+ for(let [id,x,y] of clearances){
+ if(id===l.a||id===l.b)continue
+ for(let b=Math.max(1,Math.floor(y/8)-4);b<=Math.min(66,Math.ceil(y/8)+4);b++)
+ for(let a=Math.max(5,Math.floor(x/8)-4);a<=Math.min(115,Math.ceil(x/8)+4);a++){
+ let d=(8*a-x)**2+(8*b-y)**2,j=b*W+a
+ if(d<1024)halo[j]=Math.max(halo[j],d<484?5000:d<784?750:95)
+ }}
+ }
+ // Reserve one grid pitch on either side, also between diagonal samples.
+ function reserve(path,l){
+ let tree=trees.get(l.a)||new Set()
+ trees.set(l.a,tree)
+ for(let t=1;t<path.length;t++){
+ let [x,y]=path[t-1],[u,v]=path[t]
+ let count=Math.max(1,Math.ceil(Math.max(Math.abs(x-u),Math.abs(y-v))/4))
+ for(let i=0;i<=count;i++){
+ let a=(x+(u-x)*i/count)/8,b=(y+(v-y)*i/count)/8
+ if(Number.isInteger(a)&&Number.isInteger(b)&&a>=5&&a<=115&&b>0&&b<67)tree.add(a+b*W)
+ if(a%1===.5&&b%1===.5)diagonals[Math.floor(a)+Math.floor(b)*W]|=(x-u)*(y-v)>0?1:2
+ for(let r=Math.floor(b)-1;r<=Math.ceil(b)+1;r++)
+ for(let q=Math.floor(a)-1;q<=Math.ceil(a)+1;q++){
+ let d=(a-q)**2+(b-r)**2,j=r*W+q
+ if(d<4)busy[j]=Math.max(busy[j],d<.1?350:d<1.6?110:48)
+ }
+ }}
+ }
  const dirs=[1,W+1,W,W-1,-1,-W-1,-W,1-W]
  for(let n of c.nodes)for(let y=1;y<67;y++)if(Math.abs(y*8-n.y)<39)
- for(let x=13;x<=107;x++)if(Math.abs(x*8-n.x)<52)blocked[y*W+x]=1
+ for(let x=5;x<=115;x++)if(Math.abs(x*8-n.x)<52)blocked[y*W+x]=1
  function stub([x,y],sign){
- let v=Math.round(y/8)*8,u=Math.max(104,Math.min(856,8*Math.round((x+sign*16)/8)))
+ let v=Math.round(y/8)*8,u=Math.max(48,Math.min(912,8*Math.round((x+sign*24)/8)))
  return [[x,y],[u-sign*Math.abs(v-y),y],[u,v]]
  }
  function route(l){
+ padCosts(l)
  let parent=traces.get(l.parent)
  let start=parent?project(parent,...l.branch):pos(l.a),end=pos(l.b)
  let left=stub(start,1),right=stub(end,-1)
@@ -470,18 +504,29 @@ function routeBoard(){
  return top
  }
  cost[src]=0;push(src,0,0)
+ if(!parent&&l.mid==null)for(let j of trees.get(l.a)||[]){
+ let a=j%W,b=Math.floor(j/W)
+ if(halo[j]||blocked[j]||Math.hypot(a-x/8,b-y/8)<2||j===dst)continue
+ let g=8+Math.hypot(a-x/8,b-y/8)*2
+ cost[j]=g;push(j,g+Math.hypot(a-u/8,b-v/8)*9,g)
+ }
  while(heap.length){
  let [i,,g]=pop()
  if(g!==cost[i])continue
  if(i===dst)break
  for(let k=0;k<8;k++){
  let j=i+dirs[k],a=j%W,b=Math.floor(j/W)
- if(a<13||a>107||b<1||b>66||blocked[j]&&j!==dst)continue
- let turn=i===src&&l.branch?0:Math.min(Math.abs(heading[i]-k),8-Math.abs(heading[i]-k))
- let penalty=turn===0?0:turn===1?10:turn===2?65:160
- if(j===dst&&k!==0)penalty+=k===1||k===7?10:80
+ if(a<5||a>115||b<1||b>66||blocked[j]&&j!==dst)continue
+ let turn=prev[i]===-1&&(i!==src||l.branch)?0:Math.min(Math.abs(heading[i]-k),8-Math.abs(heading[i]-k))
+ let penalty=turn===0?0:turn===1?10:turn===2?65:800
+ if(j===dst&&k!==0)penalty+=k===1||k===7?14:k===2||k===6?120:1800
  let bias=l.mid!=null&&k!==0&&k!==4?Math.min(90,Math.abs(a*8-l.mid)*.55):0
- let next=g+(k%2?14:10)+penalty+bias+(busy[j]?38:0)
+ let crossing=0
+ if(k%2){
+ let corner=Math.min(a,i%W)+W*Math.min(b,Math.floor(i/W))
+ if(diagonals[corner]&(k===1||k===5?2:1))crossing=320
+ }
+ let next=g+(k%2?14:10)+penalty+bias+busy[j]+halo[j]+crossing
  if(next>=cost[j])continue
  cost[j]=next;prev[j]=i;heading[j]=k
  let dx=Math.abs(a-u/8),dy=Math.abs(b-v/8)
@@ -489,15 +534,101 @@ function routeBoard(){
  }}
  let path=[]
  if(Number.isFinite(cost[dst])){
- for(let j=dst;j!==-1;j=prev[j]){path.push([j%W*8,Math.floor(j/W)*8]);busy[j]=1}
+ for(let j=dst;j!==-1;j=prev[j]){path.push([j%W*8,Math.floor(j/W)*8]);if(prev[j]===-1&&j!==src)left=[]}
  path.reverse()
  }else{
  let d=Math.min(Math.abs(x-u),Math.abs(y-v))
  path=[[x+Math.sign(u-x)*d,y+Math.sign(v-y)*d]]
  }
- return simplifyPath([...left,...path,...right.reverse()])
+ // Coincident source leads belong to one physical trace. Split at the fork.
+ let full=simplifyPath([...left,...path,...right.reverse()])
+ if(!parent&&left.length&&trees.has(l.a)){
+ for(let old of c.links){
+ if(old.a!==l.a||!traces.has(old.b))continue
+ let other=traces.get(old.b)
+ while(full.length>1&&other.length>1&&full[0][0]===other[0][0]&&full[0][1]===other[0][1]){
+ let [a,b]=full[0],[x,y]=full[1],[u,v]=other[1]
+ if(Math.sign(x-a)!==Math.sign(u-a)||Math.sign(y-b)!==Math.sign(v-b))break
+ let span=Math.hypot(x-a,y-b)-Math.hypot(u-a,v-b)
+ if(span>=0)full.shift()
+ if(span>0){full.unshift(other[1]);break}
+ if(span<0)break
+ other=other.slice(1)
  }
- for(let l of c.links)traces.set(l.b,route(l))
+ }}
+ return full
+ }
+ // Local connections first. Explicit branches depend on their parent geometry.
+ let best=Infinity,chosen,congested
+ function grade(){
+ let score=0,segments=[],junctions=[],tight=new Set()
+ for(let l of c.links){
+ let path=traces.get(l.b),start=pos(l.a)
+ if(path[0][0]!==start[0]||path[0][1]!==start[1])junctions.push([path[0],l.a])
+ for(let i=1;i<path.length;i++){
+ let [x,y]=path[i-1],[u,v]=path[i],dx=u-x,dy=v-y,len=Math.hypot(dx,dy)
+ if(!len)continue
+ if(i>1){
+ let [a,b]=path[i-2]
+ if((x-a)*dx+(y-b)*dy<-.01)score+=1600
+ }
+ score+=len*.02+3
+ for(let [a,b,p,q,net,key] of segments){
+ if(net===l.a)continue
+ let determinant=dx*q-dy*p,ex=a-x,ey=b-y
+ if(Math.abs(determinant)<.001){
+ let low=(ex*dx+ey*dy)/len,high=low+(p*dx+q*dy)/len
+ let shared=Math.min(len,Math.max(low,high))-Math.max(0,Math.min(low,high))
+ let gap=Math.abs(dx*ey-dy*ex)/len
+ if(shared>.01&&gap<15.99){score+=gap<7?100000:5000+shared*2;tight.add(l.b);tight.add(key)}
+ }else{
+ let t=(ex*q-ey*p)/determinant,r=(ex*dy-ey*dx)/determinant
+ if(t>=0&&t<=1&&r>=0&&r<=1)score+=400
+ }}
+ for(let [id,a,b] of clearances){
+ if(id===l.a||id===l.b)continue
+ let t=Math.max(0,Math.min(1,((a-x)*dx+(b-y)*dy)/(len*len)))
+ let dist=Math.hypot(a-x-t*dx,b-y-t*dy)
+ if(dist<24)score+=100000
+ else if(dist<31.99)score+=80
+ }
+ segments.push([x,y,dx,dy,l.a,l.b])
+ }}
+ for(let [[x,y],id] of junctions)for(let [a,b,p,q,net] of segments){
+ if(net===id)continue
+ let t=Math.max(0,Math.min(1,((x-a)*p+(y-b)*q)/(p*p+q*q)))
+ if(Math.hypot(a+t*p-x,b+t*q-y)<16)score+=1200
+ }
+ return {score,tight}
+ }
+ function attempt(compare){
+ traces.clear();busy.fill(0);diagonals.fill(0);trees.clear()
+ let pending=c.links.slice().sort(compare)
+ while(pending.length){
+ let at=pending.findIndex(l=>!l.parent||traces.has(l.parent))
+ let [l]=pending.splice(Math.max(0,at),1),path=route(l)
+ traces.set(l.b,path);reserve(path,l)
+ }
+ let {score,tight}=grade()
+ if(score<best){best=score;chosen=new Map(traces);congested=tight}
+ }
+ function length(l){let [x,y]=pos(l.a),[u,v]=pos(l.b);return Math.hypot(x-u,y-v)}
+ attempt((a,b)=>length(a)-length(b))
+ if(best>=400&&c.links.length>2){
+ attempt(()=>0)
+ attempt((a,b)=>length(b)-length(a))
+ attempt((a,b)=>pos(a.a)[1]-pos(b.a)[1]||length(b)-length(a))
+ if(best>=800)attempt((a,b)=>pos(b.b)[1]-pos(a.b)[1])
+ // Retry tight pairs first so a different net can take the detour.
+ if(congested.size){
+ let first=congested
+ for(let sign of [1,-1]){
+ attempt((a,b)=>Number(first.has(b.b))-Number(first.has(a.b))||sign*(length(a)-length(b)))
+ if(!congested.size)break
+ }
+ }
+ }
+ traces=chosen
  routeKey=idx+'|'+JSON.stringify(c)
 }
 function traceHandle(path){
@@ -562,7 +693,7 @@ points+='<g data-pin="'+id+'"><circle cx="'+x+'" cy="'+y+'" r="'+(id.startsWith(
 for(let l of c.links){
 let path=traces.get(l.b),d='M'+path.map(p=>p.join(' ')).join('L')
 let ink=vcol(selected===l.b?'blue':vals[l.a]?'on':'wire')
-if(l.branch)points+='<circle pointer-events="none" cx="'+path[0][0]+'" cy="'+path[0][1]+'" r="8" fill="'+ink+'" stroke="var(--paper)" stroke-width="2"/>'
+if(l.branch||path[0][0]!==pos(l.a)[0]||path[0][1]!==pos(l.a)[1])points+='<circle pointer-events="none" cx="'+path[0][0]+'" cy="'+path[0][1]+'" r="8" fill="'+ink+'" stroke="var(--paper)" stroke-width="2"/>'
 wires+='<g fill="none" stroke-linejoin="round" stroke-linecap="round" data-wire="'+l.b+'" style="cursor:pointer"><path d="'+d+'" stroke="var(--paper)" stroke-width="12"/><path d="'+d+'" stroke="'+ink+'" stroke-width="7"/><path d="'+d+'" stroke="white" opacity=".23" stroke-width="2"/><path d="'+d+'" stroke="transparent" stroke-width="17"/></g>'
 let [hx,hy]=traceHandle(path)
 if(selected===l.b)points+='<rect data-mid="'+l.b+'" x="'+(hx-10)+'" y="'+(hy-10)+'" rx="4" width="20" height="20" stroke="var(--paper)" stroke-width="3" fill="var(--blue)" style="cursor:ew-resize"/>'
@@ -570,10 +701,10 @@ if(selected===l.b)points+='<rect data-mid="'+l.b+'" x="'+(hx-10)+'" y="'+(hy-10)
 function block(id,x,y,txt,title,n){
 r+='<g transform="translate('+x+' '+y+')" '+(n?'data-node="'+id+'"':'data-port="'+id+'"')+' style="cursor:'+(n?'move':'pointer')+'"><title>'+title+'</title><rect x="-43" y="-29" width="86" height="58" fill="var(--paper)" stroke="'+vcol(selected===id||from?.a===id?'blue':'ink')+'" stroke-width="2"/><text y="7" text-anchor="middle" fill="currentColor" font-family="Consolas,monospace" font-size="'+(txt.length>6?15:txt.length>4?19:txt.length>3?22:27)+'" font-weight="bold">'+txt+'</text></g>'
 pin(id)}
-for(let k of m.inputs)block('i'+k,44,pos('i'+k)[1],icon(k),name(k))
-for(let k of outs())block('o'+k,916,pos('o'+k)[1],k,name(k))
+for(let k of m.inputs)block('i'+k,-20,pos('i'+k)[1],icon(k),name(k))
+for(let k of outs())block('o'+k,980,pos('o'+k)[1],k,name(k))
 for(let n of c.nodes){block(n.id,n.x,n.y,n.k==='DELAY'?'Δ'+(n.delay||100)/100+'с':label(n.k),truth(n.k),true);for(let t of single(n.k)?['a']:['a','b'])pin(n.id+t,!c.links.some(l=>l.b===n.id+t))}
-return grid('C',960,540,wires+r+points,true)}
+return grid('C',1088,540,wires+r+points,true).replace('viewBox="0 0','viewBox="-64 0').replace('<rect width="100%"','<rect x="-64" width="100%"')}
 function openLevel(i){window.scrollTo(0,0);document.body.classList.add('play');scale.big=scale.world=1;idx=i;m=maps[i];db[i]??={c:empty(),tries:0};c=data().c;zones=false;undo=[];redo=[];hIndex=0;$('hint').textContent='';$('nextHint').disabled=false
 $('level').hidden=false;$('home').hidden=true;$('ttl').textContent=num(i)+' / '+m.title;$('task').textContent=idx<3?'Соберите две батарейки и доберитесь до станции на нижнем этаже.':m.task
 $('goal').textContent=[m.cells?.length?'Батарейки × '+(m.need??m.cells.length):'',m.dock?'Касание станции':'','★ ≤ '+(m.best||0)+' эл.'].filter(Boolean).join('　·　')
@@ -662,7 +793,7 @@ let [x,y]=point(e),d=drag
 if(Math.hypot(x-d.x,y-d.y)<5)return
 if(d.n||d.mid){d.moved=true
 if(d.n)Object.assign(c.nodes.find(n=>n.id===d.n),snap(x,y))
-else c.links.find(l=>l.b===d.mid).mid=Math.max(104,Math.min(856,Math.round(x/8)*8))
+else c.links.find(l=>l.b===d.mid).mid=Math.max(48,Math.min(912,Math.round(x/8)*8))
 draw()}
 else if(d.p){draw();let [u,v]=d.p.branch||pos(d.p.a),z=Math.min(Math.abs(x-u),Math.abs(y-v)),a=x-Math.sign(x-u)*z,b=y-Math.sign(y-v)*z;area.firstChild.insertAdjacentHTML('beforeend','<path d="M'+u+' '+v+'L'+a+' '+b+'L'+x+' '+y+'" fill="none" stroke="var(--blue)" stroke-width="5" stroke-dasharray="10 5" pointer-events="none"/>')}}
 area.onpointerup=e=>{if(!drag)return

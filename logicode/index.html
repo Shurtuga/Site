@@ -97,10 +97,10 @@ body:has(article.enlarged){overflow:hidden}
 #level .enlarged #big{display:flex;flex-direction:column}
 #level .enlarged #big svg{max-width:none}
 #desk article.enlarged .panelhead{flex-shrink:0}
-#level.simulating:not(:has(.enlarged)) #tools{flex-wrap:nowrap;overflow-x:auto}
+
 #level.simulating #tools button{flex:none}
 #level.simulating #msg:not(.warning){display:none}
-#level.simulating:not(:has(.enlarged)) footer{position:sticky;bottom:0}
+
 #level.simulating #time{font-size:12px;white-space:nowrap}
 #level.simulating #keys:empty{display:none}
 #level.simulating #keys{gap:4px}
@@ -135,11 +135,110 @@ body:has(article.enlarged){overflow:hidden}
 #level #desk #tools .mono{font-size:12px}
 #level footer button{padding-inline:7px}
 }
+#phoneTask,.phoneOnly{display:none}
+.toolRow{display:contents}
+@media (max-width:850px),(pointer:coarse),(max-height:550px) and (max-width:1024px){
+ body.play{overflow:hidden;overscroll-behavior:none}
+ body.play #level{
+  --tap:40px;--gap:5px;--head:calc(var(--tap) + 6px);
+  display:flex;flex-direction:column;gap:var(--gap);height:100vh;height:100dvh;
+  padding:max(3px,env(safe-area-inset-top)) max(5px,env(safe-area-inset-right)) max(4px,env(safe-area-inset-bottom)) max(5px,env(safe-area-inset-left))
+ }
+ #level #top{display:flex;flex-wrap:nowrap;gap:6px;min-width:0;padding:0;border:0}
+ #level #ttl{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0;font-size:15px}
+ #level #top .row,#level #brief,#level #hint,#level #note,#level #goal,#level #grip,#level #foldLesson,#level #speedLabel{display:none}
+ #level #phoneTask{display:block;margin-left:auto}
+ #level #top button,#level #guide button,#level #desk button,#level footer :is(button,select){min-height:var(--tap);padding:3px 7px;font-size:13px;white-space:nowrap}
+ #level #top button{flex:none}
+ #level #guide{display:grid;grid-template-columns:1fr auto;gap:0 6px;align-items:center;margin:0;padding:4px 7px;font-size:13px;line-height:1.28}
+ #level #lessonTitle{font-size:12px}
+ #level #lessonText{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+ #level #explain{grid-column:2;grid-row:1/3}
+ #level #desk{flex:1;display:grid;min-height:0;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,calc(52.5% - var(--tap) - 7px)) minmax(0,1fr);gap:var(--gap)}
+ #level #desk article:not(.enlarged){min-height:0;position:relative;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:var(--head) minmax(0,1fr)}
+ #level #desk article:first-child{grid-template-columns:minmax(0,1fr) auto}
+ #level #desk article:first-child .panelhead{grid-area:1/2;font-size:0;gap:3px}
+ #level #status,#level #desk nav label{display:none}
+ #level #desk article:first-child nav{grid-area:1/1;min-width:0;padding:2px 0 2px 6px;gap:5px;flex-wrap:nowrap;background:transparent;border:none;min-height:0}
+ #level #desk #fuel{font-size:13px;min-width:auto}
+ #level #desk #bar{height:7px;min-width:18px}
+ #level #desk .panelhead{padding:2px 5px;gap:4px;flex-wrap:nowrap;min-height:0}
+ #level #desk .panelhead button{min-width:var(--tap);padding:2px 6px}
+ #level #desk #editorTitle{font-size:0}
+ #level #desk #editorTitle:after{content:"Схема";font-size:14px}
+ #level #desk article:last-child:not(.enlarged){grid-template-rows:var(--head) auto minmax(0,1fr)}
+ #level #desk article:not(.enlarged) .viewport{min-height:0;max-height:none;min-width:0;aspect-ratio:auto;width:100%;height:100%;border-top:1px solid var(--line);overscroll-behavior:contain}
+ #level #world{grid-column:1/-1}
+ #level #desk #tools{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;padding:4px;min-height:0;overflow:visible}
+ #level #tools .toolRow{display:flex;align-items:center;gap:4px;min-width:0}
+ #level #desk #tools button{flex:1 1 auto;min-width:var(--tap);padding:2px 4px;line-height:1.1}
+ #level #desk #tools .mono{font-size:12px}
+ #level #desk #tools #connectList{background:var(--blue);color:var(--paper)}
+ #level #desk #msg{display:none}
+ #level #desk #msg.warning{display:block;position:absolute;bottom:0;left:0;right:0;background:var(--paper);pointer-events:none;z-index:2}
+ #level #desk #expandBoard{display:block}
+ body.play #level footer{position:static;min-height:0;flex:none;display:flex;gap:4px;justify-content:center;align-items:center;flex-wrap:wrap;margin:0;padding:4px}
+ #level footer :is(button,select){flex:1;min-width:var(--tap);padding:3px 5px}
+ #level footer #speed{flex:0 1 auto}
+ #level footer #run{flex:1 0 auto;min-width:fit-content}
+
+ #level #guide{min-height:0}
+ #level footer #time{margin:0;font-size:12px}
+ #level footer #keys{gap:4px}
+ #level footer #keys button{min-width:48px}
+ #level footer #pause,#level footer #resetBtn{font-size:0}
+ #level footer #pause:before{content:"Ⅱ";font-size:17px}
+ #level footer #resetBtn:before{content:"↺";font-size:20px}
+ #level #desk article.enlarged{position:fixed;inset:0;z-index:10;background:var(--paper);overflow:auto}
+ #level #desk .enlarged .panelhead{min-height:var(--head)}
+ #level #desk .enlarged #big{flex:1 0 120px}
+ @media(max-height:740px),(orientation:landscape){
+  #level #guide{display:none}
+ }
+ @media(max-height:680px),(max-width:369px){
+  body.play #level{--tap:36px;--gap:3px}
+  #level #desk #tools button{font-size:12px;padding:2px}
+  #level #desk .panelhead button,#level #desk #sensors{padding:2px 4px}
+  #level footer #run{font-size:0;min-width:var(--tap)}
+  #level footer #run:before{content:"▶";font-size:16px}
+ }
+ @media(orientation:landscape) and (min-width:520px){
+  #level #desk{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+  #level #desk article:first-child{grid-template-rows:var(--head) minmax(0,1fr)}
+  #level footer :is(button,select){flex:0 1 auto}
+  #level footer #time{margin-left:auto}
+  #level footer #run{font-size:13px;min-width:fit-content}
+  #level footer #run:before{content:none}
+ #level footer #time{white-space:nowrap;letter-spacing:-.3px}
+ }
+ @media(orientation:landscape) and (max-height:470px){
+  body.play #level{--tap:34px;--gap:3px}
+  #level #desk #tools{padding:2px;gap:2px}
+  #level #desk #tools button{font-size:12px}
+  #level #desk .panelhead button{padding-inline:3px}
+ }
+ @media(max-width:350px),(orientation:landscape) and (max-width:670px){
+  #level #desk #editorTitle,#level #desk #bar{display:none}
+  #level #desk #tools .toolRow{gap:2px}
+  #level #desk #tools button{font-size:11px;min-width:30px}
+  #level #desk .panelhead button{min-width:30px;padding:2px 4px}
+ }
+}
+@media (max-height:520px) and (orientation:portrait),(max-height:335px) and (orientation:landscape){
+ body.play #level{--tap:32px;--head:34px;--gap:2px}
+ #level #desk #tools{padding:1px 3px;gap:2px}
+ #level #desk .panelhead{padding-block:0}
+ #level #desk article:first-child nav{padding-block:0}
+ #level footer #keys button{min-height:32px}
+ #level footer #time{line-height:1.1}
+ #level #desk .panelhead button,#level #desk #tools button,#level #desk #sensors{padding-block:0}
+ #level #desk article:first-child nav,#level #desk .panelhead{min-height:0}
+}
 </style>
 <body><header><b class="logo" onclick="home()"><svg style="width:34px" viewBox="0 0 34 34"><rect width="34" height="34" rx="6" fill="var(--blue)"/><path d="M4 10h8v14h18M4 24h4M16 10h8" stroke="var(--paper)" stroke-width="2.5" fill="none"/><circle cx="25" cy="10" r="4" fill="var(--paper)"/></svg>LogiCode</b><label class="minor"> / ИСПЫТАТЕЛЬНАЯ ЛАБОРАТОРИЯ</label><div class="push row"><button id="oldSave" hidden title="Скачать прогресс прежней кампании">Прежний прогресс</button><button onclick="saveFile()">Экспорт</button><button onclick="$('file').click()">Импорт</button><input id="file" type="file" accept=".json" hidden><button onclick="report()">CSV</button><button onclick="help()">Справка</button><button title="Настройки" onclick="settings()">⚙</button></div></header>
 <main><section id="home"></section>
 <section id="level" hidden>
-<div id="top" class="row"><button onclick="home()">← Уровни</button><h2 id="ttl"></h2><div class="push row"><button id="layout" onclick="resizePanels(50)">Поровну</button><button onclick="help()">Справка</button><button title="Настройки" onclick="settings()">⚙</button><button title="На весь экран" onclick="document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.()">⛶</button></div></div>
+<div id="top" class="row"><button onclick="home()">← Уровни</button><h2 id="ttl"></h2><button id="phoneTask" title="Задание и подсказки" onclick="phoneTask()">Задание</button><div class="push row"><button id="layout" onclick="resizePanels(50)">Поровну</button><button onclick="help()">Справка</button><button title="Настройки" onclick="settings()">⚙</button><button title="На весь экран" onclick="document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.()">⛶</button></div></div>
 <div class="row" id="brief"><label class="minor">ЗАДАНИЕ</label><div id="task"></div><button id="nextHint" onclick="hint()">Подсказка →</button></div><div id="hint"></div>
 <aside id="guide"><b id="lessonTitle"></b><span id="lessonText" aria-live="polite"></span><button id="explain" onclick="explain()">Разбор</button><button id="foldLesson" onclick="toggleLesson()">Свернуть</button></aside>
 <div id="desk">
@@ -150,7 +249,7 @@ body:has(article.enlarged){overflow:hidden}
 <article><div class="panelhead"><span id="editorTitle">Схема управления</span><button id="expandBoard" onclick="expandBoard()">Крупнее</button><button class="push" title="Уменьшить схему" onclick="zoom('big',-.25)">−</button><button id="bigPct" onclick="zoom('big',0)" title="Вписать схему">100%</button><button title="Увеличить схему" onclick="zoom('big',.25)">+</button></div>
 <nav id="tools"></nav><div class="viewport" id="big"></div><div id="msg" class="info"></div></article>
 </div>
-<footer><button class="primary" id="run" onclick="start()">▶ Запуск</button><button id="pause" onclick="pauseRun()">Ⅱ Пауза</button><button title="Назад на 0,05 с" onclick="step(-1)">◁</button><button title="Вперёд на 0,05 с" onclick="step(1)">▷</button><button onclick="reset()">↺ Сброс</button><span id="speedLabel" class="mono">Скорость</span><select id="speed" title="Скорость"><option value="0.25" >×0.25</option><option value="0.5" >×0.5</option><option value="1" selected>×1</option><option value="2" >×2</option><option value="4" >×4</option></select><div id="keys" class="row"></div><span class="push mono" id="time"></span></footer><p id="note">Зелёный сигнал — 1, серый — 0. Для изменения масштаба используйте + и −. Нажмите на процент, чтобы увидеть всю область.</p></section></main>
+<footer><button class="primary" id="run" aria-label="Запуск" onclick="start()">▶ Запуск</button><button aria-label="Пауза" id="pause" onclick="pauseRun()">Ⅱ Пауза</button><button title="Назад на 0,05 с" onclick="step(-1)">◁</button><button title="Вперёд на 0,05 с" onclick="step(1)">▷</button><button id="resetBtn" aria-label="Сброс" onclick="reset()">↺ Сброс</button><span id="speedLabel" class="mono">Скорость</span><select id="speed" title="Скорость"><option value="0.25" >×0.25</option><option value="0.5" >×0.5</option><option value="1" selected>×1</option><option value="2" >×2</option><option value="4" >×4</option></select><div id="keys" class="row"></div><span class="push mono" id="time"></span></footer><p id="note">Зелёный сигнал — 1, серый — 0. Для изменения масштаба используйте + и −. Нажмите на процент, чтобы увидеть всю область.</p></section></main>
 <dialog id="dlg"></dialog><div id="tip" hidden></div>
 <script>
 'use strict'
@@ -719,7 +818,7 @@ function traceHandle(path){
  }
  return [(a[0]+b[0])/2,(a[1]+b[1])/2]
 }
-const compact=()=>matchMedia('(max-width:850px), (pointer:coarse)').matches
+const compact=()=>matchMedia('(max-width:850px), (pointer:coarse), (max-height:550px) and (max-width:1024px)').matches
 function explain(){
  const snapshot=Object.fromEntries(m.inputs.map(k=>[k,testInput(k)]))
  const facts={
@@ -783,6 +882,8 @@ function lesson(){
  if(idx===1)text+=' Оставьте R свободным.'
 if(idx===2)text+=' Кнопка «Датчики» показывает границы зон. Проверьте ответ на скорости ×0.5.'
 let folded=$('guide').classList.contains('fold')
+let phoneTitle=idx===0&&mode==='idle'&&matchMedia('(max-height:740px),(orientation:landscape)').matches?heading+' ›':'Задание'
+if($('phoneTask').textContent!==phoneTitle)$('phoneTask').textContent=phoneTitle
  for(let el of document.querySelectorAll('.coach'))if(el!==target||folded)el.classList.remove('coach')
  if(target&&!folded)target.classList.add('coach')
  if($('lessonText').textContent!==text)$('lessonText').textContent=text
@@ -822,6 +923,16 @@ if(m.range)$('goal').textContent+='　·　Дальность '+m.range+' кл.'
 put('keys',m.inputs.filter(k=>/^[KS]/.test(k)).map(k=>'<button data-key="'+k[1]+'">'+icon(k)+'</button>').join(''))
 $('note').textContent=(idx<20?'После выключения тяги робот ещё немного катится. На бесцветном фоне все датчики цвета выключены.':idx<40?'Нажмите «Датчики», чтобы увидеть подписи зон. Цвет считывается под центром робота.':m.info)||'Зелёный сигнал — 1, серый — 0. Для справки наведите курсор на датчик или элемент.'
 reset();window.scrollTo(0,0)}
+function phoneTask(){
+ pauseRun()
+ const button=(action,text)=>'<button onclick="closeDlg();'+action+'()">'+text+'</button>'
+ dialog(m.title,'<p>'+$('task').textContent+'</p><p>'+$('goal').textContent+'</p><b>'+$('lessonTitle').textContent+'</b><p>'+$('lessonText').textContent+'</p>'+
+ '<p>'+$('note').textContent+'</p><p>'+$('hint').textContent+'</p><div class="row">'+
+ button('explain','Разбор')+($('nextHint').disabled?'':'<button onclick="closeDlg();hint();phoneTask()">Подсказка</button>')+
+ button('help','Справка')+button('settings','Настройки')+
+ '<button onclick="closeDlg();document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.()">На весь экран</button>'+closeButton+'</div>')
+ $('dlg').scrollTop=0
+}
 function hint(){
 let tips=idx===0?['Слева датчики, справа команды. Соедините кружки двумя нажатиями. Зелёный цвет означает 1, серый — 0.','Если запутались, нажмите «Очистить». Пройдите пять шагов над игровым полем.']:m.h
 $('hint').textContent=tips[hIndex++];$('nextHint').disabled=hIndex>=tips.length}
@@ -853,8 +964,8 @@ $('msg').classList.remove('warning')
 $('status').textContent=mode==='run'?'● В движении':mode==='pause'?'Ⅱ Пауза':'На старте'
 $('sensors').hidden=!(m.zones||m.inputs.some(k=>k.startsWith('W')||'news'.includes(k)))
 $('sensors').classList.toggle('sel',zones)
-put('tools',(m.g||[]).map(k=>'<button data-gate="'+k+'" draggable="true" class="'+(k===tool?'sel':'')+'">'+label(k)+'</button>').join('')+'<span class="mono">'+(m.max?c.nodes.length+'/'+m.max:'Прямые соединения')+'</span><button id="connectList" onclick="pickLink(from&&!sink(from.a)?from:null)">Связи</button><button class="push" title="Отмена" onclick="back()">↶</button><button title="Повтор" onclick="back(true)">↷</button><button onclick="removeSel()">Удалить</button><button onclick="clearBoard()">Очистить</button>')
-$('run').textContent=mode==='pause'&&!state.won?'▶ Продолжить':'▶ Запуск';$('run').disabled=mode==='run';$('pause').disabled=mode!=='run'
+put('tools','<div class="toolRow">'+(m.g||[]).map(k=>'<button data-gate="'+k+'" draggable="true" class="'+(k===tool?'sel':'')+'">'+label(k)+'</button>').join('')+'<span class="mono">'+(m.max?c.nodes.length+'/'+m.max:'Прямые соединения')+'</span></div><div class="toolRow"><button id="connectList" onclick="pickLink(from&&!sink(from.a)?from:null)">Связи</button><button class="push" title="Отмена" onclick="back()">↶</button><button title="Повтор" onclick="back(true)">↷</button><button onclick="removeSel()">Удалить</button><button onclick="clearBoard()">Очистить</button></div>')
+$('run').textContent=mode==='pause'&&!state.won?'▶ Продолжить':'▶ Запуск';$('run').setAttribute('aria-label',mode==='pause'&&!state.won?'Продолжить':'Запуск');$('run').disabled=mode==='run';$('pause').disabled=mode!=='run'
 $('msg').textContent=tool?'Щёлкните на сетке, чтобы разместить '+label(tool):mode!=='idle'?'Можно править схему сразу. После изменения робот вернётся на старт.':compact()?'Для соединения коснитесь двух контактов или выберите «Связи». Меняйте масштаб двумя пальцами.':m.max?'Соедините датчики с командами и испытайте схему.':'Соедините два контакта щелчками или протяните провод.'
 draw()}
 function draw(){
@@ -881,7 +992,9 @@ function removeSel(id=selected){if(!id)return;change(()=>{let gone=new Set([id])
 c.links=c.links.filter(l=>{if(gone.has(l.parent)||l.a===id||l.b===id||l.b===id+'a'||l.b===id+'b'){gone.add(l.b);return false}return true})})}
 function setDelay(id,t){closeDlg();change(()=>{c.nodes.find(n=>n.id===id).delay=t})}
 function clearBoard(){change(()=>{c.nodes=[];c.links=[]})}
-function note(t){setTimeout(()=>{$('msg').textContent=t;$('msg').classList.add('warning')},0)}
+let noteTimer
+function note(t){clearTimeout(noteTimer);setTimeout(()=>{$('msg').textContent=t;$('msg').classList.add('warning')
+noteTimer=setTimeout(()=>$('msg').classList.remove('warning'),2600)},0)}
 function snap(x,y){return {x:Math.min(792,Math.max(168,Math.round((x-8)/16)*16+8)),y:Math.min(488,Math.max(40,Math.round((y-8)/16)*16+8))}}
 function add(k,x,y){if(!m.g?.includes(k))return
 tool='';change(()=>{if(c.nodes.length>=m.max)throw Error('Достигнут лимит элементов')
@@ -1005,17 +1118,11 @@ if(touch){
  let hit=touchHit(e.target,x,y)
  id=hit.id;w=hit.w;n=hit.node;mid=hit.mid
  if(tool||!id&&!w&&!n&&!mid){
- drag={blank:true,touch,x,y,px:e.clientX,py:e.clientY,left:area.scrollLeft,top:area.scrollTop,page:scrollY,old:copy(c)}
+ drag={blank:true,touch,x,y,px:e.clientX,py:e.clientY,left:area.scrollLeft,top:area.scrollTop,old:copy(c)}
  area.setPointerCapture(e.pointerId);return
  }}
 if(tool){add(tool,x,y);return}
-if(id||w||n||mid){
- if(touch&&mode==='run'){
- let top=area.getBoundingClientRect().top
- pauseRun()
- window.scrollBy(0,area.getBoundingClientRect().top-top)
- }else pauseRun()
-}
+if(id||w||n||mid)pauseRun()
 let p=id?{a:id}:w?branch(w,x,y):null
 drag={x,y,p,w,n,mid,touch,px:e.clientX,py:e.clientY,old:copy(c)}
 if(!p&&!n&&!mid){selected='';from=null;drag=null;render();return}
@@ -1028,7 +1135,7 @@ if(d.touch){
  if(d.blank){
  area.scrollLeft=d.left+d.px-e.clientX
  area.scrollTop=d.top+d.py-e.clientY
- if(!area.closest('.enlarged')&&area.scrollHeight<=area.clientHeight+1)window.scrollTo(0,d.page+d.py-e.clientY)
+
  return
  }
 }else if(Math.hypot(x-d.x,y-d.y)<5)return
@@ -1096,10 +1203,7 @@ $('keys').onpointerdown=e=>{if(mode==='run'&&e.target.dataset.key){e.target.setP
 $('keys').onlostpointercapture=e=>keys.delete(e.target.dataset.key)
 function begin(){if(mode==='idle'){data().tries++;save()}}
 function start(){from=null;selected=tool='';if(state.won)return;begin();mode='run';last=performance.now();acc=0;render()
-if(compact()&&!area.closest('.enlarged')){
- let panel=$('desk').getBoundingClientRect()
- window.scrollBy(0,panel.top-3)
-}}
+}
 function pauseRun(){if(mode==='run'){mode='pause';keys.clear();render()}}
 function advance(){
 historySteps.push({...state,cells:state.cells})

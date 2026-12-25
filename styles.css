@@ -24,6 +24,7 @@ article>div {padding:24px 9% 24px 0}
 .meta {gap:15px;color:#61616c;font:600 15px Consolas,monospace}
 strong,code {color:#272435;background:#eeeaff;border-radius:6px;padding:5px 10px}
 h2 {font-size:clamp(40px,4vw,56px);margin-top:17px}
+article h2 a:hover,article h2 a:focus-visible {text-decoration:underline;text-decoration-color:#ff743e;text-underline-offset:.12em}
 article p {margin-top:13px;font-size:18px}
 code {padding:1px 4px;font-size:.94em;background:#f4f3ef}
 .button {margin-top:26px;width:fit-content;padding:15px 32px;gap:12px;border:2px solid;background:#ff743e;border-radius:12px;font-weight:bold;font-size:18px;box-shadow:3px 3px}

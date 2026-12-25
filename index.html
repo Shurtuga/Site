@@ -37,8 +37,8 @@
       <article>
         <img src="./codebots.png" width="240" height="144" alt="Робот на пути к кристаллам в горах">
         <div>
-          <div class="meta"><strong>Python</strong>55 миссий</div>
-          <h2>CodeBots</h2>
+          <div class="meta"><strong>Python</strong>105 миссий · 7 глав</div>
+          <h2><a href="./codebots/index.html">CodeBots</a></h2>
           <p>Напиши код для робота, собери кристаллы и доберись до портала. Начни с команды <code>move()</code>.</p>
           <a class="button" href="./codebots/index.html" aria-label="Играть в CodeBots">
             <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1L15 8 3 15Z" fill="currentColor"/></svg>Играть
@@ -118,7 +118,7 @@
     }
     window.addEventListener('hashchange', showSection);
     showSection();
-    if (location.protocol !== 'file:') document.querySelector('.button').href = './codebots/';
+    if (location.protocol !== 'file:') document.querySelectorAll('a[href="./codebots/index.html"]').forEach(link => link.href = './codebots/');
   </script>
 </body>
 </html>

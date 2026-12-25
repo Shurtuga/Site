@@ -3,11 +3,122 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>CodeBots — учебная игра на Python</title>
-  <meta http-equiv="refresh" content="0; url=./codebots/">
-  <link rel="canonical" href="https://shurtuga.github.io/Site/codebots/">
+  <title>Школа — Shurtuga</title>
+  <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
-  <p>Переход в <a href="./codebots/">CodeBots</a>…</p>
+  <header>
+    <a class="brand" href="#school" aria-label="Shurtuga — Школа">
+      <svg viewBox="0 0 13 10" width="39" fill="#ff642b" aria-hidden="true">
+        <path d="M2 0h1v1H2zm8 0h1v1h-1zM3 1h1v1H3zm6 0h1v1H9zM2 3h2V2h5v1h2v1h1v1h1v3h-2V6h-1v2H3V6H2v2H0V5h1V4h1zM2 8h2v2H1V9h1zm7 0h2v1h1v1H9z"/>
+        <path fill="#20202a" d="M3 4h2v2H3zm5 0h2v2H8z"/>
+      </svg>Shurtuga
+    </a>
+    <nav aria-label="Направления">
+      <a href="#school" aria-current="page">Школа</a>
+      <a href="#university">Вуз</a>
+      <a href="#teaching">Методика</a>
+      <a href="#research">Наука</a>
+      <a href="#dev">Разработка</a>
+    </nav>
+    <a class="github" href="https://github.com/Shurtuga">GitHub <span>↗</span></a>
+  </header>
+  <main>
+    <svg class="plane" viewBox="0 0 320 118" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+      <path d="M4 75C73 125 162 47 115 42C73 39 108 157 236 53" stroke-dasharray="6 8"/>
+      <path fill="#ff713c" d="M225 34L307 9 271 78 257 54 239 65 243 45Z"/>
+      <path fill="#fffaf2" d="M225 34L307 9 243 45Z"/>
+      <path fill="#f9531e" d="M243 45L307 9 253 49 239 65Z"/>
+      <path d="M253 49L257 54M208 26h-12m9 12-10 4"/>
+    </svg>
+    <section id="school">
+      <h1>Школа</h1>
+      <p>Игры для уроков информатики и самостоятельной практики.</p>
+      <article>
+        <img src="./codebots.png" width="240" height="144" alt="Робот на пути к кристаллам в горах">
+        <div>
+          <div class="meta"><strong>Python</strong>55 миссий</div>
+          <h2>CodeBots</h2>
+          <p>Напиши код для робота, собери кристаллы и доберись до портала. Начни с команды <code>move()</code>.</p>
+          <a class="button" href="./codebots/index.html" aria-label="Играть в CodeBots">
+            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1L15 8 3 15Z" fill="currentColor"/></svg>Играть
+          </a>
+        </div>
+      </article>
+    </section>
+    <section id="university" hidden>
+      <h1>Вуз</h1>
+      <p>Темы лекций и практических занятий для студентов.</p>
+      <div class="topics">
+        <details open>
+          <summary>Программирование</summary>
+          <p>От первых программ на C++ до работы с классами и объектами. На практикуме по C# разбираем, как выполнять несколько задач одновременно.</p>
+        </details>
+        <details>
+          <summary>Базы данных</summary>
+          <p>Как разложить данные по таблицам, связать записи и составить запрос, который ответит на конкретный вопрос.</p>
+        </details>
+        <details>
+          <summary>Операционные системы и информационная безопасность</summary>
+          <p>Как узнать, какие процессы запущены, проверить права доступа к файлам и восстановить последовательность событий по журналам системы.</p>
+        </details>
+      </div>
+    </section>
+    <section id="teaching" hidden>
+      <h1>Методика</h1>
+      <p>Идеи для преподавателей информатики и программирования.</p>
+      <div class="topics">
+        <details open>
+          <summary>Как разобрать первую программу в CodeBots</summary>
+          <p>До запуска попросите учеников предсказать, где остановится робот после двух команд <code>move()</code>. Затем запустите программу и сравните результат с прогнозом. Сколько команд нужно добавить, чтобы дойти до портала?</p>
+        </details>
+        <details>
+          <summary>Как проверить понимание решения</summary>
+          <p>Предложите ученику изменить одно условие задачи. Например, что произойдёт, если перенести портал на клетку ближе? Попросите объяснить, какую строку стоит убрать и почему.</p>
+        </details>
+        <details>
+          <summary>Как сравнить варианты контрольной</summary>
+          <p>Для каждого задания выпишите проверяемый навык, число шагов и примерное время решения. Сравните варианты по этим трём пунктам и проверьте, что одинаковые действия оцениваются одинаково.</p>
+        </details>
+      </div>
+    </section>
+    <section id="research" hidden>
+      <h1>Наука</h1>
+      <p>Исследования на стыке образования и программирования.</p>
+      <div class="topics">
+        <details open>
+          <summary>Можно ли распознать код, написанный с помощью ИИ?</summary>
+          <p>Изучаю, какие признаки в учебных программах могут указывать на использование ИИ. Особый интерес представляют ложные срабатывания. Например, как отличить следы генерации от сходства решений, если вся группа училась по одному образцу?</p>
+        </details>
+      </div>
+    </section>
+    <section id="dev" hidden>
+      <h1>Разработка</h1>
+      <p>Мои проекты и учебные задачи на GitHub.</p>
+      <div class="projects">
+        <a href="https://github.com/Shurtuga/MySpoty"><small>React</small>MySpoty ↗</a>
+        <a href="https://github.com/Shurtuga/task-arrays"><small>Задачи</small>Массивы ↗</a>
+        <a href="https://github.com/Shurtuga/task-grid"><small>Вёрстка</small>CSS Grid ↗</a>
+      </div>
+    </section>
+  </main>
+  <script>
+    function showSection() {
+      const current = Array.from(document.querySelectorAll('nav a'))
+        .find(link => link.hash === location.hash)?.hash || '#school';
+      for (const link of document.querySelectorAll('nav a')) {
+        const active = link.hash === current;
+        document.querySelector(link.hash).hidden = !active;
+        if (active) {
+          link.setAttribute('aria-current', 'page');
+          document.title = link.textContent + ' — Shurtuga';
+        } else link.removeAttribute('aria-current');
+      }
+      window.scrollTo(0, 0);
+    }
+    window.addEventListener('hashchange', showSection);
+    showSection();
+    if (location.protocol !== 'file:') document.querySelector('.button').href = './codebots/';
+  </script>
 </body>
 </html>

@@ -1,3 +1,65 @@
-h1{
-    size: 100px;
+* {box-sizing:border-box}
+body {margin:0 auto;width:min(1120px,90%);background:#faf8f2;color:#20202a;font:16px Arial,sans-serif}
+a {color:inherit;text-decoration:none}
+header,nav,.brand,.github,.meta,.button {display:flex;align-items:center}
+header {height:95px;border-bottom:1px solid #d5d3cb;justify-content:space-between}
+.brand {gap:12px;font-size:26px;font-weight:800;letter-spacing:-1.3px}
+nav {gap:clamp(16px,2.4vw,36px);font-weight:600;flex-wrap:wrap}
+nav a {position:relative;padding:12px 0}
+nav [aria-current]::after {content:"";position:absolute;inset:auto 0 0;height:3px;background:#ff642b;border-radius:4px}
+.github {gap:8px;font-weight:bold}
+.github span {font-size:21px}
+header a:hover {color:#b53c0c}
+main {position:relative;padding:clamp(50px,7vw,92px) 0}
+.plane {position:absolute;width:27%;right:2%;top:60px}
+h1,h2 {line-height:1.04;letter-spacing:-.055em;margin:0}
+h1 {font-size:clamp(50px,7vw,88px)}
+p {color:#585860;font-size:19px;line-height:1.5;margin:18px 0 0}
+section>p {max-width:70%}
+article,.projects {margin-top:42px;display:grid;gap:24px}
+article,.projects a {background:white;border:2px solid;border-radius:23px;box-shadow:4px 5px #20202a}
+article {grid-template-columns:52% 1fr;padding:18px;align-items:center;gap:5%}
+img {width:100%;height:100%;object-fit:cover;image-rendering:pixelated;border-radius:12px}
+article>div {padding:24px 9% 24px 0}
+.meta {gap:15px;color:#61616c;font:600 15px Consolas,monospace}
+strong,code {color:#272435;background:#eeeaff;border-radius:6px;padding:5px 10px}
+h2 {font-size:clamp(40px,4vw,56px);margin-top:17px}
+article p {margin-top:13px;font-size:18px}
+code {padding:1px 4px;font-size:.94em;background:#f4f3ef}
+.button {margin-top:26px;width:fit-content;padding:15px 32px;gap:12px;border:2px solid;background:#ff743e;border-radius:12px;font-weight:bold;font-size:18px;box-shadow:3px 3px}
+.button:hover,.projects a:hover {transform:translate(-1px,-2px);box-shadow:5px 6px}
+.button:active {transform:translate(2px,2px);box-shadow:none}
+.projects {grid-template-columns:repeat(3,1fr)}
+.projects a {padding:32px;font-size:26px;font-weight:bold}
+small {display:block;margin-bottom:18px;font:16px Consolas,monospace;color:#646471}
+.topics {margin-top:42px;display:grid;gap:16px}
+details {background:white;border:2px solid;border-radius:16px;padding:0 24px;box-shadow:3px 4px}
+summary {font-weight:bold;font-size:20px;cursor:pointer;padding:22px 0}
+summary::marker {color:#eb541c}
+details p {margin:0 0 24px;max-width:72ch;font-size:18px}
+@media(max-width:950px){
+  header {height:auto;flex-wrap:wrap;padding:20px 0 10px;gap:14px}
+  nav {order:3;width:100%;gap:0 22px}
+  article {grid-template-columns:48% 1fr;gap:4%}
+  article>div {padding:10px 8px 10px 0}
+  .projects a {padding:22px;font-size:21px}
+}
+@media(max-width:760px){
+  .brand {font-size:23px}
+  nav {font-size:15px;gap:0 18px}
+  .topics {margin-top:24px}
+  details {padding:0 16px}
+  summary {font-size:18px;padding:18px 0}
+  details p {font-size:16px}
+  .plane {top:32px;width:32%}
+  main:has(#dev:target,#teaching:target) .plane {display:none}
+  main {padding:32px 0}
+  h1 {font-size:min(13vw,56px)}
+  section>p {max-width:none;margin-top:12px}
+  p,article p {font-size:16px}
+  article,.projects {grid-template-columns:1fr;margin-top:24px;gap:20px}
+  article {padding:10px}
+  img {height:auto}
+  article>div {padding:0 10px 12px}
+  .button {width:100%;justify-content:center;margin-top:20px}
 }

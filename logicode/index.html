@@ -255,6 +255,7 @@ body:has(article.enlarged){overflow:hidden}
  #level #desk{--handle:12px}
  #level #grip:before{height:4px}
 }
+#level #desk #big svg{width:var(--boardWidth,100%);height:var(--boardHeight,100%);max-width:none;flex:none}
 </style>
 <body><header><b class="logo" onclick="home()"><svg style="width:34px" viewBox="0 0 34 34"><rect width="34" height="34" rx="6" fill="var(--blue)"/><path d="M4 10h8v14h18M4 24h4M16 10h8" stroke="var(--paper)" stroke-width="2.5" fill="none"/><circle cx="25" cy="10" r="4" fill="var(--paper)"/></svg>LogiCode</b><label class="minor"> / ИСПЫТАТЕЛЬНАЯ ЛАБОРАТОРИЯ</label><div class="push row"><button id="oldSave" hidden title="Скачать прогресс прежней кампании">Прежний прогресс</button><button onclick="saveFile()">Экспорт</button><button onclick="$('file').click()">Импорт</button><input id="file" type="file" accept=".json" hidden><button onclick="report()">CSV</button><button onclick="help()">Справка</button><button title="Настройки" onclick="settings()">⚙</button></div></header>
 <main><section id="home"></section>
@@ -593,12 +594,14 @@ if(zones&&m.zones)for(let [a,b,w,h,k] of m.zones)if(w>1&&h>1&&k)r+='<text x="'+(
 if(zones&&(m.zones||m.inputs.some(k=>'news'.includes(k))))r+=m.inputs.some(k=>'news'.includes(k))?'<path d="M30 '+y+'h900v30H30Z M'+x+' 30v480h30V30Z" stroke="var(--blue)" stroke-dasharray="6 6" fill="none"/>':'<circle cx="'+(x+15)+'" cy="'+(y+15)+'" r="24" fill="none" stroke="var(--blue)" stroke-dasharray="4 4"/>'
 r+=robot(m.air,x,y,30,mode==='idle'?{}:s.f>0?signals().cmd:m.air?{}:{...signals().cmd,J:false})
 return grid('W',960,540,r)}
-function pos(id){let i=m.inputs.findIndex(k=>'i'+k==id);if(i>=0)return [28,540*(i+1)/(m.inputs.length+1)]
+function pos(id){
+ if(portView&&portView.pins.has(id))return portView.pins.get(id)
+ let i=m.inputs.findIndex(k=>'i'+k==id);if(i>=0)return [28,540*(i+1)/(m.inputs.length+1)]
 i=outs().findIndex(k=>'o'+k==id);if(i>=0)return [932,540*(i+1)/(outs().length+1)]
 let n=c.nodes.find(n=>id===n.id||id===n.id+'a'||id===n.id+'b')
 return id===n.id?[n.x+56,n.y]:[n.x-56,n.y+(single(n.k)?0:id.endsWith('a')?-16:16)]}
 // Route on an eight-unit lattice. Pin centres can lie between rows.
-let routeKey='',traces=new Map()
+let routeKey='',traces=new Map(),portView=null
 function project(path,x,y){
  let best=Infinity,point
  for(let i=1;i<path.length;i++){
@@ -628,7 +631,7 @@ function simplifyPath(path){
  })
 }
 function routeBoard(){
- let key=idx+'|'+JSON.stringify(c)
+ let key=idx+'|'+JSON.stringify(c)+'|'+(portView?.key||'')
  if(routeKey===key)return
  traces.clear()
  const W=121,N=W*68,blocked=new Uint8Array(N),busy=new Uint16Array(N)
@@ -669,7 +672,7 @@ function routeBoard(){
  for(let n of c.nodes)for(let y=1;y<67;y++)if(Math.abs(y*8-n.y)<39)
  for(let x=5;x<=115;x++)if(Math.abs(x*8-n.x)<52)blocked[y*W+x]=1
  function stub([x,y],sign){
- let v=Math.round(y/8)*8,u=Math.max(48,Math.min(912,8*Math.round((x+sign*24)/8)))
+ let v=Math.max(8,Math.min(528,Math.round(y/8)*8)),u=Math.max(48,Math.min(912,8*Math.round((x+sign*24)/8)))
  return [[x,y],[u-sign*Math.abs(v-y),y],[u,v]]
  }
  function route(l){
@@ -678,7 +681,7 @@ function routeBoard(){
  let start=parent?project(parent,...l.branch):pos(l.a),end=pos(l.b)
  let left=stub(start,1),right=stub(end,-1)
  if(l.branch){
- let [x,y]=start,a=Math.round(x/8)*8,b=Math.round(y/8)*8
+ let [x,y]=start,a=Math.max(40,Math.min(920,Math.round(x/8)*8)),b=Math.max(8,Math.min(528,Math.round(y/8)*8))
  let d=Math.min(Math.abs(a-x),Math.abs(b-y))
  left=[start,[x+Math.sign(a-x)*d,y+Math.sign(b-y)*d],[a,b]]
  }
@@ -829,7 +832,7 @@ function routeBoard(){
  }
  }
  traces=chosen
- routeKey=idx+'|'+JSON.stringify(c)
+ routeKey=key
 }
 function traceHandle(path){
  let a,b,score=-1
@@ -911,14 +914,43 @@ if($('phoneTask').textContent!==phoneTitle)$('phoneTask').textContent=phoneTitle
  if($('lessonTitle').textContent!==heading)$('lessonTitle').textContent=heading
  return folded?[]:pins
 }
+// The drawing scrolls in board coordinates. Edge terminals use viewport coordinates.
+function boardView(){
+ if(scale.big===1){
+  if(area.style.getPropertyValue('--boardWidth')){
+   area.style.removeProperty('--boardWidth')
+   area.style.removeProperty('--boardHeight')
+  }
+  return null
+ }
+ const w=area.clientWidth,h=area.clientHeight
+ if(!w||!h)return null
+ const base=Math.min(w/1088,h/540),unit=base*scale.big
+ const width=Math.max(w,Math.round(1088*unit)),height=Math.max(h,Math.round(540*unit))
+ area.style.setProperty('--boardWidth',width+'px')
+ area.style.setProperty('--boardHeight',height+'px')
+ const px=Math.min(width/1088,height/540),size=base/px
+ const cx=480+(area.scrollLeft+(w-width)/2)/px
+ const cy=270+(area.scrollTop+(h-height)/2)/px
+ const pins=new Map(),left=cx-452*size,right=cx+452*size
+ for(let list of [m.inputs,outs()]){
+ let input=list===m.inputs
+ list.forEach((k,i)=>pins.set((input?'i':'o')+k,[input?left:right,cy+size*(540*(i+1)/(list.length+1)-270)]))
+ }
+ return {pins,size,left,right,key:[cx,cy,size].join(',')}
+}
 function board(){
 let focusPins=lesson()
+portView=boardView()
 routeBoard()
 let {vals}=signals(),r='',wires='',points=''
 function pin(id,warn=false){
 let [x,y]=pos(id)
+let at=points.length
 if(focusPins.includes(id))points+='<circle cx="'+x+'" cy="'+y+'" r="20" fill="none" stroke="var(--blue)" stroke-width="4" pointer-events="none"/>'
-points+='<g data-pin="'+id+'"><circle cx="'+x+'" cy="'+y+'" r="'+(id.startsWith('g')?16:27)+'" fill="transparent"/><circle cx="'+x+'" cy="'+y+'" r="13" fill="'+vcol(vals[id]?'on':'wire')+'" stroke="'+vcol(from?.a===id?'blue':warn?'warm':'paper')+'" stroke-width="3" style="cursor:crosshair"><title>'+(warn?'Свободный вход считается нулём':'Контакт')+'</title></circle><circle cx="'+x+'" cy="'+y+'" r="5" fill="var(--paper)" pointer-events="none"/></g>'}
+points+='<g data-pin="'+id+'"><circle cx="'+x+'" cy="'+y+'" r="'+(id.startsWith('g')?16:27)+'" fill="transparent"/><circle cx="'+x+'" cy="'+y+'" r="13" fill="'+vcol(vals[id]?'on':'wire')+'" stroke="'+vcol(from?.a===id?'blue':warn?'warm':'paper')+'" stroke-width="3" style="cursor:crosshair"><title>'+(warn?'Свободный вход считается нулём':'Контакт')+'</title></circle><circle cx="'+x+'" cy="'+y+'" r="5" fill="var(--paper)" pointer-events="none"/></g>'
+if(portView?.pins.has(id))points=points.slice(0,at)+scaled(x,y,portView.size,points.slice(at))
+}
 for(let l of c.links){
 let path=traces.get(l.b),d='M'+path.map(p=>p.join(' ')).join('L')
 let ink=vcol(selected===l.b?'blue':vals[l.a]?'on':'wire')
@@ -932,10 +964,27 @@ let lit=!n&&!!vals[id]
 let mark=n&&compact()?'<text x="0" y="-35" fill="var(--blue)" font-size="24" font-weight="bold" text-anchor="middle">№'+(c.nodes.findIndex(o=>o.id===id)+1)+'</text>':''
 r+='<g transform="translate('+x+' '+y+')" '+(n?'data-node="'+id+'"':'data-port="'+id+'"')+' data-active="'+Number(lit)+'" style="cursor:'+(n?'move':'pointer')+'"><title>'+title+'</title><rect x="-43" y="-29" width="86" height="58" fill="'+vcol(lit?'on':'paper')+'" stroke="'+vcol(selected===id||from?.a===id?'blue':lit?'on':'ink')+'" stroke-width="2"/><text y="7" text-anchor="middle" fill="'+vcol(lit?'paper':'ink')+'" font-family="Consolas,monospace" font-size="'+(txt.length>6?15:txt.length>4?19:txt.length>3?22:27)+'" font-weight="bold">'+txt+'</text>'+mark+'</g>'
 pin(id)}
-for(let k of m.inputs)block('i'+k,-20,pos('i'+k)[1],icon(k),name(k))
-for(let k of outs())block('o'+k,980,pos('o'+k)[1],k,name(k))
+function terminal(id,text,title){
+ let [x,y]=pos(id),size=portView?.size||1
+ let before=r.length
+ block(id,x+(id[0]==='i'?-48:48),y,text,title)
+ if(portView)r=r.slice(0,before)+scaled(x,y,size,r.slice(before))
+}
+function scaled(x,y,size,body){
+ return '<g transform="translate('+x+' '+y+') scale('+size+') translate('+(-x)+' '+(-y)+')">'+body+'</g>'
+}
 for(let n of c.nodes){block(n.id,n.x,n.y,n.k==='DELAY'?'Δ'+(n.delay||100)/100+'с':label(n.k),truth(n.k),true);for(let t of single(n.k)?['a']:['a','b'])pin(n.id+t,!c.links.some(l=>l.b===n.id+t))}
-return grid('C',1088,540,wires+r+points,true).replace('viewBox="0 0','viewBox="-64 0').replace('<rect width="100%"','<rect x="-64" width="100%"')}
+let body=wires+r+points
+r='';points=''
+if(portView){
+ let {left,right,size}=portView
+ const x=left-6*size,u=right+6*size
+ body='<defs><clipPath id="workspaceClip"><rect x="'+x+'" y="0" width="'+(u-x)+'" height="540"/></clipPath></defs><g clip-path="url(#workspaceClip)">'+body+'</g>'+
+ '<path d="M-64 0H'+x+'V540H-64Z M1024 0H'+u+'V540H1024Z" fill="var(--paper)"/>'
+}
+for(let k of m.inputs)terminal('i'+k,icon(k),name(k))
+for(let k of outs())terminal('o'+k,k,name(k))
+return grid('C',1088,540,body+r+points,true).replace('viewBox="0 0','viewBox="-64 0').replace('<rect width="100%"','<rect x="-64" width="100%"')}
 function openLevel(i){$('big').closest('article').classList.remove('enlarged');$('expandBoard').textContent='Крупнее';window.scrollTo(0,0);document.body.classList.add('play');scale.big=scale.world=1;idx=i;m=maps[i];db[i]??={c:empty(),tries:0};c=data().c;zones=false;undo=[];redo=[];hIndex=0;$('hint').textContent='';$('nextHint').disabled=false
 $('level').hidden=false;$('home').hidden=true;$('ttl').textContent=num(i)+' / '+m.title;$('task').textContent=idx<3?'Соберите две батарейки и доберитесь до станции на нижнем этаже.':idx<20?'Соберите батарейки на всех этажах и коснитесь станции внизу.':m.task
 $('goal').textContent=[m.cells?.length?'Батарейки × '+(m.need??m.cells.length):'',m.dock?'Касание станции':'','★ ≤ '+(m.best||0)+' эл.'].filter(Boolean).join('　·　')
@@ -965,8 +1014,11 @@ const scale={world:1,big:1}
 function zoom(id,delta){
 if(id==='big'){autoSize=false;area.classList.remove('fillTall','fillWide');if(compact())delta*=2}
 let el=$(id),before=scale[id],v=scale[id]=delta?Math.max(1,Math.min(3,before+delta)):1
-let x=(el.scrollLeft+el.clientWidth/2)*v/before-el.clientWidth/2,y=(el.scrollTop+el.clientHeight/2)*v/before-el.clientHeight/2
-draw();el.scrollLeft=x;el.scrollTop=y}
+let dx=el.scrollLeft-(el.scrollWidth-el.clientWidth)/2,dy=el.scrollTop-(el.scrollHeight-el.clientHeight)/2
+draw()
+el.scrollLeft=(el.scrollWidth-el.clientWidth)/2+dx*v/before
+el.scrollTop=(el.scrollHeight-el.clientHeight)/2+dy*v/before
+if(id==='big')refreshBoard()}
 for(let id of ['big','world'])$(id).addEventListener('wheel',e=>{
 if(!e.ctrlKey&&!e.metaKey||!e.deltaY)return
 e.preventDefault();zoom(id,e.deltaY>0?-.25:.25)
@@ -1004,7 +1056,7 @@ function saveSplit(){
  try{localStorage.logicodeSplit=JSON.stringify(splits)}catch{}
 }
 function fitCircuit(metrics,forceCenter=false){
- if(!autoSize||area.closest('.enlarged'))return
+ if(!autoSize||area.closest('.enlarged')){refreshBoard();return}
  const {axis,size,rows}=metrics
  const centerX=(area.scrollLeft+area.clientWidth/2)/Math.max(1,area.scrollWidth)
  const centerY=(area.scrollTop+area.clientHeight/2)/Math.max(1,area.scrollHeight)
@@ -1020,8 +1072,10 @@ function fitCircuit(metrics,forceCenter=false){
  area.classList.toggle('fillWide',!rows&&scale.big>1)
  area.style.setProperty('--zoom',Math.round(scale.big*100)+'%')
  $('bigPct').textContent=Math.round(scale.big*100)+'%'
+ boardView()
  area.scrollLeft=(forceCenter ? .5 : centerX)*area.scrollWidth-area.clientWidth/2
  area.scrollTop=(forceCenter ? .5 : centerY)*area.scrollHeight-area.clientHeight/2
+ refreshBoard()
 }
 function layoutPanels(center=false){
  if(idx<0||area.closest('.enlarged'))return
@@ -1119,6 +1173,11 @@ change(()=>{if(sink(a.a)||!sink(b.a))throw Error('Выберите источн�
 if(c.links.some(l=>l.b===b.a))throw Error('Вход уже занят. Удалите прежнее соединение.')
 c.links.push({...a,b:b.a})})}
 const area=$('big')
+function refreshBoard(){
+ if(idx>=0&&area.clientWidth)put('big',board())
+}
+area.addEventListener('scroll',()=>{if(scale.big!==1)refreshBoard()},{passive:true})
+new ResizeObserver(refreshBoard).observe(area)
 function point(e){let p=new DOMPoint(e.clientX,e.clientY).matrixTransform(area.firstChild.getScreenCTM().inverse());return [p.x,p.y]}
 function port(el){return el?.closest('[data-pin]')?.dataset.pin||el?.closest('[data-port]')?.dataset.port}
 function wire(el){return el?.closest('[data-wire]')?.dataset.wire}
@@ -1135,6 +1194,7 @@ function expandBoard(force){
  draw()
  area.scrollLeft=(area.scrollWidth-area.clientWidth)/2
  area.scrollTop=(area.scrollHeight-area.clientHeight)/2
+ refreshBoard()
  if(!open){autoSize=true;layoutPanels(true)}
 }
 function contacts(){
@@ -1211,7 +1271,7 @@ area.addEventListener('touchstart',e=>{
  if(drag?.moved)c=data().c=drag.old
  drag=null
  const t=fingers(e)
- pinch={...t,zoom:scale.big,left:area.scrollLeft+t.x,top:area.scrollTop+t.y}
+ pinch={...t,zoom:scale.big,left:area.scrollLeft+t.x-area.scrollWidth/2,top:area.scrollTop+t.y-area.scrollHeight/2}
 },{passive:false})
 area.addEventListener('touchmove',e=>{
  if(e.cancelable)e.preventDefault()
@@ -1219,8 +1279,10 @@ area.addEventListener('touchmove',e=>{
  const t=fingers(e),v=scale.big=Math.min(3,Math.max(1,Math.round(pinch.zoom*t.distance/pinch.distance*20)/20))
  area.style.setProperty('--zoom',Math.round(v*100)+'%')
  $('bigPct').textContent=Math.round(v*100)+'%'
- area.scrollLeft=pinch.left*v/pinch.zoom-t.x
- area.scrollTop=pinch.top*v/pinch.zoom-t.y
+ boardView()
+ area.scrollLeft=area.scrollWidth/2+pinch.left*v/pinch.zoom-t.x
+ area.scrollTop=area.scrollHeight/2+pinch.top*v/pinch.zoom-t.y
+ refreshBoard()
 },{passive:false})
 for(let event of ['touchend','touchcancel'])area.addEventListener(event,()=>pinch=null)
 area.onpointerdown=e=>{
@@ -1251,6 +1313,7 @@ if(d.touch){
  if(d.blank){
  area.scrollLeft=d.left+d.px-e.clientX
  area.scrollTop=d.top+d.py-e.clientY
+ refreshBoard()
 
  return
  }
@@ -1341,7 +1404,7 @@ function dialog(title,html){pauseRun();put('dlg','<h2>'+title+'</h2>'+html);$('d
 function closeDlg(){$('dlg').close()}
 const closeButton='<button onclick="closeDlg()">Закрыть</button>'
 function settings(){dialog('Настройки','<p>Оформление и обозначения</p><p><button onclick="db.dark=document.body.classList.toggle(\'dark\');save()">Сменить тему</button></p><p><select id="lang" onchange="db.notation=notation=+this.value;save();render()"><option value="0">AND, OR, NOT</option><option value="1">И, ИЛИ, НЕ</option><option value="2">&amp;, ≥1, 1○</option></select></p>'+closeButton);$('lang').value=notation}
-function help(){dialog('Как управлять роботом','<p>Соберите все батарейки и коснитесь дока. Подходит любая работающая схема в пределах лимита. Звезда отмечает решение, которое уложилось в целевое число элементов.</p><p>Датчики слева, команды справа. Зелёный означает 1, серый — 0. Соедините контакты двумя касаниями или перетаскиванием. В меню «Связи» можно выбрать источник и вход по названию. Номера над элементами соответствуют списку. Потяните границу между полем и схемой, чтобы изменить их размеры. Двойное нажатие вернёт равные доли. Кнопка с процентами впишет схему целиком. Выберите дорожку и свободный вход для ответвления. Точка означает соединение, пересечение без точки — независимые сигналы. Потяните синий квадрат влево или вправо, чтобы сместить изгиб. Удаление — правой кнопкой или клавишей Delete.</p><p>Нажмите «Запуск», чтобы испытать схему. Выбор элемента или дорожки ставит игру на паузу. После правки робот вернётся на старт автоматически. «Сброс» возвращает его на старт без правок. Смена команды не гасит инерцию. Ранец J расходует 30% запаса за секунду, каждый воздушный двигатель — 6,5%. Тяга противоположных двигателей компенсируется.</p><p>Датчик цвета смотрит на центр робота. Жёлтый даёт RG, фиолетовый RB, голубой GB, белый RGB. Для просмотра зоны чувствительности используйте «Датчики».</p>'+closeButton)}
+function help(){dialog('Как управлять роботом','<p>Соберите все батарейки и коснитесь дока. Подходит любая работающая схема в пределах лимита. Звезда отмечает решение, которое уложилось в целевое число элементов.</p><p>Датчики слева, команды справа. Зелёный означает 1, серый — 0. Соедините контакты двумя касаниями или перетаскиванием. В меню «Связи» можно выбрать источник и вход по названию. Номера над элементами соответствуют списку. Потяните границу между полем и схемой, чтобы изменить их размеры. Двойное нажатие вернёт равные доли. При увеличении входы и выходы остаются по краям. Перемещайте схему за сетку. Кнопка с процентами впишет схему целиком. Выберите дорожку и свободный вход для ответвления. Точка означает соединение, пересечение без точки — независимые сигналы. Потяните синий квадрат влево или вправо, чтобы сместить изгиб. Удаление — правой кнопкой или клавишей Delete.</p><p>Нажмите «Запуск», чтобы испытать схему. Выбор элемента или дорожки ставит игру на паузу. После правки робот вернётся на старт автоматически. «Сброс» возвращает его на старт без правок. Смена команды не гасит инерцию. Ранец J расходует 30% запаса за секунду, каждый воздушный двигатель — 6,5%. Тяга противоположных двигателей компенсируется.</p><p>Датчик цвета смотрит на центр робота. Жёлтый даёт RG, фиолетовый RB, голубой GB, белый RGB. Для просмотра зоны чувствительности используйте «Датчики».</p>'+closeButton)}
 function download(file,str){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([str],{type:'text/plain;charset=utf-8'}));a.download=file;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
 function saveFile(){download('LogiCode.json',JSON.stringify({version:4,db}))}
 function report(){dialog('Отчёт CSV','<form id="form"><p>Имя <input required><br>Фамилия <input required><br>Класс <input required></p><button>Скачать</button></form>'+closeButton)

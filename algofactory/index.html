@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AlgoFactory · Фабрика алгоритмов</title>
+<style>
+*{box-sizing:border-box}body{--ink:#203638;--green:#107568;--orange:#ff713d;margin:0;color:var(--ink);font:16px 'Segoe UI',Arial,sans-serif;background:#f3efdf;background-image:radial-gradient(#49391a18 1px,transparent 1px);background-size:16px 16px}
+button,select{cursor:pointer;font:inherit;font-weight:700;color:inherit;background:#fffbee;border:2px solid var(--ink);border-radius:10px;padding:9px 14px;box-shadow:0 2px var(--ink);touch-action:manipulation}
+button:hover:enabled{filter:brightness(.95);transform:translateY(-1px)}button:active:enabled{transform:translateY(2px);box-shadow:none}button:disabled{opacity:.42;cursor:default}
+header{background:var(--ink);color:#fff8df;border-bottom:4px solid #14272b}
+nav,main{max-width:1260px;padding:0 3%;margin:auto}nav,.row,.bar,footer,.title{display:flex;align-items:center;gap:10px}nav{height:69px}nav button{background:#324c4e;border:1px solid #70908b;box-shadow:none}nav b{font:bold 28px 'Trebuchet MS',Arial;letter-spacing:-1.6px;margin-right:auto}nav b span{color:#ff9156}nav svg{width:44px}
+.title{margin:23px 0 18px;justify-content:space-between}h1,h2,h3,p{margin:0}h1{font-size:clamp(25px,3vw,36px);letter-spacing:-1.2px}p{line-height:1.45;margin-top:5px}small,.label{font:bold 13px Consolas,monospace;text-transform:uppercase;letter-spacing:1px;color:var(--green)}
+.grid{display:grid;grid-template-columns:1.73fr 1fr;gap:20px;align-items:start}
+.panel,dialog{background:#fffcf1;border:2px solid;border-radius:17px;box-shadow:0 4px #203638;overflow:hidden}
+.bar{padding:13px 17px;justify-content:space-between}h2{font-size:20px;letter-spacing:-.5px}
+#scene{position:relative;background:#b9d8ca;border-block:2px solid;overflow:hidden}
+#scene svg{display:block;width:100%}#belt{position:absolute;inset:0 3% 23% 24%;display:flex;align-items:end;justify-content:center;gap:1.8%;container-type:inline-size}
+.box{width:14%;aspect-ratio:1/1;display:grid;place-items:center;background:#ffc761;border:solid .6cqw #243537;border-radius:13%;font:bold 7cqw Consolas,monospace;box-shadow:inset 0 .9cqw #ffe49a,inset 0 -1.1cqw #da853b,0 .6cqw #172b3080;transition:.18s}
+.box.hot{transform:translateY(-22%);background:#ff8259;box-shadow:inset 0 .9cqw #ffb389,inset 0 -1cqw #bd5136}
+.box.done{background:#7dd8ac;box-shadow:inset 0 .9cqw #b5f6ca,inset 0 -1cqw #3eaa88}
+#goal{display:flex;gap:5px;flex-wrap:wrap}.chip{padding:4px 8px;border:1.5px solid;border-radius:6px;background:#d3edda;font:bold 17px monospace}
+#info{font-size:15px;min-height:47px;background:#f2ecd9;padding:12px 16px;border-top:1px solid #cdc6ae}
+.palette{margin:22px 0}.palette .bar{padding:0 0 11px}#tools{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+#tools button,.cmd{display:flex;align-items:center;gap:9px;text-align:left;padding:9px;font-size:15px}
+i{font:bold 18px monospace;display:grid;place-items:center;border-radius:7px;min-width:32px;height:32px;background:var(--t,#fbc45d);color:#173736}
+#tools button:after{content:'+';margin-left:auto;color:#66746d}
+aside .bar{background:#ffe5a7;border-bottom:2px solid}
+.flat{background:transparent;box-shadow:none;border:0;padding:4px;font-size:14px}
+#list{padding:16px;min-height:232px;background:repeating-linear-gradient(0deg,#f6f2e4 0 24px,#e6e2d6 24px 25px)}
+.cmd{background:#fffdf6;border:2px solid;border-radius:10px;margin-bottom:8px;font-weight:bold;gap:6px}.cmd strong{margin-right:auto}.cmd button{font-size:18px}.cmd.active{background:#ffdb97}.cmd small{letter-spacing:0}
+.empty{text-align:center;border:2px dashed #adb5a7;border-radius:11px;padding:30px 12px;color:#51655f;line-height:1.55}.empty b{display:block;font-size:18px;color:var(--ink);margin:7px}
+.controls{border-top:2px solid;padding:15px}.row>*:first-child{flex:1}.primary{background:var(--orange)}.run{font-size:19px}.meter{height:10px;border:2px solid;border-radius:8px;margin:9px 0 15px;overflow:hidden;background:#e8e4d8}.meter div{height:100%;background:#21aa87}
+footer{justify-content:space-between;margin-top:13px}#result{line-height:1.5;font-weight:600}#result:not(:empty){border-top:1px solid #b5b4a7;padding-top:12px;margin-top:12px}.win{color:#08685c}.fail{color:#ac3821}
+dialog{color:inherit;width:min(560px,94%);padding:20px;max-height:88dvh;overflow:auto}dialog::backdrop{background:#122c30a8}dialog h3{margin:19px 0 8px}dialog button.level{width:100%;display:flex;justify-content:space-between;margin:6px 0;font-size:15px}dialog p{margin-bottom:10px}dialog .row{margin-bottom:15px}table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:8px 3px;border-bottom:1px solid #ddd;text-align:left}select{font-size:14px;padding:6px}
+@media(max-width:980px){.grid{grid-template-columns:1.45fr 1fr;gap:13px}#tools{grid-template-columns:1fr 1fr}.cmd{font-size:14px;padding:5px;gap:3px}#list,.controls{padding:10px}.bar{padding:10px}}
+@media(max-width:760px){.grid{display:flex;flex-direction:column}.grid>*{width:100%}nav{gap:5px;height:57px}nav b{font-size:21px}nav svg{width:32px}button{padding:8px;font-size:14px}#score{display:none}.title{margin:12px 0}.title p{font-size:15px}.palette{margin:15px 0 3px}#list{min-height:0}.empty{padding:6px;font-size:14px}.empty b{font-size:15px;margin:0}#tools button{font-size:13px;padding:5px;gap:5px}i{min-width:26px;height:27px;font-size:15px}h2{font-size:17px}aside{margin-bottom:20px}.bar{padding:8px}#info{padding:7px 10px;min-height:0}.chip{font-size:14px;padding:3px 6px}.label{font-size:11px}#goal{gap:3px}footer{margin-top:9px}}
+
+@media(min-width:761px) and (max-height:850px){
+ nav{height:52px}nav svg{width:37px}.title{margin:10px 0}h1{font-size:27px}.title p{margin:1px 0}.bar{padding:7px 12px}
+ #info{padding:8px 12px;min-height:36px}.palette{margin:12px 0}.palette .bar{padding-bottom:6px}
+ #tools button{padding:5px 8px}#tools{gap:7px}#list{min-height:190px}
+}
+@media(min-width:981px) and (max-height:760px){nav,main{max-width:1120px}.grid{grid-template-columns:1.55fr 1fr}}
+@media(max-width:760px){
+ .title{position:relative;display:block}.title button{position:absolute;right:0;top:18px;padding:5px;font-size:12px}h1{padding-right:88px;font-size:22px}
+ #list{max-height:170px;overflow:auto}.controls{padding:8px}.meter{margin:4px 0 7px}.run{font-size:16px}
+ .grid{gap:10px}.palette .bar{padding-bottom:5px}.palette{margin:10px 0 0}#tools{gap:6px;grid-template-columns:repeat(3,1fr)}#tools button{flex-direction:column;justify-content:center;gap:2px;font-size:12px;padding:3px}#tools button:after{display:none}#tools i{height:21px}
+ .empty{padding:5px}.empty b{display:none}
+}
+@media(prefers-reduced-motion:no-preference){#eyes{transform-origin:95px 140px;animation:blink 4s infinite}@keyframes blink{0%,92%,98%,100%{transform:scaleY(1)}95%{transform:scaleY(.08)}}}
+</style>
+<header><nav><svg viewBox="0 0 50 46" fill="#ff8750"><path d="M22 6h5v10h-5z"/><circle cx="24.5" cy="6" r="5"/><rect y="14" width="49" height="31" rx="10"/><rect x="5" y="20" width="39" height="18" rx="8" fill="#173135"/><path stroke="#affece" stroke-width="5" stroke-linecap="round" d="M16 26v6m17-6v6"/></svg><b>Algo<span>Factory</span></b><span id="score"></span><button onclick="levels()">▦ Уровни</button><button onclick="help()">Помощь</button></nav></header>
+<main><div class="title"><div><small id="chapter"></small><h1 id="name"></h1><p id="task"></p></div><button onclick="hint()">Подсказка</button></div>
+<div class="grid"><div>
+<section class="panel"><div class="bar"><h2>Конвейер</h2><select id="test" aria-label="Тест" onchange="reset()"></select></div>
+<div id="scene">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 278">
+<defs>
+<pattern id="window" width="73" height="54" patternUnits="userSpaceOnUse"><rect width="73" height="54" fill="#ffe7ad" stroke="#698b84" stroke-width="6"/><path d="M5 48L42 4h16L21 48" fill="#fff6d2" opacity=".6"/></pattern>
+<pattern id="wheel" width="42" height="40" patternUnits="userSpaceOnUse" y="219"><circle cx="21" cy="20" r="16" fill="#708781" stroke="#192e32" stroke-width="3"/><circle cx="21" cy="20" r="6" fill="#263e41"/></pattern>
+<pattern id="stripe" width="30" height="28" patternUnits="userSpaceOnUse" patternTransform="skewX(-32)"><path fill="#ffc15a" d="M0 0h15v28H0z"/></pattern>
+<linearGradient id="wall" x2="0" y2="1"><stop stop-color="#93b9ae"/><stop offset="1" stop-color="#d5ddbc"/></linearGradient>
+</defs>
+<rect width="760" height="278" fill="url(#wall)"/>
+<g stroke="#618980" stroke-width="4" fill="none"><path d="M0 151H760M42 0v218M684 0v215"/><rect x="209" y="-25" width="376" height="147" rx="5" fill="#95aca0"/><rect x="219" y="-8" width="356" height="119" fill="url(#window)"/></g>
+<path d="M220 108V75h32V58h15v18l53-21v25h34V46h14v33h42V67h25V36h14v30l50-19v29l74-28v60" fill="#80998b" opacity=".38"/>
+<g fill="none" stroke="#334d4a" stroke-width="29" stroke-linejoin="round"><path id="pipe" d="M-10 26h139q32 0 32 32v121M622 -20v86q0 26 26 26h128" style="stroke:inherit" /><use href="#pipe" stroke="#d97d47" stroke-width="21"/><use href="#pipe" stroke="#ffb965" stroke-width="6" transform="translate(-3 -4)"/></g>
+<g stroke="#21383a" stroke-width="4" stroke-linejoin="round">
+<path fill="#567572" d="M75 8h13v35H75zM144 76h34v13h-34zM670 76h13v33h-13z"/>
+<path d="M285 0v29M515 0v29"/><g id="lamp"><ellipse cx="285" cy="55" rx="20" ry="12" fill="#fff6be"/><path d="M244 55l20-27h42l20 27z" fill="#2f7269"/><rect x="272" y="18" width="26" height="11" rx="4" fill="#385555"/></g><use href="#lamp" x="230"/>
+<path d="M661 212v-81h99v81" fill="#6b9488"/><rect x="673" y="139" width="72" height="28" rx="6" fill="#314e4b"/><circle cx="688" cy="153" r="7" fill="#80f2b1"/><path d="M703 153h32M681 181h47m-47 10h47"/>
+<rect y="222" width="760" height="59" fill="#4a635f"/><rect x="104" y="215" width="680" height="49" rx="24" fill="#22383b"/><rect x="112" y="219" width="662" height="40" rx="20" fill="url(#wheel)"/>
+<g transform="rotate(-6 100 149)">
+<path d="M93 89V60" stroke-width="7"/><circle cx="93" cy="58" r="10" fill="#ff693d"/>
+<rect x="17" y="115" width="155" height="45" rx="12" fill="#526965"/>
+<rect x="50" y="179" width="91" height="67" rx="22" fill="#ed6333"/>
+<rect x="29" y="82" width="131" height="107" rx="32" fill="#ff853e" stroke-width="6"/>
+<path d="M44 106Q49 93 66 93h52" stroke="#ffbf70" stroke-width="7" stroke-linecap="round" fill="none"/>
+<rect x="42" y="111" width="107" height="62" rx="25" fill="#172f34"/>
+<path id="eyes" d="M69 132v15m52-15v15" stroke="#96ffce" stroke-width="11" stroke-linecap="round"/>
+<path d="M87 150q8 11 17 0" fill="none" stroke="#96ffce"/>
+<path d="M42 202h107v56H42z" fill="#397c76"/><path d="M57 202v-16m75 16v-16" stroke-width="11"/>
+</g>
+<rect x="-7" y="221" width="199" height="71" rx="10" fill="#66837c"/><path fill="#22383b" d="M0 247h191v24H0z"/><path fill="url(#stripe)" stroke="none" d="M0 251h189v16H0z"/>
+<g id="paw" fill="#ff8e44"><rect x="18" y="207" width="50" height="26" rx="12"/><path d="M34 220v12m17-12v12"/></g><use href="#paw" x="104"/>
+</g></svg><div id="belt"></div></div>
+<div class="bar"><span class="label">Нужно получить</span><div id="goal"></div></div><div id="info" aria-live="polite"></div></section>
+<div class="palette"><div class="bar"><h2>Операции</h2><button class="flat" onclick="manual()">Как работают блоки ↗</button></div><div id="tools"></div></div>
+</div>
+<aside class="panel"><div class="bar"><h2>Моя программа</h2><button class="flat" onclick="edit([])">Очистить</button></div><div id="list"></div>
+<div class="controls"><div class="row"><b>Операции</b><b id="cost"></b></div><div class="meter"><div id="fill"></div></div>
+<div class="row"><button id="play" class="primary run" onclick="play()">▶ Пуск</button><button onclick="step()">Шаг</button><button onclick="reset()" aria-label="Вернуть исходный поток">↺</button><select id="speed" aria-label="Скорость"><option>1×</option><option>2×</option><option>5×</option></select></div>
+<footer><button class="flat" onclick="compare()">⇄ Сравнить стратегии</button><button class="flat" onclick="undo()">↶ Отменить</button></footer>
+<div id="result" aria-live="polite"></div></div></aside></div></main>
+<dialog id="modal"><div class="row"><h2 id="heading"></h2><button onclick="$('modal').close()" aria-label="Закрыть">×</button></div><div id="content"></div></dialog>
+<script>
+'use strict'
+const $=id=>document.getElementById(id), even=x=>x%2===0, odd=x=>!even(x), low=x=>x<5, high=x=>x>=5, asc=(a,b)=>a-b
+const ops={
+ e:['%','Чётные','Оставь числа, которые делятся на 2 без остатка. Ноль тоже чётный.',even],
+ o:['%','Нечётные','Оставь числа с остатком 1 при делении на 2.',odd],
+ l:['<','Меньше 5','Удали все номера от 5 и выше.',low],
+ h:['≥','От 5','Сохрани все номера не меньше пяти.',high],
+ r:['⇄','Разворот','Прочитай поток с конца. Каждый ящик стоит одну операцию.'],
+ a:['+1','Прибавить 1','Увеличь каждый номер на единицу.'],
+ f:['→','Найти 5','Ищи слева направо. Верни одну пятёрку и остановись. Если её нет, верни пустой поток.'],
+ m:['↓','Минимум','Сравнивай с наименьшим известным номером. Оставь один минимальный ящик.'],
+ x:['↑','Максимум','Сравнивай с наибольшим известным номером. Оставь один максимальный ящик.'],
+ t:['1','Первый','Оставь первый ящик за одну операцию.'],
+ p:['›','Проход →','Слева направо сравни соседей. Если левый больше, поменяй их местами. Максимум окажется справа.'],
+ q:['‹','Проход ←','Справа налево сравни соседей. Если левый больше, поменяй их местами. Минимум окажется слева.'],
+ c:['↻','Повтор','Повторяй предыдущий проход, пока он меняет порядок. После каждого прохода крайний ящик уже на месте, поэтому граница сужается.'],
+ i:['⇥','Вставки','Бери по одному ящику со второго. Сдвигай его влево, пока сосед слева больше.'],
+ d:['⑂','Два отдела','Сначала отправь чётные, затем нечётные. Сохрани порядок внутри отделов.'],
+ b:['½','Делить пополам','Только для возрастающего потока с возможными повторами. Сравни середину с 5 и продолжи поиск в подходящей половине.']
+}
+const base=[[4,7,2,9,6],[1,8,5,0,3,2],[6,6,2,4],[9,7,3],[5,4,3,2,1,0],[0],[5,5,8,1,6,7],[8,9,4,7,0,3]]
+const sorted=a=>a.slice().sort(asc),split=a=>a.filter(even).concat(a.filter(odd)), rev=a=>a.slice().reverse(),inc=a=>a.map(x=>x+1)
+const find=a=>a.includes(5)?[5]:[],up=base.map(sorted),worst=[[6,5,4,3,2,1],[1,2,3,4,5,6],...base]
+const chapters=['Условия','Поиск','Циклы и сортировка','Эффективность']
+const missions=[
+['Чётная смена','Оставь только чётные номера. Сохрани их исходный порядок.','eolhr',a=>a.filter(even),6,'Нажми «Чётные», затем «Пуск». Следи, какие ящики проходят проверку.'],
+['Обратная доставка','Отправь нечётные номера в обратном порядке.','eolhr',a=>rev(a.filter(odd)),10,'Сначала убери ненужные ящики. Тогда разворачивать придётся меньше.'],
+['Двойной контроль','Оставь чётные номера меньше 5.','eolhr',a=>a.filter(x=>even(x)&&low(x)),10,'Каждый следующий фильтр проверяет только уцелевшие ящики.'],
+['Новая маркировка','Прибавь 1 к каждому номеру и оставь чётные результаты.','eolhra',a=>inc(a).filter(even),10,'Какие числа станут чётными после увеличения на 1? Отбери их заранее.'],
+['Два отдела','Раздели поток на чётные и нечётные. Чётные идут первыми. Порядок внутри групп сохрани.','deorla',split,6,'Фильтр теряет часть потока. Нужен блок, который сохраняет обе группы.'],
+['Розыск пятёрки','Верни одну пятёрку, если она есть. Иначе оставь пустой поток.','ftmxer',find,6,'Линейный поиск заканчивается при первом совпадении.'],
+['Самый лёгкий','Найди минимальный нечётный номер. Если таких нет, верни пустой поток.','oemxft',a=>a.filter(odd).sort(asc).slice(0,1),9,'Сначала исключи чётные номера.'],
+['Верхняя граница','Найди самый большой номер среди чисел меньше 5.','lhmxtf',a=>sorted(a.filter(low)).slice(-1),10,'Проверка границы должна предшествовать поиску максимума.'],
+['Первый в очереди','Верни первый чётный номер исходного потока, если он есть.','oemxtr',a=>a.filter(even).slice(0,1),7,'Первый по порядку может отличаться от самого маленького.'],
+['Половина пути','Найди одну пятёрку в упорядоченном потоке за три сравнения или быстрее.','fbtrmx',find,3,'Сравнение с серединой исключает сразу половину кандидатов.',up],
+['Большой справа','Сделай один проход слева направо. Меняй соседей местами, если левый номер больше.','pqrmt',a=>{a=a.slice();for(let j=1;j<a.length;j++)if(a[j]<a[j-1])[a[j],a[j-1]]=[a[j-1],a[j]];return a},5,'Стрелка показывает направление обхода.'],
+['Малый слева','Вынеси минимум в начало одним проходом справа налево.','pqrtm',a=>{a=a.slice();for(let j=a.length-1;j>0;j--)if(a[j]<a[j-1])[a[j],a[j-1]]=[a[j-1],a[j]];return a},5,'Начни сравнивать с правого края.'],
+['До порядка','Отсортируй все номера по возрастанию. Равные номера разрешены.','pqcrt',sorted,15,'После прохода поставь «Повтор». Цикл закончится, когда обмены больше не понадобятся.',worst],
+['Обратный отсчёт','Выстрой ящики от большего к меньшему.','pqcrt',a=>rev(sorted(a)),21,'Разверни поток после сортировки.',worst],
+['Склад по размеру','Собери две группы. В каждой номера идут по возрастанию. Чётные впереди.','pqcdre',a=>split(sorted(a)),21,'Сначала наведи общий порядок. Разделение на отделы сохранит его внутри групп.',worst],
+['Почти порядок','Исправь поток, где один маленький ящик оказался в конце. Уложись в 9 сравнений.','ipqcr',sorted,9,'Вставки быстро обрабатывают уже упорядоченное начало.',[[2,3,4,5,6,1],[1,2,3,5,6,4],[0,2,2,4,5,1],[1,2,3],[4,2],[2,4,6,8,0]]],
+['Короткая очередь','Отсортируй только чётные ящики по возрастанию.','ieopqcr',a=>sorted(a.filter(even)),12,'Дешевле сортировать короткую очередь.'],
+['Без лишней работы','Найди наименьший номер в перемешанном потоке за пять сравнений или быстрее.','ipqctmx',a=>sorted(a).slice(0,1),5,'Для минимума достаточно сравнить каждый следующий элемент с текущим рекордом.',worst],
+['Срочный заказ','Найди одну пятёрку в перемешанном потоке. Сравни стоимость поиска с предварительной сортировкой и без неё.','ifbpqc',find,6,'Для однократного поиска не всегда выгодно сначала сортировать.',worst],
+['Начальник смены','Оставь номера от 5. Отправь сначала чётные, потом нечётные, внутри групп — от меньшего к большему.','hldeipqcr',a=>split(sorted(a.filter(high))),17,'Сократи поток, отсортируй остаток и только затем распредели по отделам.',[[9,8,7,6,2,1],[8,0,5,9,6,4],...base]]
+]
+function simulate(input,program){
+ let a=input.slice(),frames=[],error='',cost=0,swaps=0,pc,again=false
+ function frame(msg,marks=[],charge=1){cost+=charge;frames.push({a:a.slice(),msg,marks,cost,pc})}
+ function pass(dir,k){
+  let changed=false
+  for(let j=dir?0:a.length-2;dir?j<a.length-1-k:j>=k;j+=dir?1:-1){
+   const u=a[j],v=a[j+1]
+   if(u>v){[a[j],a[j+1]]=[v,u];changed=true;swaps++}
+   frame('Проход '+(k+1)+' · '+u+(u>v?' > '+v+' — меняем местами':' ≤ '+v+' — оставляем'),[j,j+1])
+  }
+  return changed
+ }
+ for(pc=0;pc<program.length;pc++){
+  let key=program[pc],op=ops[key],start=frames.length
+  if(op[3]){
+   for(let j=0;j<a.length;){
+    let n=a[j],ok=op[3](n)
+    frame(n+(ok?' — оставляем':' — снимаем с ленты'),[j])
+    if(ok)j++;else a.splice(j,1)
+   }
+  }else if(key==='a'){a.forEach((v,j)=>{a[j]++;frame(v+' + 1 = '+a[j],[j])})}
+  else if(key==='r'||key==='d'){
+   let out=[],tail=[]
+   a.forEach((v,j)=>{if(key==='r')out.unshift(v);else (even(v)?out:tail).push(v)
+    frame(key==='r'?'Новая очередь · '+out.join(' '):'Чётные ['+out.join(' ')+']  Нечётные ['+tail.join(' ')+']',[j])})
+   a=out.concat(tail)
+  }else if(key==='t'){if(a.length){frame('Берём первый ящик',[0]);a=a.slice(0,1)}}
+  else if(key==='m'||key==='x'){
+   let best=0
+   for(let j=1;j<a.length;j++){let prev=best;if(key==='m'?a[j]<a[best]:a[j]>a[best])best=j;frame(op[1]+' пока '+a[best],[prev,j])}
+   a=a.slice(best,best+1)
+  }else if(key==='f'||key==='b'){
+   if(key==='b'&&a.some((v,j)=>j&&v<a[j-1])){error='Для двоичного поиска нужен упорядоченный поток.';frame(error,[],0);break}
+   let left=0,right=a.length-1,found=false
+   while(left<=right){let j=key==='b'?(left+right)>>1:left
+    found=a[j]===5;frame(found?'Пятёрка найдена':a[j]+' ≠ 5 · продолжаем поиск',[j])
+    if(found)break
+    if(key==='b'&&a[j]>5)right=j-1;else left=j+1
+   }
+   a=found?[5]:[]
+  }else if(key==='p'||key==='q')again=pass(key==='p',0)
+  else if(key==='c'){
+   if(!['p','q'].includes(program[pc-1])){error='Ставь повтор сразу после прохода → или ←.';frame(error,[],0);break}
+   for(let k=1;again&&k<a.length-1;k++)again=pass(program[pc-1]==='p',k)
+  }else if(key==='i'){
+   for(let k=1;k<a.length;k++)for(let j=k;j>0;j--){
+    let v=a[j],u=a[j-1]
+    if(u>v){[a[j-1],a[j]]=[v,u];swaps++}
+    frame('Вставки · '+(u>v?v+' сдвигается влево':v+' на своём месте'),[j-1,j])
+    if(u<=v)break
+   }
+  }
+  if(start===frames.length||String(frames.at(-1).a)!==String(a))frame(op[1]+' · '+(a.length?'готово':'лента пуста'),[],0)
+ }
+ return {a,frames,cost,error,swaps}
+}
+let db={}
+try{db=JSON.parse(localStorage.getItem('af_v1'))||{}}catch{}
+let index=0,mission,tests,program,runHistory,trace=null,pos=0,timer=null,undoStack=[]
+function save(){try{localStorage.setItem('af_v1',JSON.stringify(db))}catch{}}
+function record(){return db[index]}
+function points(){$('score').textContent='✓ '+missions.filter((_,k)=>db[k]?.won).length+' / '+missions.length}
+function load(k){
+ window.scrollTo(0,0);
+ $('modal').close();index=k;db.current=k;mission=missions[k];tests=mission[6]||base
+ db[k]??={code:[],runs:[]};program=record().code;runHistory=record().runs;undoStack=[]
+ $('chapter').textContent='Цех 0'+(1+Math.floor(k/5))+' · '+chapters[Math.floor(k/5)]+'  /  Уровень '+(k+1)
+ $('name').textContent=mission[0];$('task').textContent=mission[1];points()
+ $('test').innerHTML=tests.map((_,j)=>'<option value="'+j+'">Тест '+(j+1)+' из '+tests.length+'</option>').join('')
+ $('tools').innerHTML=[...mission[2]].map(key=>'<button title="'+ops[key][2]+'" onclick="add(\''+key+'\')">'+icon(key)+ops[key][1]+'</button>').join('')
+ reset();save()
+}
+function icon(key){return '<i style="--t:'+('eolhd'.includes(key)?'#8bdac2':'pqcir'.includes(key)?'#ffa27b':'#ffd36f')+'">'+ops[key][0]+'</i>'}
+function edit(next,remember=true){
+ if(next.length>10){$('info').textContent='В программе помещается до 10 блоков.';return}
+ if(remember)undoStack.push(program)
+ program=record().code=next;save();reset()
+}
+function undo(){if(undoStack.length)edit(undoStack.pop(),false)}
+function add(key){edit([...program,key])}
+function move(j,d){let copy=program.slice();copy.splice(j,1);if(d)copy.splice(j+d,0,program[j]);edit(copy)}
+function drawList(active){
+ $('list').innerHTML=program.map((key,j)=>'<div class="cmd '+(j===active?'active':'')+'"><small>'+(j+1)+'</small>'+icon(key)+'<strong>'+ops[key][1]+'</strong>'+[-1,1,0].map((d,l)=>'<button class="flat" aria-label="'+['Выше','Ниже','Удалить'][l]+'" onclick="move('+j+','+d+')" '+(j+d<0||j+d>=program.length?'disabled':'')+'>'+['↑','↓','×'][l]+'</button>').join('')+'</div>').join('')||'<div class="empty"><b>Добавь первую операцию</b>Выбирай блоки в разделе «Операции». Они выполняются сверху вниз.</div>'
+}
+function input(){return tests[+$('test').value]}
+function display(a){return a.length?a.join(', '):'пусто'}
+function show(a,msg,cost=0,marks=[],active=-1,done=false){
+ let old=[...$('belt').children].map(el=>[el.innerText,el.getBoundingClientRect().left])
+ $('belt').innerHTML=a.map((v,j)=>'<div class="box '+(marks.includes(j)?'hot':done?'done':'')+'">'+v+'</div>').join('')||'<b>Пусто</b>'
+ if(!matchMedia('(prefers-reduced-motion: reduce)').matches)for(let el of $('belt').children){
+  let j=old.findIndex(([v])=>v===el.innerText)
+  if(j>=0){let dx=old.splice(j,1)[0][1]-el.getBoundingClientRect().left
+   if(dx)el.animate([{translate:dx+'px 0'},{translate:'0px 0'}],{duration:270/parseInt($('speed').value),easing:'ease-out'})}
+ }
+ $('info').textContent=msg;$('cost').textContent=cost+' / '+mission[4];$('fill').style.width=Math.min(100,100*cost/mission[4])+'%';$('fill').style.background=cost>mission[4]?'#e6532c':'#21aa87'
+ drawList(active)
+}
+function pause(){clearTimeout(timer);timer=null;$('play').textContent='▶ Пуск'}
+function reset(){
+ pause();trace=null;pos=0;$('result').innerHTML=''
+ $('goal').innerHTML=mission[3](input()).map(n=>'<span class="chip">'+n+'</span>').join('')||'Пустая лента'
+ show(input(),program.length?'«Пуск» проверит все тесты. «Шаг» покажет одно действие.':index===0?'Начни с блока «Чётные» внизу, затем нажми «Пуск».':'Собери программу из блоков и нажми «Пуск».')
+}
+function play(){if(timer){pause();return}tick(true)}
+function step(){pause();tick(false)}
+function tick(auto){
+ if(!program.length){$('info').textContent='Сначала добавь операцию.';return}
+ if(!trace){reset();trace=simulate(input(),program)}
+ let f=trace.frames[pos++];show(f.a,f.msg,f.cost,f.marks,f.pc)
+ if(pos===trace.frames.length){
+  let t=trace;pause();trace=null;finish(t);return
+ }
+ if(auto){$('play').textContent='Ⅱ Пауза';timer=setTimeout(()=>tick(true),580/parseInt($('speed').value))}
+}
+function assess(code){
+ let runs=tests.map(a=>{let t=simulate(a,code),goal=mission[3](a);return {...t,goal,ok:!t.error&&String(t.a)===String(goal)}})
+ let correct=runs.filter(t=>t.ok).length,max=Math.max(...runs.map(t=>t.cost)),sum=runs.reduce((n,t)=>n+t.cost,0)
+ return {runs,max,sum,correct,win:correct===tests.length&&max<=mission[4]}
+}
+function finish(t){
+ let {runs,correct,max,win}=assess(program),bad=runs.findIndex(r=>!r.ok)
+ if(bad<0)bad=runs.findIndex(r=>r.cost>mission[4])
+ let current=runs[+$('test').value]
+ show(t.a,t.error||'Результат · '+display(t.a)+'  /  '+(current.ok?'порядок верный':'сравни с целью'),t.cost,[],-1,current.ok)
+ let key=program.join('');runHistory=record().runs=[key,...runHistory.filter(s=>s!==key)].slice(0,8)
+ if(win){record().won=true;points()}save()
+ let r=$('result');r.className=win?'win':'fail'
+ let b=runs[bad]
+ r.innerHTML=(win?'✓ Уровень пройден! ':'')+'Тесты '+correct+' / '+tests.length+' · максимум '+max+' из '+mission[4]+
+ (win?'<p><button class="primary" onclick="'+(index===missions.length-1?'levels()':'load('+(index+1)+')')+'">'+(index===missions.length-1?'К уровням':'Следующий уровень →')+'</button></p>':'<p>Тест '+(bad+1)+' · '+(b.error||(b.ok?'Лимит превышен на '+(b.cost-mission[4]):'получено ['+display(b.a)+'], нужно ['+display(b.goal)+']'))+'</p><button onclick="$(\'test\').value='+bad+';reset()">Разобрать тест</button>')
+}
+function modal(title,html){pause();$('heading').textContent=title;$('content').innerHTML=html;if(!$('modal').open)$('modal').showModal();$('modal').scrollTop=0}
+function levels(){modal('Уровни · '+$('score').textContent,missions.map((m,k)=>(k%5?'':'<h3>0'+(k/5+1)+' · '+chapters[k/5]+'</h3>')+'<button class="level '+(k===index?'primary':'')+'" onclick="load('+k+')">'+(k+1)+'. '+m[0]+'<span>'+(db[k]?.won?'✓':'')+'</span></button>').join(''))}
+function hint(){modal('Подсказка','<p>'+mission[5]+'</p>')}
+function manual(){modal('Операции цеха',[...mission[2]].map(k=>'<h3>'+ops[k][1]+'</h3><p>'+ops[k][2]+'</p>').join(''))}
+function help(){modal('Как играть','<p>Робот читает ящики слева направо. Собери программу, которая превратит вход в указанный результат на каждом тесте. Повторы чисел важны.</p><h3>Сборка и отладка</h3><p>Нажми на блок, чтобы добавить его. Стрелки меняют порядок, × удаляет блок. «Пуск» показывает выбранный тест и проверяет остальные. «Шаг» позволяет проследить отдельные действия. ↺ возвращает исходные ящики.</p><h3>Лимит на каждый тест</h3><p>Одна операция — одна проверка ящика, изменение номера, перенос при развороте или распределении, либо сравнение двух чисел. Обмен входит в сравнение. Управление циклом и вывод результата бесплатны.</p><p>Запусти разные программы и открой «Сравнить стратегии». Прогресс хранится в этом браузере.</p><button onclick="manual()">Справочник блоков</button>')}
+function detail(){
+ const rows=tests.map((a,j)=>'<tr><td>'+display(a)+'</td>'+runHistory.slice(0,2).map(s=>{let t=simulate(a,[...s]);return '<td>'+t.cost+(t.error||String(t.a)!==String(mission[3](a))?' ×':'')+'</td>'}).join('')+'</tr>')
+ return runHistory.length<2?'':'<h3>Два последних запуска</h3><table><tr><th>Вход</th><th>Сейчас</th><th>До этого</th></tr>'+rows.join('')+'</table><p>Числа показывают затраты на каждом тесте. × означает ошибку в результате.</p>'
+}
+function restore(j){let code=[...runHistory[j]];$('modal').close();edit(code)}
+function compare(){
+ let rows=runHistory.map((s,j)=>{let r=assess([...s]);return '<tr class="'+(r.win?'win':'')+'"><td><button class="flat" onclick="restore('+j+')">'+[...s].map(k=>ops[k][1]).join(' → ')+'</button></td><td>'+r.correct+'/'+tests.length+'</td><td>'+r.max+'</td><td>'+r.sum+'</td></tr>'}).join('')
+ modal('Сравнение стратегий',rows?'<p>Последние программы на одних и тех же тестах. Нажми на название, чтобы вернуть программу.</p><table><tr><th>Программа</th><th>Верно</th><th>Макс.</th><th>Всего</th></tr>'+rows+'</table>'+detail()+'<p>Для зачёта все ответы должны быть верны, а максимум операций не должен превышать '+mission[4]+'.</p><h3>Как растёт стоимость?</h3><p>Для n ящиков линейный поиск требует до n проверок. Двоичный поиск каждый раз отбрасывает половину — O(log n), если данные уже отсортированы. Проходы с обменами и вставки в худшем случае требуют n(n − 1)/2 сравнений — O(n²).</p>':'Запусти программу до конца, затем измени её и запусти снова. Здесь появятся результаты последних восьми вариантов.')
+}
+load(db.current||0)
+</script></html>
+
+

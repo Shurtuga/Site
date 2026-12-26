@@ -1057,7 +1057,7 @@ const Lab=(()=>{
   record().runs=[{code:lines,good,worst},...runs].slice(0,8)
   if(win){record().won=true;points()}
   save()
-  box.innerHTML='<b>Тесты '+good+' / '+results.length+' · максимум '+worst+' шагов</b><br>'+(win?'✓ Опыт завершён. <button class="primary" onclick="load('+(num===99?20:index+1)+')">'+(num===99?'Инженерный цех':'Дальше →')+'</button>':'Тест '+(wrong+1)+' · '+esc(row.error||'Получено ['+row.actual.join(', ')+'], нужно ['+task.tests[wrong].goal.join(', ')+']')+' <button onclick="Lab.review('+wrong+')">Разобрать</button>')
+  box.innerHTML='<b>Тесты '+good+' / '+results.length+' · максимум шагов — '+worst+'</b><br>'+(win?'✓ Опыт завершён. <button class="primary" onclick="load('+(num===99?20:index+1)+')">'+(num===99?'Инженерный цех':'Дальше →')+'</button>':'Тест '+(wrong+1)+' · '+esc(row.error||'Получено ['+row.actual.join(', ')+'], нужно ['+task.tests[wrong].goal.join(', ')+']')+' <button onclick="Lab.review('+wrong+')">Разобрать</button>')
   if(win&&motion())$('bench').animate([{filter:'brightness(1.35)'},{filter:'brightness(1)'}],600)
  }
  function tick(auto){
@@ -1067,7 +1067,7 @@ const Lab=(()=>{
   else if(auto){$('lp').textContent='Ⅱ Пауза';timer=setTimeout(()=>tick(true),530/parseInt($('labSpeed').value))}
  }
  function history(){
-  modal('Последние варианты','<p>Нажми на программу, чтобы вернуть её. Сравни число пройденных тестов и максимальное число шагов.</p>'+ (record().runs.map(({code,worst,good},j)=>'<details><summary>'+good+' / '+task.tests.length+' · '+worst+' шагов · '+code.length+' строк</summary>'+listing(code)+'<button onclick="Lab.restore('+j+')">Вернуть программу</button></details>').join('')||'Запусти первую проверку.'))
+  modal('Последние варианты','<p>Нажми на программу, чтобы вернуть её. Сравни число пройденных тестов и максимальное число шагов.</p>'+ (record().runs.map(({code,worst,good},j)=>'<details><summary>'+good+' / '+task.tests.length+' · шаги '+worst+' · строки '+code.length+'</summary>'+listing(code)+'<button onclick="Lab.restore('+j+')">Вернуть программу</button></details>').join('')||'Запусти первую проверку.'))
  }
  function guide(){
   modal('Справочник лаборатории','<p>Оранжевый захват A читает и записывает элемент i. Фиолетовый B работает с j. В начале i = 0, j = n − 1. Индексы можно сдвигать, но читать за границами нельзя.</p><p>n — длина, p — параметр поиска. Остальные регистры и десять счётчиков F[0…9] начинают с нуля. F[A] обращается к счётчику с номером, равным значению A.</p><h3>Как собрать цикл</h3><p>1. Если i ≥ n, перейди на 5.<br>2. Выведи A.<br>3. Прибавь 1 к i.<br>4. Перейди на 1.</p><p>При вставке в середину программы переходы на старые строки перенумеруются автоматически. Для перехода вперёд можно временно указать 1, затем изменить адрес. Нажми на строку, чтобы изменить её параметры. Номер за последней строкой завершает программу. Если добавить строку, переход попадёт на неё.</p><p>Переделай несколько строк в свою команду через «Библиотеку». Для изменения раскрой вызов в строки. Вложенные команды копируются при сохранении.</p><p>Проверяется либо массив на стенде, либо последовательность вывода. Каждый шаг, включая переходы и работу внутри команд, расходует лимит. «Проверить все» сразу показывает итог. Стрелка назад позволяет изучить уже выполненные шаги.</p>')

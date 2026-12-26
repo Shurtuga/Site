@@ -459,7 +459,7 @@ body.science main>.grid:not(#centerLab),#centerLab[hidden]{display:none}
 <div id="rcNote"></div>
 </section>
 <aside class="panel">
-<div class="bar"><h2 id="rcMode"></h2><button id="rcToggle" onclick="Research.toggle()"></button></div>
+<div class="bar"><h2 id="rcMode"></h2><button onclick="load(412)">Графы</button><button id="rcToggle" onclick="Research.toggle()"></button></div>
 <div class="rcBody">
 <div id="rcForm"></div><div id="rcTiles" class="rcLine"></div>
 <div id="rcData"></div>
@@ -470,7 +470,99 @@ body.science main>.grid:not(#centerLab),#centerLab[hidden]{display:none}
 </div>
 </aside>
 </div>
-<!-- END_CENTER_UI --></main>
+<!-- END_CENTER_UI -->
+<!-- NET_UI -->
+<style>
+body.transit main>.grid:not(#transit),#transit[hidden]{display:none}
+.transit main,.transit nav{max-width:1410px}
+.transit .title{margin:12px 0}.transit h1{font-size:29px}
+#transit{grid-template-columns:minmax(0,1.95fr) minmax(325px,1fr);gap:16px;margin-bottom:26px}
+#transit .bar{padding:10px 12px;flex-wrap:wrap;gap:6px}
+#transit button,#transit select,.graphTools button,.graphTools select{font-size:14px;padding:7px 10px;max-width:100%;min-width:0}
+#transit .primary{font-size:16px}#transit .flat{padding:3px}
+#transit h2{font-size:18px}
+#transit .hotTab{background:#176d62;color:#fff}
+#transit input,#mapText{max-width:100%;min-width:0;border:2px solid #203638;border-radius:8px;padding:7px;font:16px Consolas,monospace}
+#mapText{width:100%;height:220px}
+#mapCanvas{position:relative;background:#263f45;border-block:2px solid #203638;overflow:hidden}
+#mapCanvas svg.netMap{display:block;width:100%;touch-action:none;user-select:none;max-height:65vh}
+.netMap text{font:bold 19px Consolas,monospace;pointer-events:none}
+.netMap [data-node],.netMap [data-edge]{cursor:pointer;outline:none}
+.netMap [data-node]:focus .nodeBadge,.netMap [data-node]:hover .nodeBadge{stroke:#fff;stroke-width:5}
+.netMap [data-edge]:hover .surface{stroke:#ffa46f}
+.netMap .routeLight{stroke-dasharray:12 15;animation:travelRoad .85s linear infinite}
+@keyframes travelRoad{to{stroke-dashoffset:-54}}
+.netMap .puff{animation:chimney 3.2s ease-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes chimney{0%{opacity:0;transform:translate(0,0) scale(.5)}18%{opacity:.9}100%{opacity:0;transform:translate(27px,-46px) scale(2.2)}}
+.netMap .waves{animation:travelRoad 6s linear infinite;stroke-dasharray:17 37}
+.netMap .radar{transform-box:fill-box;transform-origin:center;animation:wave 1.65s ease-out infinite}
+@keyframes wave{from{transform:scale(.75);opacity:1}to{transform:scale(1.7);opacity:0}}
+.netMap .mill{animation:spinNet 7s linear infinite;transform-box:fill-box;transform-origin:center}
+@keyframes spinNet{to{transform:rotate(360deg)}}
+#netLegend,#netInfo,#netControl,.graphTools,.netFlex{display:flex;flex-wrap:wrap;align-items:center;gap:7px}
+#netLegend,#netInfo,#netControl{padding:9px 13px}
+#netLegend{background:#20383e;color:#ffe8b7;font-size:14px;gap:15px}
+#netLegend span{display:flex;gap:6px;align-items:center}
+#netLegend em{display:inline-block;width:12px;height:12px;border-radius:50%;border:1px solid #fff9}
+#netInfo{font-size:15px;background:#eee7d3;border-top:1px solid #c8c0aa;min-height:44px}
+#netBody{padding:13px;font-size:15px;overflow-wrap:anywhere;line-height:1.43}
+#netBody p{margin:7px 0}
+#netBody .netFlex{margin:9px 0}
+#netBody details{margin:9px 0}#netBody summary{font-weight:bold;cursor:pointer}
+#netBody .netNum{font:bold 20px Consolas,monospace;color:#12695c}
+#netBody #netAnswer{width:100%}
+#netBody hr{border:0;border-top:1px solid #b7c1af;margin:12px 0}
+#netBody small{font-size:12px}
+#netBody .netFlex select{max-width:100%}
+#netBody .routeStrip{font:bold 17px Consolas,monospace;display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin:8px 0;min-height:36px}
+.routeStrip span{padding:4px 8px;border:1px solid #264a40;border-radius:7px;background:#ceefda}
+.routeStrip span:last-child{background:#ffcf77}
+#netResult{padding:0 12px 12px;font-weight:600;line-height:1.5}
+#netResult:empty{display:none}
+#netResult button{display:block;margin-top:8px}
+#netButtons{padding:10px 12px;border-top:2px solid;background:#f6eed8;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.netTable{max-height:430px;overflow:auto;background:#fff9e8;padding:12px}
+.netTable td,.netTable th{text-align:center;padding:5px;font:15px Consolas,monospace;min-width:36px;border:1px solid #d5cfba}
+.netTable th{font-weight:bold;background:#cbe9d8;position:sticky;top:0}
+.netTable .linked{background:#ffe5a7}
+#transit .netTable td button{font:inherit;padding:5px;border:0;background:transparent;box-shadow:none}
+#transit .versus{display:grid;grid-template-columns:1fr 1fr;gap:2px}
+#transit .versus article{min-width:0;background:#20383e;color:#fff4d1}
+#transit .versus h3{margin:7px;font-size:15px}
+#transit .versus p{font-size:13px;margin:6px}
+#transit.compareNet{grid-template-columns:minmax(0,2.4fr) minmax(280px,1fr)}
+#transit #netCode{position:relative;max-height:330px;overflow:auto;padding-right:2px}
+#netCode .cmd{padding:3px;margin:4px 0;gap:4px;font-size:14px}
+#transit #netCode .cmd button{padding:3px}
+#netCode .cmd strong{flex:1}
+#transit .meter div{transition:width .25s}
+#transit .netFlex .smallBtn{padding:4px 7px;font-size:13px}
+#transit .netStats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:9px 0}
+.netStats>div{border:1px solid #d1c8b3;border-radius:10px;padding:6px;background:#f9f3dc}
+.netStats b{font:700 19px Consolas,monospace;display:block}
+#transit:fullscreen{background:#f3efdf;width:100%;padding:12px;overflow:auto;align-content:start;margin:0}
+#transit:fullscreen #mapCanvas svg.netMap{max-height:78vh}
+@media(min-width:981px) and (max-height:800px){.transit .title{margin:7px 0}.transit h1{font-size:25px}#transit .bar{padding:6px 10px}.transit nav{height:51px}}
+@media(max-width:980px){#transit,#transit.compareNet{grid-template-columns:minmax(0,1.55fr) 300px;gap:10px}#transit button,#transit select{padding:6px;font-size:13px}#netBody{padding:10px}#transit .bar{padding:7px}#netLegend{gap:7px;font-size:12px}}
+@media(max-width:760px){#transit,#transit.compareNet{display:flex}.transit #chapter{display:block;padding-right:76px;font-size:11px}.transit h1{padding:6px 0 0;font-size:22px}.transit .title button{top:0}.transit .title{position:relative}.transit #transit .versus{grid-template-columns:1fr}#netLegend,#netControl,#netInfo{padding:7px}#transit h2{font-size:16px}#transit .bar{gap:4px}#transit button,#transit select{font-size:12px;padding:6px}#netBody{font-size:14px}#transit aside{margin:0}#transit .primary{font-size:14px}}
+@media(prefers-reduced-motion:reduce){.netMap *{animation:none!important}}
+#transit.compareNet .netStats{grid-template-columns:repeat(3,1fr);font-size:12px;gap:4px}
+#transit.compareNet .netStats b{font-size:16px}
+#transit .cmd{touch-action:none;cursor:grab}
+</style>
+<div id="transit" class="grid" hidden>
+<section class="panel">
+<div class="bar"><div id="netTabs" class="netFlex"></div><div class="netFlex"><button onclick="Net.zoom(.8)" aria-label="Уменьшить карту">−</button><button onclick="Net.zoom(1,true)" aria-label="Вся карта">⌂</button><button onclick="Net.zoom(1.25)" aria-label="Увеличить карту">+</button><button onclick="Net.full()" aria-label="Полный экран">⛶</button></div></div>
+<div id="mapCanvas"></div><div id="netLegend"></div>
+<div id="netControl"></div><div id="netInfo" aria-live="polite"></div>
+</section>
+<aside class="panel">
+<div class="bar"><h2 id="netPanel"></h2><button class="flat" onclick="Net.help()">Как играть ↗</button></div>
+<div id="netBody"></div><div id="netResult" aria-live="polite"></div>
+<div id="netButtons"></div>
+</aside>
+</div>
+<!-- END_NET_UI --></main>
 <dialog id="modal"><div class="row"><h2 id="heading"></h2><button onclick="$('modal').close()" aria-label="Закрыть">×</button></div><div id="content"></div></dialog>
 <script>
 'use strict'
@@ -699,11 +791,13 @@ try{
 let index=0,mission,tests,program,runHistory,trace=null,pos=0,timer=null,undoStack=[]
 function save(){try{localStorage.setItem('af_v2',JSON.stringify(db))}catch{}}
 function record(){return db[index]}
-function points(){$('score').textContent='✓ '+Array.from({length:260},(_,k)=>db[k]?.won).filter(Boolean).length+' / 260'}
+function points(){$('score').textContent='✓ '+Array.from({length:410},(_,k)=>db[k<260?k:k+1]?.won).filter(Boolean).length+' / 410'}
 function load(k,own){
  window.scrollTo(0,0);
  $('modal').close();pause();Lab.stop()
- Workshop.pauseLine();Crane.rest();Research.close()
+ Workshop.pauseLine();Crane.rest();Research.close();Net.close()
+ $('transit').hidden=k<261;document.body.classList.toggle('transit',k>=261)
+ if(k>=261){$('centerLab').hidden=$('lab').hidden=$('works').hidden=true;document.body.classList.remove('science','building','research');return Net.open(k,own)}
  $('centerLab').hidden=k<160;document.body.classList.toggle('science',k>=160)
  if(k>=160){$('lab').hidden=true;$('works').hidden=true;document.body.classList.remove('building','research');return Research.open(k,own)}
  const building=k>=140,research=k>=40&&!building
@@ -783,11 +877,11 @@ function finish(t){
  r.innerHTML=(win?'✓ Уровень пройден! ':'')+'Тесты '+correct+' / '+tests.length+' · максимум '+max+' из '+mission[4]+
  (win?'<p><button class="primary" onclick="'+(index===missions.length-1?'levels()':'load('+(index===19?40:index+1)+')')+'">'+(index===missions.length-1?'К уровням':'Следующий уровень →')+'</button></p>':'<p>Тест '+(bad+1)+' · '+(b.error||(b.ok?'Лимит превышен на '+(b.cost-mission[4]):'получено ['+display(b.a)+'], нужно ['+display(b.goal)+']'))+'</p><button onclick="$(\'test\').value='+bad+';reset()">Разобрать тест</button>')
 }
-function modal(title,html){Research.pause();Workshop.pauseLine();pause();Lab.stop();$('heading').textContent=title;$('content').innerHTML=html;if(!$('modal').open)$('modal').showModal();$('modal').scrollTop=0}
+function modal(title,html){Net.pause();Research.pause();Workshop.pauseLine();pause();Lab.stop();$('heading').textContent=title;$('content').innerHTML=html;if(!$('modal').open)$('modal').showModal();$('modal').scrollTop=0}
 function levels(){catalog()}
-function hint(){if(index>=160)return Research.hint();if(index>=140)return Workshop.hint();if(index>=40)return Lab.hint();modal('Подсказка','<p>'+mission[5]+'</p>')}
+function hint(){if(index>=261)return Net.hint();if(index>=160)return Research.hint();if(index>=140)return Workshop.hint();if(index>=40)return Lab.hint();modal('Подсказка','<p>'+mission[5]+'</p>')}
 function manual(){if(atomic())return modal("Команды",[...mission[2]].map(k=>"<h3>"+commands[k][1]+"</h3><p>"+commands[k][2]+"</p>").join(""));modal('Операции цеха',[...mission[2]].map(k=>'<h3>'+ops[k][1]+'</h3><p>'+ops[k][2]+'</p>').join(''))}
-function help(){if(index>=160)return Research.guide();if(index>=140)return Workshop.guide();if(index>=40)return Lab.guide();if(atomic())return machineHelp();modal('Как играть','<p>Робот читает ящики слева направо. Собери программу, которая превратит вход в указанный результат на каждом тесте. Повторы чисел важны.</p><h3>Сборка и отладка</h3><p>Нажми на блок, чтобы добавить его. Перетаскивай команды за номер строки или используй стрелки, × удаляет блок. «Пуск» показывает выбранный тест и проверяет остальные. «Шаг» позволяет проследить отдельные действия. ↺ возвращает исходные ящики.</p><h3>Лимит на каждый тест</h3><p>Одна операция — одна проверка ящика, изменение номера, перенос при развороте или распределении, либо сравнение двух чисел. Обмен входит в сравнение. Управление циклом и вывод результата бесплатны.</p><p>Запусти разные программы и открой «Сравнить стратегии». Прогресс хранится в этом браузере.</p><button onclick="manual()">Справочник блоков</button>')}
+function help(){if(index>=261)return Net.help();if(index>=160)return Research.guide();if(index>=140)return Workshop.guide();if(index>=40)return Lab.guide();if(atomic())return machineHelp();modal('Как играть','<p>Робот читает ящики слева направо. Собери программу, которая превратит вход в указанный результат на каждом тесте. Повторы чисел важны.</p><h3>Сборка и отладка</h3><p>Нажми на блок, чтобы добавить его. Перетаскивай команды за номер строки или используй стрелки, × удаляет блок. «Пуск» показывает выбранный тест и проверяет остальные. «Шаг» позволяет проследить отдельные действия. ↺ возвращает исходные ящики.</p><h3>Лимит на каждый тест</h3><p>Одна операция — одна проверка ящика, изменение номера, перенос при развороте или распределении, либо сравнение двух чисел. Обмен входит в сравнение. Управление циклом и вывод результата бесплатны.</p><p>Запусти разные программы и открой «Сравнить стратегии». Прогресс хранится в этом браузере.</p><button onclick="manual()">Справочник блоков</button>')}
 function detail(){
  const rows=tests.map((a,j)=>'<tr><td>'+display(a)+'</td>'+runHistory.slice(0,2).map(s=>{let t=run(a,decode(s));return '<td>'+t.cost+(t.error||String(t.a)!==String(mission[3](a))?' ×':'')+'</td>'}).join('')+'</tr>')
  return runHistory.length<2?'':'<h3>Два последних запуска</h3><table><tr><th>Вход</th><th>Сейчас</th><th>До этого</th></tr>'+rows.join('')+'</table><p>Числа показывают затраты на каждом тесте. × означает ошибку в результате.</p>'
@@ -968,14 +1062,15 @@ function machineHelp(){
  modal('Как работает робот','<p>Перетаскивай команды за номер строки. Первый ящик находится слева. На конвейере видны до шести ящиков, в зоне приёмки склада — до трёх. «Взять» снимает крайний левый ящик, заменяя число в руках. Пустой вход при чтении завершает программу. «Отправить» освобождает руки.</p><p>'+(index<10?'На полку помещается один ящик. Работа с полкой открывается в шестом задании. «Отложить» освобождает руки. «Вернуть» освобождает полку и заменяет число в руках.':'На складе выбери адрес прямо в строке команды. Запись и чтение копируют число. Знак «—» означает пустую ячейку, 0 — число. Начальные значения восстанавливаются для каждого теста.')+'</p><p>Линия слева соединяет команду перехода с её целью. При выполнении перехода линия и цель подсвечиваются зелёным. Число после стрелки — номер следующей строки при переходе. «Конец» указывает на строку за программой. При добавлении команды она занимает эту строку. Ложное условие ведёт к следующей команде.</p><p>Каждая выполненная команда стоит один шаг, включая переходы и чтение с пустой ленты. Пройди все тесты в пределах лимита. Стрелка назад позволяет повторить шаг.</p><button onclick="manual()">Справочник команд</button>')
 }
 function catalog(){
- modal('Уровни · '+$('score').textContent,'<div class="tabs">'+['Конвейер','Склад','Лаборатория','Инженерный цех','Исследовательский центр'].map((s,j)=>'<button onclick="sectionTab('+j*10+')">'+s+'</button>').join('')+'</div><div id="section"></div>')
- sectionTab(index>=160?40:index<10?0:index<20?10:index<40||index>=140?30:20)
+ modal('Уровни · '+$('score').textContent,'<div class="tabs">'+['Конвейер','Склад','Лаборатория','Инженерный цех','Исследовательский центр','Транспортная сеть'].map((s,j)=>'<button onclick="sectionTab('+j*10+')">'+s+'</button>').join('')+'</div><div id="section"></div>')
+ sectionTab(index>=261?50:index>=160?40:index<10?0:index<20?10:index<40||index>=140?30:20)
 }
 function sectionTab(start){
  let last=start===30?40:start+10
  for(let [j,b] of [...document.querySelectorAll('.tabs button')].entries())b.classList.toggle('primary',start===j*10)
  if(start===20)return Lab.catalog()
  if(start===30)return Workshop.catalog()
+ if(start===50)return Net.catalog()
  if(start===40)return Research.catalog()
  $('section').innerHTML='<h3>'+['01 · Поток и одна полка','02 · Ячейки массива','04 · Инженерный цех'][start/10]+'</h3>'+missions.slice(start,last).map((m,n)=>'<button class="level '+(index===start+n?'primary':'')+'" onclick="load('+(start+n)+')">'+(n+1)+'. '+m[0]+'<span>'+(db[start+n]?.won?'✓':'')+'</span></button>').join('')
 }
@@ -2159,7 +2254,7 @@ const Research=(()=>{
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+text],{type:'text/csv;charset=utf-8'}));a.download='AlgoFactory.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
  }
  function catalog(){
-  $('section').innerHTML='<h3>05 · Исследовательский центр</h3><button class="level primary" onclick="load(260)">Свободный опыт · свои алгоритмы</button>'+chapters.map((name,j)=>{
+  $('section').innerHTML='<h3>05 · Исследовательский центр</h3><button class="level primary" onclick="load(260)">Свободный опыт · свои алгоритмы</button><button class="level" onclick="load(412)">Сравнить поиск на графе</button>'+chapters.map((name,j)=>{
    const chunk=tasks.slice(j*10,j*10+10)
    return '<details '+(Math.floor(current/10)===j?'open':'')+'><summary>'+(j+1)+'. '+name+' · '+chunk.filter((_,k)=>db[160+j*10+k]?.won).length+'/10</summary>'+chunk.map((m,k)=>'<button class="level '+(index===160+j*10+k?'primary':'')+'" onclick="load('+(160+j*10+k)+')">'+(j*10+k+1)+'. '+m.name+'<span>'+(db[160+j*10+k]?.won?'✓':'')+'</span></button>').join('')+'</details>'
   }).join('')
@@ -2181,5 +2276,852 @@ const Research=(()=>{
 
 sortable($('rcTiles'),'button',Research.swap,true)
 // END_CENTER_JS
-load(location.hash==='#research'?(db.current>=160&&db.current<260?db.current:160):location.hash==='#compare'?260:location.hash==='#workshop'?(db.current>=140&&db.current<160?db.current:140):location.hash==='#lab'?(db.current>=40&&db.current<140?db.current:40):db.current||0)
+// NET_JS
+function graphEngine(){
+ const label=i=>i<0?'—':i<26?String.fromCharCode(65+i):'V'+(i+1)
+ const names={bfs:'Поиск в ширину',dfs:'Поиск в глубину',dijkstra:'Дейкстра',astar:'A*',bellman:'Беллман — Форд',floyd:'Флойд — Уоршелл',prim:'Прим',kruskal:'Краскал',flow:'Максимальный поток',topo:'Топологическая сортировка',custom:'Моя программа'}
+ const chapters=['Первый маршрут','Архитектурное бюро','Картография','Связность','Радиовышки · BFS','Подземные трассы · DFS','Лабиринты','Энергия · Дейкстра','Навигация · A*','Магистрали','Зависимости','Особые тарифы','Транспортные потоки','Диспетчерская','Мегаполис']
+ const instructions={seed:'Старт в очередь',take:'Из начала',pop:'Из конца',goal:'Если цель →',next:'Следующий сосед',over:'Если нет соседа →',seen:'Если открыт →',push:'Открыть и добавить',jump:'Перейти →',stop:'Завершить'}
+ function rng(seed){return ()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}}
+ const shuffle=(a,r)=>{for(let i=a.length-1;i>0;i--){let j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+ const matrix=g=>{const m=g.nodes.map(()=>g.nodes.map(()=>null));for(const [u,v,w] of g.edges){m[u][v]=w;if(!g.dir)m[v][u]=w}return m}
+ const adj=g=>matrix(g).map(row=>row.flatMap((w,v)=>w==null?[]:[v]))
+ function grid(w,h,cells,s=0,t=w*h-1){
+  const nodes=[],edges=[],size=Math.min(785/w,435/h)
+  for(let i=0;i<w*h;i++){
+   let x=i%w,y=Math.floor(i/w)
+   nodes.push([420+(x-(w-1)/2)*size,247+(y-(h-1)/2)*size])
+   if(!cells[i])continue
+   for(const j of [x?i-1:-1,x<w-1?i+1:-1,i-w,i+w])if(cells[j])edges.push([i,j,cells[j]])
+  }
+  return {nodes,edges,s,t,dir:true,grid:{w,h,cells,size}}
+ }
+ function maze(seed,weighted=false,w=9,h=6){
+  const r=rng(seed*317+41),a=Array.from({length:w*h},()=>r()<.28?0:weighted?[1,1,1,2,4,7][Math.floor(r()*6)]:1)
+  let x=0,y=0;a[0]=1
+  while(x<w-1||y<h-1){if(y===h-1||x<w-1&&r()<.54)x++;else y++;a[y*w+x]||=weighted?2:1}
+  a[a.length-1]=1
+  return grid(w,h,a)
+ }
+ function town(seed,weighted=false,dir=false){
+  const r=rng(78451+seed*1709)
+  if(seed>=42&&seed%3!==0){
+   const w=seed%2?3:4,h=3,n=w*h
+   const nodes=Array.from({length:n},(_,v)=>[80+(v%w)*680/(w-1)+Math.floor(r()*22),104+Math.floor(v/w)*152+Math.floor(r()*25)])
+   const edges=[]
+   for(let v=1;v<n;v++){
+    const left=v%w!==0,up=v>=w,both=left&&up&&r()<.63
+    const horizontal=left&&(!up||both||r()<.5)
+    if(horizontal)edges.push([v-1,v,weighted?1+Math.floor(9*r()):1])
+    if(up&&(!horizontal||both))edges.push([v-w,v,weighted?1+Math.floor(9*r()):1])
+   }
+   if(!edges.some(([a,b])=>b===n-1&&a===n-2))edges.push([n-2,n-1,weighted?3:1])
+   if(!edges.some(([a,b])=>b===n-1&&a===n-1-w))edges.push([n-1-w,n-1,weighted?6:1])
+   return {nodes,edges,dir,s:0,t:n-1}
+  }
+  const nodes=[[82,250],[235,116],[235,377],[408,243],[580,112],[580,378],[753,243]]
+  if(seed%3===1)nodes.splice(3,1,[406,156],[414,347])
+  const shift=nodes.length===8?1:0
+  nodes.forEach((v,i)=>{v[0]+=Math.floor(32*r())-16;v[1]+=Math.floor(38*r())-19})
+  let pairs=shift?[[0,1],[0,2],[1,3],[2,4],[3,5],[4,6],[5,7],[6,7],[3,4]]:[[0,1],[0,2],[1,3],[2,3],[3,4],[3,5],[4,6],[5,6]]
+  const extra=shift?[[1,2],[5,6],r()<.5?[1,4]:[2,3],r()<.5?[4,5]:[3,6]]:[[1,2],[4,5],[1,4],[2,5]]
+  for(const p of extra)if(r()<.48)pairs.push(p)
+  if(seed%4===2)pairs=pairs.filter(([u,v])=>!(u===0&&v===2))
+  const edges=pairs.map(([a,b])=>[a,b,weighted?1+Math.floor(9*r()):1])
+  return {nodes,edges,dir,s:0,t:nodes.length-1}
+ }
+ function validate(o){
+  const ok=(v,n)=>Number.isInteger(v)&&v>=0&&v<n
+  if(!o||!Array.isArray(o.nodes)||o.nodes.length<2||o.nodes.length>(o.grid?108:24))throw Error('Карта должна содержать от 2 до 24 зданий или до 108 клеток.')
+  let n=o.nodes.length
+  if(!ok(o.s,n)||!ok(o.t,n)||o.s===o.t)throw Error('Выбери разные старт и финиш.')
+  if(o.grid){
+   const {w,h,cells}=o.grid
+   if(!ok(w,13)||!ok(h,10)||w<2||h<2||w*h!==n||!Array.isArray(cells)||cells.length!==n||cells.some(c=>![0,1,2,4,7,10].includes(c))||!cells[o.s]||!cells[o.t])throw Error('Некорректная сетка.')
+   return grid(w,h,cells.slice(),o.s,o.t)
+  }
+  if(!Array.isArray(o.edges)||o.edges.length>n*(n-1))throw Error('Проверь список дорог.')
+  const edges=[],used=new Set()
+  for(const e of o.edges){
+   if(!Array.isArray(e)||e.length!==3)throw Error('У дороги нужны два адреса и вес.')
+   let [u,v,c]=e,key=o.dir?u+':'+v:[Math.min(u,v),Math.max(u,v)].join(':')
+   if(!ok(u,n)||!ok(v,n)||u===v||!Number.isInteger(c)||Math.abs(c)>99||used.has(key))throw Error('Проверь веса от −99 до 99, адреса и повторные дороги.')
+   edges.push([u,v,c]);used.add(key)
+  }
+  let nodes=o.nodes.map(p=>{
+   if(!Array.isArray(p)||p.length!==2||!p.every(Number.isFinite))throw Error('Проверь координаты.')
+   return [Math.max(32,Math.min(808,p[0])),Math.max(60,Math.min(445,p[1]))]
+  })
+  return {nodes,edges,dir:!!o.dir,s:o.s,t:o.t}
+ }
+ const key=(a,b)=>Math.min(a,b)+'-'+Math.max(a,b)
+ function pathCost(g,path){
+  let m=matrix(g),cost=0
+  for(let i=1;i<path.length;i++){let w=m[path[i-1]]?.[path[i]];if(w==null)return Infinity;cost+=w}
+  return cost
+ }
+ function components(g){
+  let a=adj({...g,dir:false}),seen=new Set(),count=0
+  for(let j=0;j<a.length;j++)if(!seen.has(j)){
+   count++;let q=[j];seen.add(j)
+   while(q.length)for(const v of a[q.pop()])if(!seen.has(v)){q.push(v);seen.add(v)}
+  }
+  return count
+ }
+ function solve(g,algo='bfs',opts={}){
+  const {s,t,nodes,edges}=g,n=nodes.length,m=matrix(g),a=adj(g)
+  const par=Array(n).fill(-1),d=Array(n).fill(Infinity),frames=[],order=[],tree=[],seen=new Set(),closed=new Set()
+  let q=[],checks=0,updates=0,peak=0,cost=0,path=[],error='',flow=0
+  const tag=i=>g.grid?String(i+1):label(i)
+  function snap(msg,u=-1,v=-1,extra={}){
+   peak=Math.max(peak,q.length)
+   if(opts.fast)return
+   frames.push({msg,u,v,d:d.slice(),par:par.slice(),q:q.slice(),order:order.slice(),tree:tree.slice(),checks,updates,peak,cost,flow,...extra})
+  }
+  function visit(u){order.push(u);closed.add(u)}
+  function reveal(u,v,dist){d[v]=dist;par[v]=u;updates++;seen.add(v)}
+  function fail(msg){error=msg}
+  const neg=edges.some(e=>e[2]<0)
+  d[s]=0
+  if(neg&&['dijkstra','astar'].includes(algo))fail('Есть отрицательная стоимость. Выбери Беллмана — Форда.')
+  else if(['bfs','dfs'].includes(algo)){
+   const wide=algo==='bfs'
+   q=[s];seen.add(s)
+   const cursors=Array(n).fill(0)
+   snap('Начинаем с '+tag(s),s)
+   while(q.length){
+    const u=wide?q.shift():q.at(-1)
+    if(!closed.has(u)){visit(u);snap((wide?'Из очереди · ':'В глубину · ')+tag(u),u)}
+    if(u===t&&!opts.all)break
+    let entered=false
+    while(cursors[u]<a[u].length){
+     let v=a[u][cursors[u]++];checks++
+     if(seen.has(v))continue
+     reveal(u,v,d[u]+1);q.push(v)
+     snap('Открыта '+tag(v)+' через '+tag(u),u,v)
+     if(!wide){entered=true;break}
+    }
+    if(!wide&&!entered){q.pop();snap('Возврат из '+tag(u),u)}
+   }
+  }else if(algo==='dijkstra'||algo==='astar'){
+   const metric=(u,v)=>{
+    let x=Math.abs(nodes[u][0]-nodes[v][0]),y=Math.abs(nodes[u][1]-nodes[v][1])
+    return opts.heur==='euclid'?Math.hypot(x,y):x+y
+   }
+   const scale=algo==='dijkstra'||opts.heur==='zero'||!edges.length?0:Math.min(...edges.map(([u,v,w])=>w/Math.max(.00001,metric(u,v))))
+   const h=nodes.map((_,u)=>scale*metric(u,t)*(opts.heur==='double'?2:1))
+   function sortQ(){q.sort((u,v)=>d[u]+h[u]-d[v]-h[v]||h[u]-h[v]||u-v)}
+   q=[s];snap('Старт · '+tag(s),s,-1,{h})
+   while(q.length){
+    const u=q.shift();visit(u)
+    snap('Извлекаем '+tag(u)+' · g = '+d[u]+(algo==='astar'?' · h = '+Number(h[u].toFixed(2))+' · f = '+Number((d[u]+h[u]).toFixed(2)):''),u,-1,{h})
+    if(u===t&&!opts.all)break
+    for(const v of a[u]){
+     checks++
+     if(d[u]+m[u][v]>=d[v])continue
+     const prev=d[v];reveal(u,v,d[u]+m[u][v])
+     if(!q.includes(v))q.push(v)
+     sortQ()
+     snap(tag(v)+' · '+(prev===Infinity?'∞':prev)+' → '+d[u]+' + '+m[u][v]+' = '+d[v],u,v,{h})
+    }
+   }
+  }else if(algo==='bellman'){
+   for(let pass=1;pass<=n;pass++){
+    let changed=false
+    for(let u=0;u<n;u++)for(const v of a[u]){
+     checks++;if(d[u]+m[u][v]>=d[v])continue
+     if(pass===n){fail('Достижим отрицательный цикл. Кратчайшие расстояния не определены для его потомков.');break}
+     changed=true;reveal(u,v,d[u]+m[u][v]);if(!closed.has(u))visit(u)
+     snap('Проход '+pass+' · '+tag(v)+' получает '+d[v],u,v)
+    }
+    if(!changed||error)break
+   }
+  }else if(algo==='floyd'){
+   const D=m.map((row,i)=>row.map((w,j)=>i===j?0:w??Infinity))
+   const next=D.map(row=>row.map((v,j)=>isFinite(v)?j:-1))
+   for(let k=0;k<n;k++){
+    visit(k)
+    for(let i=0;i<n;i++)for(let j=0;j<n;j++){
+     checks++;if(D[i][k]+D[k][j]>=D[i][j])continue
+     D[i][j]=D[i][k]+D[k][j];next[i][j]=next[i][k];updates++
+    }
+    D[s].forEach((v,j)=>d[j]=v)
+    snap('Промежуточная вершина '+tag(k)+' · улучшений '+updates,k)
+   }
+   if(D.some((r,i)=>r[i]<0))fail('В сети есть отрицательный цикл.')
+   else if(isFinite(d[t])){let u=s;path=[s];while(u!==t&&path.length<=n){u=next[u][t];path.push(u)}}
+  }else if(algo==='prim'||algo==='kruskal'){
+   if(g.dir||g.grid)fail('Остов строится для неориентированной сети.')
+   const parent=nodes.map((_,i)=>i),root=u=>parent[u]===u?u:root(parent[u])
+   const pool=edges.slice().sort((x,y)=>x[2]-y[2]||x[0]-y[0]||x[1]-y[1])
+   if(algo==='prim')visit(s)
+   while(!error&&tree.length<n-1){
+    const k=pool.findIndex(([u,v])=>{checks++;return algo==='prim'?closed.has(u)!==closed.has(v):root(u)!==root(v)})
+    if(k<0){fail('Сеть несвязна. Общего остова нет.');break}
+    const [u,v,w]=pool.splice(k,1)[0];parent[root(v)]=root(u)
+    if(!closed.has(u))visit(u);if(!closed.has(v))visit(v)
+    tree.push(key(u,v));cost+=w;snap(tag(u)+' — '+tag(v)+' · бюджет '+cost,u,v)
+   }
+  }else if(algo==='topo'){
+   let deg=nodes.map(()=>0)
+   for(let row of a)for(let v of row)deg[v]++
+   q=deg.flatMap((x,i)=>x?[]:[i]);snap('Готовы независимые станции')
+   while(q.length){let u=q.shift();visit(u);for(let v of a[u]){checks++;if(!--deg[v])q.push(v)}
+    q.sort((x,y)=>x-y);snap('Запускаем '+tag(u),u)}
+   if(order.length!==n)fail('Циклические зависимости. Порядок невозможен.')
+  }else if(algo==='flow'){
+   const net=m.map(row=>row.map(x=>x??0))
+   if(neg)fail('Пропускные способности должны быть неотрицательными.')
+   while(!error){
+    const prev=Array(n).fill(-1);prev[s]=s;q=[s]
+    while(q.length&&prev[t]<0){
+     let u=q.shift();if(!closed.has(u))visit(u)
+     for(let v=0;v<n;v++){checks++;if(net[u][v]>0&&prev[v]<0){prev[v]=u;q.push(v)}}
+     peak=Math.max(peak,q.length)
+    }
+    if(prev[t]<0)break
+    let r=[t],delta=Infinity
+    while(r[0]!==s){let v=r[0];delta=Math.min(delta,net[prev[v]][v]);r.unshift(prev[v])}
+    for(let j=1;j<r.length;j++){let u=r[j-1],v=r[j];net[u][v]-=delta;net[v][u]+=delta}
+    flow+=delta;updates++;snap('Добавляем '+delta+' · поток '+flow,s,t,{path:r})
+   }
+  }else if(algo==='custom'){
+   let code=opts.program||[],pc=0,u=-1,v=-1,j=0,ticks=0
+   if(!code.length)fail('Собери программу в редакторе.')
+   while(!error&&pc<code.length){
+    if(++ticks>1200){fail('Лимит 1200 команд. Проверь переходы.');break}
+    if(pc<0||!Number.isInteger(pc)){fail("Проверь адрес перехода.");break}
+    const line=pc,[cmd,arg]=code[pc++].split(':')
+    let go=false
+    if(cmd==='seed'){if(!seen.has(s)){seen.add(s);q.push(s)}}
+    else if(cmd==='take'||cmd==='pop'){
+     if(!q.length)break
+     u=cmd==='take'?q.shift():q.pop();visit(u);j=0;v=-1
+    }else if(cmd==='goal')go=u===t
+    else if(cmd==='next'){if(u<0){fail('Сначала извлеки вершину.');break}v=a[u][j++]??-1;if(v>=0)checks++}
+    else if(cmd==='over')go=v<0
+    else if(cmd==='seen')go=seen.has(v)
+    else if(cmd==='push'){
+     if(v<0||seen.has(v)){fail('Нужен новый сосед. Проверь условие.');break}
+     reveal(u,v,d[u]+1);q.push(v)
+    }else if(cmd==='jump')go=true
+    else if(cmd==='stop')break
+    if(go){if(!(+arg>=1&&+arg<=code.length)){fail("Проверь адрес перехода.");break}pc=+arg-1}
+    snap((line+1)+' · '+instructions[cmd]+(arg||''),u,v,{line})
+   }
+  }
+  const route=['bfs','dfs','custom','astar','dijkstra','bellman','floyd'].includes(algo)
+  if(route&&!error){
+   if(isFinite(d[t])&&!path.length){
+    for(let u=t;u>=0&&path.length<=n;u=par[u])path.unshift(u)
+   }
+   if(!path.length||path[0]!==s||path.length>n){path=[];fail('Путь не найден.')}
+   cost=pathCost(g,path)
+  }
+  snap(error||(route?'Путь найден · '+cost:algo==='flow'?'Максимальный поток · '+flow:'Готово'),-1,-1,{path})
+  return {frames,order,tree,cost,path,flow,error,checks,updates,peak,d}
+ }
+
+ function dispatch(g){
+  const adjList=adj(g),q=[[[g.s,g.t]]],seen=new Set()
+  while(q.length){
+   const route=q.shift(),[x,y]=route.at(-1)
+   if(x===g.t&&y===g.s)return route
+   for(const u of [x,...adjList[x]])for(const v of [y,...adjList[y]]){
+    const id=u+':'+v
+    if(u===v||u===y&&v===x||seen.has(id))continue
+    seen.add(id);q.push(route.concat([[u,v]]))
+   }
+  }
+  return []
+ }
+ function campaign(k){
+  let ch=Math.floor(k/10),j=k%10,seed=k+2,mode='route',algo='bfs',g=town(seed),goal,task,hint,extra={},title
+  const titles=[
+  'Посылка с вокзала|Короткий рейс|Соседняя улица|Лишний крюк|Шаг до цели|Пересадка|Транзитная станция|Объезд|Замкнутый рейс|Экспресс',
+  'Первая линия|Общий склад|Без петель|Одна магистраль|Кольцевая|Резервная линия|Звезда|Два района|Тихий тупик|Надёжная сеть',
+  'Список улиц|Строка матрицы|Обратная связь|Исходящие дороги|Входящие дороги|Цена поездки|Соседи склада|Сколько связей|Ориентиры|Сводная таблица',
+  'Разрыв|Острова|Один мост|Критические дороги|Уязвимый район|Проверка цикла|Подключение|Спасательный маршрут|Без переправы|Кольцо безопасности',
+  'Первая волна|Следующая волна|Дальность сигнала|Маркировка|Порядок очереди|Карта покрытия|Последний абонент|Путь по предкам|Очередь вручную|Автопилот BFS',
+  'Первый тоннель|Возврат|Ход разведки|Обход с востока|Дальний тупик|Кабельная трасса|Время возврата|Первое открытие|Стек вручную|Автопилот DFS',
+  'Квартал|Переулки|Кирпичные стены|Проходная|Лабиринт|Один поворот|Дальний сектор|Периметр|За стеной|Почтовый квартал',
+  'Цена дороги|Дорогой мост|Первый тариф|Релаксация|Заряд батареи|Тарифная сетка|Запас хода|Новая смета|Лучший рейс|Экономия',
+  'Компас|Песчаный путь|Зона ремонта|Оценка остатка|Грунтовая дорога|Радар|Болотный край|Приоритеты|Лучший коридор|Центр навигации',
+  'Кабельный план|Первый остов|Связать районы|Бюджет на мосты|Общая сеть|Новый подрядчик|Дешёвые рёбра|Узловая станция|Смета|Минимальный остов',
+  'Запуск станций|Право первого хода|Цепочка|Смена бригад|Сборка станка|Параллельные работы|Пуск линии|Склад комплектующих|График запуска|Промышленный парк',
+  'Возврат энергии|Льготный тариф|Кредит на проезд|Отрицательное ребро|Ночной рейс|Промежуточный узел|Переоценка|Карта тарифов|Бесплатный участок|Контракт',
+  'Первая труба|Второй канал|Узкое место|Пиковая нагрузка|Новый насос|Разгрузка|Подстанция|Свободные мощности|Суммарный поток|Предел сети',
+  'Встречный рейс|Обмен грузами|Разъезд|Смена постов|Право проезда|Сигнал ожидания|Двойной рейс|Почтовая эстафета|Два склада|Синхронизация',
+  'Один пропуск|Речной порт|Общий кабель|Код диспетчера|План завода|Горный путь|Поток сырья|Ночной тариф|Срочная доставка|Столица алгоритмов']
+  title=titles[ch].split('|')[j]
+  let topic=ch
+  if(ch===14)topic=[0,7,9,13,10,8,12,11,6,7][j]
+  if(topic===0){
+   if(j===2||j===4){mode='neighbors';goal=adj(g)[j===2?0:3];extra.focus=j===2?0:3;task='Отметь все вершины, соединённые прямой дорогой с '+label(extra.focus)+'.'}
+   else if(j===5||j===6){mode='via';extra.via=j===5?1:2;task='Доставь посылку из A в '+label(g.t)+' через '+label(extra.via)+' без повторения вершин.'}
+   else if(j===8){mode='cycle';g.s=3;task='Начни в D и вернись в D по простому циклу минимум из трёх дорог.'}
+   hint='Нажимай на здания в порядке движения. Считать нужно дороги между остановками.'
+  }
+  if(topic===1){
+   mode='build';g.edges=[]
+   let n=g.nodes.length
+   const rules=['tree','star','tree','chain','ring','safe','star','two','leaf','safe']
+   extra.rule=rules[j];extra.hub=j===6?2:0
+   task=({tree:'Соедини все здания ровно '+(n-1)+' дорогами.',star:'Построй звезду с центром '+label(extra.hub)+'. Каждое другое здание имеет одну дорогу.',chain:'Построй одну цепь через все здания, без развилок и циклов.',ring:'Соедини все здания одним кольцом. У каждого две дороги.',safe:'Построй связную сеть без мостов. Лимит — '+(n+1)+' дорог.',two:'Создай два несвязанных между собой района без одиночных зданий. Лимит — '+(n-2)+' дорог.',leaf:'Соедини все здания деревом с ровно тремя тупиками.'})[extra.rule]
+   hint='Выбирай пары зданий. Повторный выбор пары удаляет дорогу. Пересечение дорог без станции не создаёт связи.'
+  }
+  if(topic===2){
+   g=town(seed,j>=5,j>=3);extra.focus=j%3+1
+   const v=extra.focus,inc=j===4||j===8;extra.incoming=inc
+   mode='neighbors';goal=inc?adj(g).flatMap((a,k)=>a.includes(v)?[k]:[]):adj(g)[v]
+   task='Отметь все '+(inc?'вершины, из которых дорога ведёт в ':'соседние вершины, куда можно попасть прямо из ')+label(v)+'.'
+   if([1,5,7,9].includes(j)){
+    mode='number'
+    const edge=g.edges[(j+3)%g.edges.length]
+    if(j===5||j===9){goal=edge[2];task='По матрице определи стоимость прямого переезда '+label(edge[0])+' → '+label(edge[1])+'.'}
+    else{goal=j===1?adj(g)[v].length:g.edges.length;task=j===1?'Сколько соседей у '+label(v)+'?':'Сколько направленных дорог в графе?'}
+   }
+   hint='Строка матрицы задаёт исходящие дороги, столбец — входящие. Точка означает отсутствие дороги.'
+  }
+  if(topic===3){
+   if(j<2||j===6)g.edges=g.edges.filter(([u,v])=>u!==1&&v!==1&&(j!==1||u!==4&&v!==4))
+   if(j===2||j===3||j===4||j===8)g.edges=g.edges.filter(([u,v])=>!(u===0&&v===2)&&!(j%2&&u===5&&v===g.t))
+   if(j===6||j===7||j===9){
+    mode='build';extra.rule=j===6?'tree':'safe';g.edges=j===6?g.edges.filter((_,k)=>k<3):g.edges.slice(0,5)
+    extra.budget=g.nodes.length+(j===6?-1:2)
+    task='Перестрой сеть. '+(j===6?'Соедини все здания без циклов.':'Удаление любой одной дороги не должно разделять город.')+' Бюджет — '+extra.budget+' дорог.'
+   }else if([2,3,4,8].includes(j)){
+    mode='bridges';goal=g.edges.flatMap(([u,v],k)=>components({...g,edges:g.edges.filter((_,i)=>i!==k)})>components(g)?[key(u,v)]:[])
+    task='Отметь все мосты нажатием на дороги. Удаление моста увеличивает число компонент.'
+   }else{mode='number';goal=j===5?g.edges.length-g.nodes.length+components(g):components(g);task=j===5?'Сколько дорог нужно удалить, чтобы получить дерево?':'Сколько компонент связности, включая одиночные здания?'}
+   hint='Проверь, существует ли обходной путь между концами дороги. В дереве из n вершин ровно n − 1 ребро.'
+  }
+  if([4,5].includes(topic)){
+   algo=ch===4?'bfs':'dfs'
+   if(j%2){g.s=g.t;g.t=0}
+   const r=solve(g,algo,{all:true,fast:true})
+   if(j===9){mode='program';task='Собери программу обхода через '+(ch===4?'очередь':'стек')+'. Цель должна быть извлечена на трёх картах.'}
+   else if(ch===4&&[0,1,5].includes(j)){mode='neighbors';let depth=j?2:1;goal=r.d.flatMap((d,v)=>d===depth?[v]:[]);task='Отметь все вершины на расстоянии '+depth+' от '+label(g.s)+' по числу дорог.'}
+   else if(j===2||j===6){mode='number';goal=j===2?r.d[g.t]:r.order.at(-1)+1;task=j===2?'На какой глубине обход '+algo.toUpperCase()+' впервые откроет '+label(g.t)+'?':'Какой номер у последней открытой вершины? A = 1, B = 2 и так далее.'}
+   else if(j===7){mode='exact';goal=r.path;task='Пройди от '+label(g.s)+' до '+label(g.t)+' по дереву '+algo.toUpperCase()+'. Соседи перебираются по алфавиту.'}
+   else{mode='sequence';goal=r.order;task='Нажимай здания в порядке первого посещения '+algo.toUpperCase()+' от '+label(g.s)+'. Обойди весь граф, соседей бери по алфавиту.'}
+   hint=mode==='program'?'Положи старт, извлеки вершину, проверь цель. Перебирай соседей. Если их больше нет, вернись к извлечению. Открытых пропускай. Новых добавляй и продолжай перебор.':'Соседи всегда идут по алфавиту. '+(ch===4?'Отмечай при добавлении, извлекай в порядке очереди.':'Дойди до тупика и вернись к последней вершине с неисследованным соседом.')
+  }
+  if(topic===6||topic===8){
+   g=maze(seed,topic===8,8+j%3,5+j%3);algo=topic===8?'astar':'bfs'
+   hint=topic===6?'Разрешены только четыре направления. Ищи цель волнами.':'Цена входа указана на клетке. В A* сравнивай g + h. Старт бесплатный.'
+  }
+  if(topic===7||topic===11){
+   algo=topic===7?'dijkstra':j<5?'bellman':'floyd'
+   g=town(seed,true,topic===11||j===6)
+   if(topic===11){g.edges[2][2]=-1-j%4;g.edges.at(-1)[2]=j===8?0:-2}
+   if([2,4,7].includes(j)&&ch!==14){mode='number';goal=solve(g,algo,{fast:true}).cost;task='Сколько энергии нужно для самого дешёвого пути '+label(g.s)+' → '+label(g.t)+'?'}
+   hint=topic===11?'Отрицательный тариф снижает затраты. Следи за направлением дорог.':'Складывай тарифы всех дорог. Короткий по числу остановок маршрут может быть дорогим.'
+  }
+  if(topic===9){
+   mode='mst';algo=j<5?'prim':'kruskal';g=town(seed,true)
+   goal=solve(g,algo,{fast:true}).cost
+   task='Выбери дороги минимального остова. Соедини все здания без циклов с наименьшей суммой тарифов.'
+   hint=j<5?'Добавляй самую дешёвую дорогу из уже связанного района к новому зданию.':'Рассматривай рёбра от дешёвых к дорогим. Пропускай замыкающие цикл.'
+  }
+  if(topic===10){
+   mode='topo';algo='topo';g=town(seed,false,true)
+   const perm=shuffle(g.nodes.map((_,i)=>i),rng(seed*91)),old=g.nodes.slice()
+   perm.forEach((v,i)=>g.nodes[v]=old[i])
+   g.edges=g.edges.map(([u,v])=>j%2?[perm[v],perm[u],1]:[perm[u],perm[v],1])
+   g.s=perm[j%2?perm.length-1:0];g.t=perm[j%2?0:perm.length-1]
+   task='Укажи порядок запуска всех предприятий. Каждый поставщик должен запуститься раньше получателя.'
+   hint='Выбирай вершину без входящих дорог от ещё не запущенных предприятий.'
+  }
+  if(topic===12){
+   algo='flow';mode='number';g=town(seed,true,true);goal=solve(g,algo,{fast:true}).flow
+   task='Какой максимальный поток можно отправить из A в '+label(g.t)+'? Числа задают пропускную способность за такт.'
+   hint='Ищи пути с остаточной ёмкостью. На каждом пути поток ограничен самым узким ребром. Учитывай обратные рёбра остаточной сети.'
+  }
+  if(topic===13){
+   if(j===6||j===8)seed+=5
+   mode='dispatch';g=town(seed);if(j>4){g.s=1;g.t=g.nodes.length-2}
+   goal=dispatch(g).length-1
+   task='Поменяй курьеров местами за '+goal+' тактов. Выбери ход для каждого. Нельзя встретиться в вершине или на одной дороге.'
+   hint='Можно ждать. Сначала выбери соседей для обоих курьеров. Чтобы разъехаться, используй разные ветки.'
+  }
+  if(mode==='route'){
+   const r=solve(g,algo,{fast:true});goal=r.cost
+   task=(g.grid?'Дойди от флага старта до цели. ':'Доставь груз из '+label(g.s)+' в '+label(g.t)+'. ')+(topic===0||topic===6?'Используй минимум дорог.':'Минимизируй сумму затрат.')
+  }
+  return {title,task,hint,mode,algo,g,goal,ch,j,...extra}
+ }
+ function check(m,g,state){
+  const {path=[],chosen=[],number,rides=[],program=[]}=state,n=g.nodes.length
+  const simple=new Set(path).size===path.length,finished=path[0]===g.s&&path.at(-1)===g.t&&isFinite(pathCost(g,path))
+  if(m.mode==='route')return finished&&pathCost(g,path)===m.goal
+  if(m.mode==='via')return finished&&simple&&path.includes(m.via)
+  if(m.mode==='cycle')return path.length>=4&&path[0]===g.s&&path.at(-1)===g.s&&new Set(path.slice(1)).size===path.length-1&&isFinite(pathCost(g,path))
+  if(m.mode==='exact'||m.mode==='sequence')return String(m.goal)===String(path)
+  if(m.mode==='neighbors'||m.mode==='bridges')return String(chosen.slice().sort())===String(m.goal.slice().sort())
+  if(m.mode==='number')return String(number??'').trim()!==''&&Number(number)===m.goal
+  if(m.mode==='topo')return path.length===n&&simple&&g.edges.every(([u,v])=>path.indexOf(u)<path.indexOf(v))
+  if(m.mode==='dispatch')return rides.length===m.goal+1&&rides[0][0]===g.s&&rides[0][1]===g.t&&rides.at(-1)[0]===g.t&&rides.at(-1)[1]===g.s&&rides.slice(1).every(([x,y],j)=>{let [a,b]=rides[j],list=adj(g);return x!==y&&!(x===b&&y===a)&&(x===a||list[a].includes(x))&&(y===b||list[b].includes(y))})
+  if(m.mode==='program')return [g,town(115),town(227)].every(h=>{
+   const r=solve(h,'custom',{program,fast:true})
+   return !r.error&&r.order.includes(h.t)&&program.includes(m.ch===4?'take':'pop')&&!program.includes(m.ch===4?'pop':'take')&&(m.ch!==4||r.cost===solve(h,'bfs',{fast:true}).cost)
+  })
+  if(m.mode==='mst'){
+   const edges=g.edges.filter(([a,b])=>chosen.includes(key(a,b)))
+   return edges.length===n-1&&components({...g,edges})===1&&edges.reduce((s,e)=>s+e[2],0)===m.goal
+  }
+  if(m.mode==='build'){
+   const count=components(g),degrees=adj(g).map(r=>r.length),tree=count===1&&g.edges.length===n-1
+   return {tree,star:tree&&degrees[m.hub]===n-1,chain:tree&&Math.max(...degrees)===2,ring:count===1&&degrees.every(d=>d===2),leaf:tree&&degrees.filter(d=>d===1).length===3,two:count===2&&g.edges.length===n-2&&Math.min(...degrees)>0,safe:count===1&&g.edges.length<=(m.budget||n+1)&&g.edges.every((_,j)=>components({...g,edges:g.edges.filter((_,q)=>q!==j)})===1)}[m.rule]
+  }
+  return false
+ }
+ return {label,key,names,chapters,instructions,campaign,check,solve,dispatch,grid,maze,town,validate,pathCost,components,adj,matrix,rng,shuffle}
+}
+
+function cityPainter(G){
+ const ink='#203842',gold='#ffc35a',mint='#63e4b7',coral='#ff8152'
+ const text=(x,y,v,color=ink,size=20)=>'<text style="font-size:'+size+'px" x="'+x+'" y="'+y+'" text-anchor="middle" fill="'+color+'">'+v+'</text>'
+ const wrap=(x,y,inside,scale=1)=>'<g transform="translate('+x+' '+y+') scale('+scale+')">'+inside+'</g>'
+ const circle=(x,y,r,c,stroke=ink,w=3)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'" stroke="'+stroke+'" stroke-width="'+w+'"/>'
+ const line=(d,c,w,more='')=>'<path d="'+d+'" stroke="'+c+'" fill="none" stroke-width="'+w+'" stroke-linejoin="round" stroke-linecap="round" '+more+'/>'
+ const tree='<ellipse cx="4" cy="1" rx="14" ry="6" fill="#29494745"/><path d="M0 0V-20" stroke="#525742" stroke-width="5"/><path d="M-14 -9L-6 -23H-11L0 -47L11 -23H6L14 -9Z" fill="#33765c" stroke="#245345" stroke-width="2"/><path d="M-10 -12L-3 -25H-7L0 -41V-12Z" fill="#70ac68"/>'
+ function landscape(id,seed){
+  const r=G.rng(seed+129)
+  let shapes=''
+  for(let i=0;i<64;i++){
+   const x=r()*840,y=r()*490
+   if(Math.abs(x-480)<78)continue
+   shapes+='<ellipse cx="'+x+'" cy="'+y+'" rx="'+(9+r()*48)+'" ry="'+(6+r()*17)+'" fill="'+(r()<.4?'#d8dc99':'#8fc58c')+'" opacity=".5"/>'
+  }
+  for(const [x,y] of [[45,110],[340,65],[68,428],[676,432],[322,495],[778,122],[216,270],[618,274],[600,474],[347,326],[130,28]]){
+   for(let j=0;j<6;j++)shapes+=wrap(x+r()*61-29,y+r()*38-18,tree,.5+r()*.65)
+  }
+  const river='M505 -25 C455 62 577 75 502 170 S429 287 486 346 S532 417 456 522'
+  const track='M-10 42 Q115 44 159 154 L211 306 Q242 439 358 470 L446 512'
+  return `<defs>
+   <pattern id="${id}mesh" width="72" height="36" patternUnits="userSpaceOnUse"><path d="M0 18L36 0L72 18L36 36Z" fill="none" stroke="#466d53" opacity=".11"/></pattern>
+   <linearGradient id="${id}grass" x2=".15" y2="1"><stop stop-color="#b9d597"/><stop offset="1" stop-color="#94c590"/></linearGradient>
+  </defs><rect width="840" height="490" fill="url(#${id}grass)"/><rect width="840" height="490" fill="url(#${id}mesh)"/>
+  ${shapes}
+  ${line(track,'#5b7567',11)}${line(track,'#aab49b',7)}${line(track,'#5b7567',13,'stroke-dasharray="1 13"')}
+  ${line(river,'#78a17a',89)}${line(river,'#efcf91',78)}${line(river,'#377f92',65)}${line(river,'#5cb9c9',57)}
+  ${line(river,'#bbf5e5',3,'class="waves"')}${line(river,'#99dfda',2,'transform="translate(15 0)" class="waves"')}
+  <g transform="translate(506 44) rotate(-25)"><path d="M-10 3L0 -17L10 3L6 18H-6Z" fill="#ff7f48" stroke="#264956" stroke-width="2"/><rect x="-6" y="-3" width="12" height="13" rx="2" fill="#fff3cd"/></g>
+  <g fill="#e1eba5" stroke="#4f845c" stroke-width="2"><path d="M7 338l44-23 67 34-43 22Z"/><path d="M630 29l44-23 67 34-43 22Z"/></g>
+  <g transform="translate(36 332)">${windmill()}</g><g transform="translate(686 39) scale(.8)">${windmill()}</g>`
+ }
+ function windmill(){
+  return '<path d="M-5 0L0 -46L6 0Z" fill="#fff9cd" stroke="#365158" stroke-width="2"/><g transform="translate(0 -38)"><g class="mill"><circle r="33" fill="none"/><path d="M0 0L-4 -28H4Z M0 0L28 -4V4Z M0 0L4 28H-4Z M0 0L-28 4V-4Z" fill="#fff5ce" stroke="#3b5358" stroke-width="2"/>'+circle(0,0,4,coral)+'</g></g>'
+ }
+ function building(i){
+  const type=i%5
+  const side=['#c2603b','#397c87','#b58a3f','#98708f','#478965'][type]
+  const front=['#ff9160','#77c1c5','#f7ca6a','#d7a7be','#94ca83'][type]
+  const cube=(x,y,w,h,roof,wall,shade)=>wrap(x,y,'<g stroke="#2b4647" stroke-width="2.5" stroke-linejoin="round"><path fill="'+wall+'" d="M-'+w+' 0L0 '+w/2+'V'+(w/2-h)+'L-'+w+' -'+h+'Z"/><path fill="'+shade+'" d="M'+w+' 0L0 '+w/2+'V'+(w/2-h)+'L'+w+' -'+h+'Z"/><path fill="'+roof+'" d="M-'+w+' -'+h+'L0 '+(-h-w/2)+'L'+w+' -'+h+'L0 '+(w/2-h)+'Z"/></g>')
+  let art='<ellipse cx="5" cy="-3" rx="57" ry="21" fill="#1e3c4140"/>'+cube(0,-8,51,7,'#c7c7a6','#a49874','#8d896b')
+  let h=type===1?45:30
+  art+=cube(0,-16,38,h,'#fff0c1',front,side)
+  for(let k=0;k<3;k++){
+   art+=wrap(-32+10*k,-36+5*k,'<path d="M0 0v9l6 3V3Z" fill="#364b54"/><path d="M1 1v4l4 2V3Z" fill="#ffe89a"/>')
+   if(type===1)art+=wrap(-32+10*k,-52+5*k,'<path d="M0 0v9l6 3V3Z" fill="#2f5664"/>')
+  }
+  art+='<path d="M9 -2v-18l20-10v18Z" fill="#264853" stroke="#203842" stroke-width="2"/><path d="M11 -16l16-8m-16 13 16-8" stroke="#8da8a2" stroke-width="3"/>'
+  if(type===0||type===3){
+   art+=cube(-7,-47,16,8,'#6a8b8b','#5b7f80','#416368')
+   for(let x of [-14,3]){
+    art+=wrap(x,-54,'<path d="M-5 0L-4 -26H4L5 0Z" fill="#ee7848" stroke="#263b40" stroke-width="2"/><path d="M-4 -17H4" stroke="#fff1d2" stroke-width="6"/><path d="M-5 -26H5" stroke="#324751" stroke-width="5"/><circle class="puff" cy="-32" r="6" fill="#fff9e8" style="animation-delay:'+x/6+'s"/>')
+   }
+  }else if(type===2){
+   art+='<path d="M-37 -45L-20 -66L17 -48L0 -27Z" fill="#e77244" stroke="#203842" stroke-width="2"/><path d="M0 -27L17 -48L38 -46Z" fill="#fbad69" stroke="#203842" stroke-width="2"/><path d="M-26 -41l16-19m-4 24L1 -54" stroke="#ffba72" stroke-width="3"/>'
+  }else{
+   art+=cube(0,-17-h,20,7,'#6d9aa0','#507984','#315360')+line('M0 '+(-28-h)+'v-20','#334c54',3)+circle(0,-47-h,5,'#ff8150')
+  }
+  return art
+ }
+ function robot(color){
+  return '<g pointer-events="none"><ellipse rx="23" ry="10" cy="12" fill="#132f394d"/><g stroke="#163239" stroke-width="3"><path d="M0 -19v-12"/><circle cy="-31" r="4" fill="'+color+'"/><rect x="-17" y="-21" width="34" height="32" rx="9" fill="'+color+'"/><rect x="-13" y="-14" width="26" height="14" rx="6" fill="#17323a"/><path d="M-6 -10v5M6 -10v5" stroke="#83ffdc" stroke-linecap="round"/><circle cx="-10" cy="11" r="5" fill="#607677"/><circle cx="10" cy="11" r="5" fill="#607677"/></g></g>'
+ }
+ function map(g,id,view,f={},config={}){
+  const {s,t,nodes,edges}=g,city=view==='city'&&!g.grid,road=view==='graph'||!g.grid
+  const tag=i=>g.grid?String(i+1):G.label(i)
+  const {order=[],q=[],path=[],tree=[],u=-1,v=-1,par=[],d=[]}=f
+  const selected=new Set([...(config.chosen||[]),...tree])
+  const traversed=new Set(path.slice(1).map((b,j)=>G.key(path[j],b)))
+  const marks=new Set(order)
+  const color=i=>i===v&&v>=0?'#ff8e69':i===u?gold:selected.has(i)||config.pin===i?'#fbaf45':path.includes(i)?mint:marks.has(i)?'#88d0f0':q.includes(i)?'#ffe58d':i===s?'#b0f3ae':i===t?'#ff9880':'#fff6d8'
+  let bg=city?landscape(id,config.seed||1):'<rect width="840" height="490" fill="#24424c"/><path d="'+Array.from({length:25},(_,j)=>'M0 '+j*35+'H840M'+j*35+' 0V490').join('')+'" stroke="#bce3d8" opacity=".08"/>'
+  let drawing='',roads='',focus='',units=''
+  if(road){
+   const spans=edges.map(([a,b,w],i)=>{
+    let [x,y]=nodes[a],[X,Y]=nodes[b],len=Math.max(1,Math.hypot(X-x,Y-y)),dx=(X-x)/len,dy=(Y-y)/len
+    const both=g.dir&&edges.some(e=>e[0]===b&&e[1]===a),offset=both?(g.grid?5:12):0
+    x-=dy*offset;X-=dy*offset;y+=dx*offset;Y+=dx*offset
+    const cx=(x+X)/2,cy=(y+Y)/2,route='M'+x+' '+y+' L'+X+' '+Y
+    const key=G.key(a,b),active=(a===u&&b===v)||(!g.dir&&b===u&&a===v)
+    const bright=selected.has(key)||traversed.has(key),pred=par[b]===a||(!g.dir&&par[a]===b)
+    const w0=city?22:g.grid?4:9
+    let fill=bright?'#00846d':active?'#ff663d':pred?'#4baddc':city?'#566368':'#88a99e'
+    let arrows=''
+    let base=line(route,city?'#394946':'#152b36',w0+5)+line(route,fill,w0,'class="surface"')
+    if(city)base+=line(route,'#e5d7b6',2,'stroke-dasharray="7 9"')
+    if(bright||active)base+=line(route,'#fff38d',g.grid?2:4,'class="routeLight"')
+    if(g.dir){
+     const dist=Math.min(len*.31,city?55:32)
+     arrows=wrap(X-dx*dist,Y-dy*dist,'<path transform="rotate('+Math.atan2(dy,dx)*180/Math.PI+')" d="M8 0L-7 -8L-4 0L-7 8Z" fill="#fff2a1" stroke="#142f3a" stroke-width="2"/>',g.grid?.55:1)
+    }
+    const show=!g.grid&&(config.weighted||w!==1)
+    const badge=show?wrap(cx,cy,'<rect x="-18" y="-14" width="36" height="28" rx="8" fill="'+(bright?'#8af0cb':'#fff2cd')+'" stroke="#263e41" stroke-width="2"/>'+text(0,7,w)):''
+    return ['<g data-edge="'+i+'">'+base+'</g>','<g data-edge="'+i+'">'+line(route,'transparent',g.grid?4:26)+arrows+badge+'</g>']
+   })
+   drawing+=spans.map(s=>s[0]).join('')
+   if(city)nodes.forEach(([x,y],i)=>drawing+=wrap(x,y,'<g data-node="'+i+'">'+building(i)+'</g>'))
+   drawing+=spans.map(s=>s[1]).join('')
+  }
+  nodes.forEach(([x,y],i)=>{
+   const c=color(i),size=g.grid?.size||0,dist=Number.isFinite(d[i])?d[i]:null
+   let shape=''
+   if(g.grid&&!road){
+    const value=g.grid.cells[i],tile=['#344b54','#d4e5be','#c2ac7a',null,'#f7cd77',null,null,'#76bcb1',null,null,'#bd8e79'][value]
+    const b=size/2-2
+    shape='<rect class="nodeBadge" x="'+(-b)+'" y="'+(-b)+'" rx="7" width="'+(b*2)+'" height="'+(b*2)+'" fill="'+(c==='#fff6d8'?tile:c)+'" stroke="#172f37" stroke-width="2"/>'
+    if(!value)shape+='<path d="M-12 -6L0 -15L12 -6V11L0 17L-12 11Z" fill="#54717a" stroke="#213842" stroke-width="3"/>'
+    else if(i===s||i===t)shape+=text(0,7,(i===s?'С':'Ф')+(value===1?'':value),ink,22)
+    else if(dist!=null)shape+=text(0,7,dist,ink,20)
+    else shape+=text(0,7,value===1?'·':value,ink,20)
+    if(value&&dist!=null&&value!==1&&i!==s&&i!==t)shape+=text(b-9,-b+13,value,'#763f21',13)
+   }else{
+    const r=g.grid?13:city?20:26
+
+    if(i===s||i===t||i===v)shape+=circle(0,0,r+4,'none',i===t?'#ed572d':'#fff6ae',4).replace('<circle','<circle class="radar"')
+    shape+=circle(0,0,r,c,ink,3).replace('<circle','<circle class="nodeBadge"')+text(0,g.grid?5:8,tag(i),ink,g.grid?13:24)
+    if(!g.grid&&dist!=null)shape+=wrap(0,36,'<rect x="-25" y="-13" width="50" height="26" rx="9" fill="#15373c"/>'+text(0,6,dist,'#fff5b0',18))
+    if(i===t&&!g.grid)shape+=wrap(23,city?-57:-30,'<path d="M0 14V-19H29L21 -10L29 0H0" fill="#ff663c" stroke="#273d3f" stroke-width="3"/>')
+   }
+   drawing+=wrap(x,y,'<g data-node="'+i+'" role="button" aria-label="'+tag(i)+'" tabindex="0"><title>'+tag(i)+(dist!=null?' · '+dist:'')+'</title>'+shape+'</g>')
+  })
+  const pos=f.riders||[path.at(-1)??s]
+  pos.forEach((v,j)=>{
+   const [x,y]=nodes[v],scale=g.grid?Math.min(.94,g.grid.size/57):1.13
+   units+='<g pointer-events="none" class="van" data-pos="'+v+'" transform="translate('+(x+(g.grid?0:-35))+' '+(y+(g.grid?0:10))+')"><g class="carrier">'+wrap(0,0,robot(j?'#c6a5ff':'#ff924b'),scale)+'</g></g>'
+  })
+  return '<svg class="netMap" id="'+id+'" viewBox="'+(config.viewBox||'0 0 840 490')+'" xmlns="http://www.w3.org/2000/svg">'+bg+drawing+units+'</svg>'
+ }
+ return {map}
+}
+const Net=(()=>{
+ const G=graphEngine(),paint=cityPainter(G),canvas=$('mapCanvas'),copy=structuredClone
+ let g,m,mode,edit,compare,view,state,pin,tool,weight,history,frame,runs,algs,timer,speed=1,heur,box,drag,program,plan,codeOpen
+ const codeBox=document.createElement('div')
+ codeBox.id='netCode'
+ const tag=i=>g.grid?String(i+1):G.label(i)
+ const btn=(title,fn,c='')=>`<button class="${c}" onclick="${fn}">${title}</button>`
+ const action=(title,fn,c)=>btn(title,'Net.'+fn,c)
+ const options=(obj,val)=>Object.entries(obj).map(([v,n])=>`<option value="${v}" ${v==val?'selected':''}>${n}</option>`).join('')
+ const pick=(obj,val,fn,name)=>`<select aria-label="${name}" onchange="Net.${fn}">${options(obj,val)}</select>`
+ const flex=s=>'<div class="netFlex">'+s+'</div>'
+ const result=(s='',ok=false)=>{$('netResult').style.color=ok?'#11634c':'#a03522';$('netResult').innerHTML=s}
+ function open(k,own){
+  index=db.current=k;edit=k===411;compare=k===412
+  if(k<=410)db.netLevel=k
+  m=k<=410?G.campaign(k-261):null;mode=m?.mode
+  g=G.validate(m?.g||own||(compare?db.netTest:null)||db.netMap||G.maze(37,true))
+  if(compare)db.netTest=g
+  program=db[k]?.netCode?.slice()||(!m&&db.netProgram?.slice())||[]
+  heur='taxi';weight=1;codeOpen=mode==='program'
+  const negative=g.edges.some(e=>e[2]<0)
+  algs=compare?(negative?['bellman','floyd']:['dijkstra','astar']):[mode==='program'?'custom':m?.algo||(negative?'bellman':'dijkstra')]
+  canvas.replaceChildren();history=[];view='city';tool=g.grid?'wall':'road';box=[0,0,840,490]
+  $('transit').classList.toggle('compareNet',compare)
+  $('chapter').textContent=compare?'05 · Исследовательский центр / Транспортная сеть':'06 · Транспортная сеть / '+(edit?'Мастерская':G.chapters[m.ch]+' / '+(k-260)+' из 150')
+  $('name').textContent=compare?'Сравнение на графе':edit?'Редактор карт':m.title
+  $('task').textContent=m?.task||(edit?'Настрой карту, затем запусти поиск или отправь её в исследовательский центр.':'Два алгоритма работают на одной карте. Один шаг показывает одно событие каждого поиска.')
+  $('netPanel').textContent=edit?'Инструменты':compare?'Параметры опыта':({build:'План дорог',number:'Расчёт',program:'Автопилот',dispatch:'Два курьера',mst:'Смета',bridges:'Мосты',topo:'Порядок запуска',sequence:'Обход',neighbors:'Выбор станций'})[mode]||'Маршрут'
+  $('netButtons').innerHTML=(edit?'':action('Редактор карт','editor()'))+(compare?btn('Опыты с массивами','load(260)'):action('Сравнить в центре','compare()'))+(!m?btn('К заданиям','load('+(db.netLevel||261)+')'):'')
+  points();save();reset()
+ }
+ function pause(){clearInterval(timer);timer=null;if($('netPlay'))$('netPlay').textContent='▶ Пуск'}
+ function close(){pause();drag=null;if(document.fullscreenElement===$('transit'))document.exitFullscreen()}
+ function clearRun(){pause();runs=[];frame=0;result()}
+ function reset(){
+  if(!edit)history=[]
+  clearRun();pin=null;plan=[]
+  if(m)g=copy(m.g)
+  state={path:['route','via','cycle','exact'].includes(mode)?[g.s]:[],chosen:[],rides:[[g.s,g.t]],number:''}
+  redraw()
+ }
+ const manual=()=>({path:['sequence','topo'].includes(mode)?[]:state.path,order:['sequence','topo'].includes(mode)?state.path:[],riders:mode==='dispatch'?state.rides.at(-1):undefined})
+ const current=i=>frame?runs[i].frames[Math.min(frame,runs[i].frames.length)-1]:manual()
+ const last=()=>Math.max(0,...runs.map(r=>r.frames.length))
+ function simulate(){
+  if(runs.length)return
+  runs=algs.map(a=>{
+   if(mode==='dispatch')return {frames:G.dispatch(g).map((riders,i)=>({riders,msg:'Такт '+i}))}
+   const r=G.solve(g,a,{heur,program,all:[4,5].includes(m?.ch)})
+   if(r.path.length>1){
+    const end=r.frames.pop()
+    r.path.forEach((v,j)=>r.frames.push({...end,path:r.path.slice(0,j+1),msg:j===r.path.length-1?end.msg:'Доставка · '+tag(v)}))
+   }
+   return r
+  })
+ }
+ function step(delta){
+  pause();simulate();frame=Math.max(0,Math.min(last(),frame+delta));draw()
+ }
+ function play(){
+  if(timer)return pause()
+  simulate();if(frame===last())frame=0
+  function tick(){frame++;draw();if(frame>=last())pause()}
+  timer=setInterval(tick,620/speed);$('netPlay').textContent='Ⅱ Пауза';tick()
+ }
+ function viewAs(v){view=v;redraw()}
+ function zoom(f,reset=false){
+  let [x,y,w,h]=box,W=Math.max(230,Math.min(840,w/f)),H=W*490/840
+  box=reset?[0,0,840,490]:[x+(w-W)/2,y+(h-H)/2,W,H];clamp();draw()
+ }
+ function clamp(){for(let i=0;i<2;i++)box[i]=Math.max(0,Math.min((i?490:840)-box[i+2],box[i]))}
+ function table(){
+  const mat=G.matrix(g),matrix=view==='matrix'
+  return '<div class="netTable"><table><tr><th>Из ↓</th>'+(matrix?g.nodes.map((_,v)=>'<th>'+tag(v)+'</th>').join(''):'<th>Куда (вес)</th>')+'</tr>'+mat.map((row,i)=>'<tr><th>'+action(tag(i),'node('+i+')')+'</th>'+(matrix?row.map((v,j)=>`<td class="${v==null?'':'linked'}">${v??'·'}</td>`).join(''):'<td>'+row.flatMap((w,j)=>w==null?[]:[tag(j)+' ('+w+')']).join(' · ')+'</td>')+'</tr>').join('')+'</table></div>'
+ }
+ function draw(){
+  const before=[...canvas.querySelectorAll('.van')].map(e=>g.nodes[+e.dataset.pos]),f=current(0)
+  const map=i=>paint.map(g,'town'+i,view,current(i),{pin,chosen:frame?[]:state.chosen,seed:index,weighted:g.edges.some(e=>e[2]!==1)||algs[i]==='flow',viewBox:box.join(' ')})
+  if(['matrix','list'].includes(view))canvas.innerHTML=table()
+  else if(compare)canvas.innerHTML='<div class="versus">'+algs.map((a,i)=>'<article><h3>'+('АБ'[i])+' · '+G.names[a]+'</h3>'+map(i)+'<p>'+(current(i).msg||'Старт')+'</p></article>').join('')+'</div>'
+  else canvas.innerHTML=map(0)
+  if(motion())for(const anim of canvas.getAnimations({subtree:true})){
+   if(['spinNet','chimney','travelRoad','wave'].includes(anim.animationName))anim.startTime=0
+  }
+  if(motion())canvas.querySelectorAll('.van').forEach((el,i)=>{
+   let p=before[i],q=g.nodes[+el.dataset.pos]
+   if(!p||p===q)return
+   const dx=p[0]-q[0],dy=p[1]-q[1]
+   const keys=[1,.78,.5,.22,0].map(t=>{
+    const offset=g.grid?0:Math.min(1,4*t,4-4*t)
+    return {transform:'translate('+(dx*t+35*offset)+'px,'+(dy*t-10*offset)+'px)'}
+   })
+   el.querySelector('.carrier').animate(keys,{duration:Math.min(500,550/speed),easing:'ease-in-out'})
+  })
+  $('netInfo').textContent=frame?(frame+' / '+last()+' · '+(compare?'Синхронный показ':f.msg)+(f.q?.length?' · '+(algs[0]==='dfs'?'Стек':'Очередь')+' ['+f.q.map(tag).join(', ')+']':'')):g.nodes.length+' '+(g.grid?'клеток':'вершин')+' · '+g.edges.length+' '+(g.dir?'дуг':'дорог')+' · '+tag(g.s)+' → '+tag(g.t)
+  if($('netPlay'))$('netPlay').textContent=timer?'Ⅱ Пауза':'▶ Пуск'
+  if($('netMetrics'))$('netMetrics').innerHTML=algs.map((a,i)=>{
+   const s=current(i),end=runs[i]&&frame>=runs[i].frames.length
+   return '<div><b>'+('АБ'[i])+' · '+G.names[a]+'</b>'+(end&&runs[i].error?'<p>'+runs[i].error+'</p>':'')+'<div class="netStats">'+['Вершины','Проверки','Обновления','Пик очереди',a==='flow'?'Поток':'Стоимость'].map((n,j)=>'<div>'+n+'<b>'+([s.order?.length,s.checks,s.updates,s.peak,a==='flow'?s.flow:a==='topo'||end&&runs[i].error?'—':s.path?.length||s.tree?.length?s.cost:'—'][j]??0)+'</b></div>').join('')+'</div></div>'
+  }).join('')
+  document.querySelectorAll('#netCode .cmd').forEach((el,i)=>el.style.background=i===f.line?'#ffd269':'')
+ }
+ function redraw(){
+  $('netTabs').innerHTML=Object.entries({city:g.grid?'Полигон':'Город',graph:'Граф',...(!compare?{list:'Список',matrix:'Матрица'}:{})}).map(([v,n])=>action(n,"viewAs('"+v+"')",view===v?'hotTab':'')).join('')
+  $('netLegend').innerHTML=Object.entries({'#b0f3ae':'Старт','#ff9880':'Финиш','#ffe58d':'В работе','#88d0f0':'Обход','#43d2ac':'Путь'}).map(([c,n])=>'<span><em style="background:'+c+'"></em>'+n+'</span>').join('')+(g.grid?'· клетка без числа = 1':'')
+  $('netControl').innerHTML=(compare?'':edit?algoSelect(0):'<b>'+(mode==='dispatch'?'Разъезд':G.names[algs[0]])+'</b>')+'<button id="netPlay" onclick="Net.play()">▶ Пуск</button>'+action('‹','step(-1)')+action('Шаг ›','step(1)')+action('Итог','step(99999)')+action('↺','step(-99999)')+pick({0.5:'½×',1:'1×',2:'2×',4:'4×'},speed,'pace(+this.value)','Скорость')
+  panel();draw()
+ }
+ const algoSelect=i=>pick(G.names,algs[i],'algorithm('+i+',this.value)','Алгоритм '+(i+1))
+ function algorithm(i,v){clearRun();algs[i]=v;if(edit&&v==='custom')codeOpen=true;redraw()}
+ function pace(v){speed=v;if(timer){pause();play()}}
+ function panel(){
+  let html='',p=state.path,c=state.chosen
+  const strip=items=>'<div class="routeStrip">'+items.map(n=>'<span>'+n+'</span>').join(' ')+'</div>'
+  if(compare)html=flex('А '+algoSelect(0))+flex('Б '+algoSelect(1))+'<p>Проверки показывают работу поиска, стоимость — цену доставки. События могут требовать разного числа проверок.</p>'+action('Серия опытов · рост сети','series()')
+  else if(edit){
+   const tools=g.grid?{wall:'Стена',tile:'Покрытие'}:{road:'Дорога',add:'Здание',remove:'Удалить'}
+   html=flex(Object.entries({...tools,s:'Старт',t:'Финиш'}).map(([v,n])=>action(n,"setTool('"+v+"')",tool===v?'hotTab':'')).join(''))
+   html+=g.grid?flex('Цена входа '+pick({1:1,2:2,4:4,7:7,10:10},weight,'price(+this.value)','Цена входа')):flex('Вес <input type="number" style="width:80px" min="-99" max="99" value="'+weight+'" onchange="Net.price(+this.value)">'+action(g.dir?'→ В одну сторону':'↔ В обе стороны','direct()'))
+   html+='<p>'+({s:'Выбери новый старт.',t:'Выбери новый финиш.',road:'Выбери пару зданий для новой дороги. Нажми на дорогу, чтобы сменить вес. Здания можно перетаскивать.',add:'Нажми на свободное место карты.',remove:'Нажми на дорогу или здание для удаления.',wall:'Нажми на клетку, чтобы поставить или убрать стену.',tile:'Нажми на клетку для смены цены входа.'})[tool]?.toString()+'</p>'
+
+   html+=flex(action('Отменить','undo()')+action('Сохранить','storeMap()','primary')+action('Открыть','library()')+action('Обмен JSON','exchange()'))+flex(['Город','Лабиринт','Рельеф','Чистое поле','Пустая сеть'].map((n,i)=>action(n,'generate('+i+')','smallBtn')).join(''))
+   html+=action(codeOpen?'Свернуть программу':'Собрать программу','toggleCode()')
+  }else{
+   if(mode==='number')html='<input id="netAnswer" type="number" placeholder="Введи число" aria-label="Ответ" oninput="Net.answer(this.value)" value="'+state.number+'">'
+   else if(mode==='dispatch')html='Ходит '+(plan.length?'фиолетовый':'оранжевый')+' курьер. Нажми его станцию, чтобы ждать.'+strip(state.rides.map(r=>r.map(tag).join(' / ')))+'Тактов · '+(state.rides.length-1)+(plan.length?' · Первый → '+tag(plan[0]):'')
+   else if(mode==='build')html=(pin==null?'Соедини два здания нажатием. Нажми на дорогу, чтобы убрать её.':'Из '+tag(pin)+' в …')+flex('Дорог · '+g.edges.length+' · Компонент · '+G.components(g))+action('Убрать дороги','empty()')
+   else if(['neighbors','bridges','mst'].includes(mode))html=(mode==='neighbors'?'Нажимай на вершины.':'Выбирай дороги на карте.')+' Повторное нажатие снимает отметку.'+strip(c.map(x=>typeof x==='number'?tag(x):x.split('-').map(Number).map(tag).join('–')))+(mode==='mst'?'Сумма · '+g.edges.reduce((s,[u,v,w])=>s+(c.includes(G.key(u,v))?w:0),0):'')
+   else if(mode!=='program')html=(['sequence','topo'].includes(mode)?'Выбирай станции по порядку.':'Нажми на соседн'+(g.grid?'юю клетку.':'ее здание.'))+strip(p.map(tag))+(!['sequence','topo'].includes(mode)?'<div class="netNum">Ходов '+(p.length-1)+' · Цена '+G.pathCost(g,p)+'</div>':'')
+  }
+  if(algs.includes('astar'))html+=flex('Оценка A* '+pick({taxi:'Манхэттен',euclid:'Евклид',zero:'Без оценки',double:'×2 · риск ошибки'},heur,'estimate(this.value)','Эвристика'))
+  if(codeOpen)html+='<div id="netCode"></div>'+flex(Object.entries(G.instructions).map(([id,n])=>action(n,"add('"+id+"')",'smallBtn')).join(''))+action('Очистить код','codeClear()')
+  if(m)html+=flex(action('Проверить','submit()','primary')+(!codeOpen?action('Назад','undo()')+action('Сначала','reset()'):'')+action('Подсказка','hint()'))+'<hr>Пуск показывает '+(mode==='program'?'твою программу.':'работу алгоритма. Твой ответ сохранится при просмотре.')+(db[index]?.won?'<p>✓ Задание пройдено</p>':'')
+  if(compare||edit)html+='<div id="netMetrics"></div>'
+  $('netBody').innerHTML=html
+  if(codeOpen){
+   $('netCode').replaceWith(codeBox)
+   codeBox.innerHTML=program.map((line,i)=>{
+    const [cmd,arg]=line.split(':')
+    return `<div class="cmd"><b>⠿ ${i+1}</b><strong>${G.instructions[cmd]}</strong>${arg?pick(Object.fromEntries(Array.from({length:Math.max(12,program.length,+arg)},(_,j)=>[j+1,j+1])),arg,'line('+i+',+this.value)','Строка перехода'):''}${action('×','del('+i+')')}</div>`
+   }).join('')
+   if(!codeBox.dataset.bound)sortable(codeBox,'.cmd',(i,j)=>{const order=program.map((_,k)=>k)
+    order.splice(j,0,...order.splice(i,1))
+    program=order.map(k=>{
+     const [cmd,arg]=program[k].split(':')
+     return arg&&+arg<=order.length?cmd+':'+(order.indexOf(+arg-1)+1):program[k]
+    })
+    saveCode()})
+   codeBox.dataset.bound='1'
+  }
+ }
+ function saveCode(){
+  clearRun();db.netProgram=program.slice();if(m)(db[index]??={}).netCode=program.slice()
+  save();redraw()
+ }
+ function add(cmd){if(program.length>=40)return result('Лимит 40 строк.');program.push(cmd+(['over','seen','jump','goal'].includes(cmd)?':1':''));saveCode();$('netCode').scrollTop=9999}
+ function toggleCode(){codeOpen=!codeOpen;algorithm(0,codeOpen?'custom':'bfs')}
+ function submit(){
+  pause();state.program=program
+  if(!G.check(m,g,state))return result(({dispatch:'Проверь конечные станции и число тактов.',route:state.path.at(-1)===g.t?'Есть более дешёвый маршрут.':'Курьер ещё не на финише.',program:'Программа должна извлечь цель на всех трёх картах. Проверь команды и переходы.',mst:'Проверь связность, количество дорог и сумму весов.',topo:'Проверь, что у каждой станции уже запущены все поставщики.'})[mode]||'Пока не сходится. Проверь условие или посмотри подсказку.')
+  ;(db[index]??={}).won=true;points();save()
+  result('✓ Задание выполнено!'+(index===410?btn('К списку уровней','levels()'):btn('Дальше →','load('+(index+1)+')','primary')),true)
+ }
+ function keep(){history.push(copy(g));if(history.length>60)history.shift()}
+ function undo(){
+  clearRun()
+  if(pin!=null)pin=null
+  else if(edit||mode==='build'){if(history.length){g=history.pop();if(edit){weight=1;tool=g.grid?'wall':'road'}}}
+  else if(plan.length)plan=[]
+  else if(state.rides.length>1)state.rides.pop()
+  else if(state.chosen.length)state.chosen.pop()
+  else if(state.path.length>(['sequence','topo'].includes(mode)?0:1))state.path.pop()
+  else state.number=''
+  redraw()
+ }
+ function toggle(x){let c=state.chosen,j=c.indexOf(x);if(j<0)c.push(x);else c.splice(j,1)}
+ function node(i){
+  if(compare)return
+  clearRun()
+  const p=state.path,n=g.nodes.length
+  if(edit&&['s','t'].includes(tool)){
+   if(g.grid&&!g.grid.cells[i])return result('Убери стену.')
+   keep();if(i===g[tool==='s'?'t':'s']){g.s=g.t;g.t=history.at(-1).s}else g[tool]=i
+  }else if(edit&&g.grid){
+   if(tool==='wall'&&(i===g.s||i===g.t))return result('Старт и финиш должны остаться открытыми.')
+   keep();const {w,h,cells}=g.grid;cells[i]=tool==='wall'?(cells[i]?0:1):weight;g=G.grid(w,h,cells,g.s,g.t)
+  }else if(edit&&tool==='remove'){
+   if(n<=2||i===g.s||i===g.t)return result('Сначала перенеси старт или финиш.')
+   keep();const shift=v=>v>i?v-1:v
+   g.nodes.splice(i,1);g.edges=g.edges.filter(([a,b])=>a!==i&&b!==i).map(([a,b,w])=>[shift(a),shift(b),w]);g.s=shift(g.s);g.t=shift(g.t)
+  }else if(mode==='build'||edit&&tool==='road'){
+   if(pin==null)pin=i
+   else{
+    if(i!==pin){
+     keep();const j=g.edges.findIndex(([a,b])=>a===pin&&b===i||!g.dir&&a===i&&b===pin)
+     if(j<0)g.edges.push([pin,i,edit?weight:1]);else if(edit)g.edges[j][2]=weight;else g.edges.splice(j,1)
+    }
+    pin=null
+   }
+  }else if(mode==='neighbors')toggle(i)
+  else if(['sequence','topo'].includes(mode)){if(!p.includes(i))p.push(i)}
+  else if(mode==='dispatch'){
+   const [a,b]=state.rides.at(-1),v=plan.length?b:a
+   if(v!==i&&!G.adj(g)[v].includes(i))return result('Выбери соседнее здание или подожди.')
+   if(plan.length){
+    if(i===plan[0]||i===a&&plan[0]===b)return result('Столкновение! Измени ход или отмени первый выбор.')
+    state.rides.push([plan[0],i]);plan=[]
+   }else plan.push(i)
+  }else if(p.length){
+   if(!G.adj(g)[p.at(-1)].includes(i)){draw();return result('Отсюда нет прямой дороги в '+tag(i)+'.')}
+   p.push(i)
+  }
+  panel();draw()
+ }
+ function edge(i){
+  if(compare||g.grid)return
+  const [a,b]=g.edges[i];clearRun()
+  if(['bridges','mst'].includes(mode))toggle(G.key(a,b))
+  else if(mode==='build'||edit&&tool==='remove'){keep();g.edges.splice(i,1);pin=null}
+  else if(edit&&tool==='road'){keep();g.edges[i][2]=weight;pin=null}
+  else if(state.path.length&&[a,b].includes(state.path.at(-1)))return node(a===state.path.at(-1)?b:a)
+  panel();draw()
+ }
+ function point(e,svg){let {x,y}=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());return [Math.round(x),Math.round(y)]}
+ canvas.onpointerdown=e=>{
+  const svg=e.target.closest('svg');if(!svg||!e.isPrimary||e.button!==0)return
+  const node=e.target.closest('[data-node]'),edge=e.target.closest('[data-edge]')
+  drag={id:e.pointerId,x:e.clientX,y:e.clientY,node:node?+node.dataset.node:null,edge:edge?+edge.dataset.edge:null,svg:svg.id,box:box.slice(),p:point(e,svg)}
+  canvas.setPointerCapture(e.pointerId)
+ }
+ canvas.onpointermove=e=>{
+  if(!drag||drag.id!==e.pointerId||!$(drag.svg))return
+  const d=drag,dx=e.clientX-d.x,dy=e.clientY-d.y
+  if(!d.moved&&Math.hypot(dx,dy)<6)return
+  const svg=$(d.svg)
+  if(edit&&!g.grid&&d.node!=null){
+   if(!d.moved){keep();clearRun()}
+   const [x,y]=point(e,svg);g.nodes[d.node]=[Math.max(44,Math.min(792,x)),Math.max(78,Math.min(440,y))]
+  }else{
+   const scale=svg.getScreenCTM().a
+   box=[d.box[0]-dx/scale,d.box[1]-dy/scale,...box.slice(2)];clamp()
+  }
+  d.moved=true;draw()
+ }
+ canvas.onpointercancel=()=>drag=null
+ canvas.onpointerup=e=>{
+  const d=drag;if(!d||d.id!==e.pointerId)return
+  drag=null;if(d.moved)return
+  if(d.node!=null)return node(d.node)
+  if(edit&&tool==='add'){
+   if(g.nodes.length>=24)return result('Достигнут лимит в 24 здания.')
+   clearRun();keep();g.nodes.push(d.p);g=G.validate(g);redraw()
+  }else if(d.edge!=null)edge(d.edge)
+ }
+ canvas.onkeydown=e=>{if(['Enter',' '].includes(e.key)&&e.target.hasAttribute('data-node')){e.preventDefault();node(+e.target.dataset.node)}}
+ function direct(){
+  if(g.grid)return
+  if(g.dir&&g.edges.some(([a,b])=>g.edges.some(([x,y])=>x===b&&y===a)))return result('Перед объединением направлений оставь одну дугу в каждой паре.')
+  clearRun();keep();g.dir=!g.dir;pin=null;redraw()
+ }
+ function replace(map){
+  try{const clean=G.validate(map);canvas.replaceChildren();keep();g=clean;tool=g.grid?'wall':'road';weight=1;box=[0,0,840,490];view='city';$('modal').close();reset()}
+  catch(e){$('netError').textContent=e.message}
+ }
+ function generate(i){
+  const seed=Math.floor(Math.random()*10000)
+  replace([G.town(seed,true),G.maze(seed),G.maze(seed,true),G.grid(10,7,Array(70).fill(1)),{...G.town(seed),edges:[]}][i])
+ }
+ function storeMap(){
+  db.netMap=copy(g);db.maps??=[];db.maps.unshift(copy(g));db.maps.length=Math.min(20,db.maps.length);save()
+  result('Карта сохранена в браузере. В архиве остаются 20 последних карт.',true)
+ }
+ function library(){
+  modal('Мои карты','<p>Сначала показаны последние сохранения.</p>'+(db.maps||[]).map((map,i)=>action((map.grid?'Полигон':'Город')+' · '+map.nodes.length+' вершин · '+map.edges.length+' дорог','restore('+i+')','level')).join('')+'<p id="netError"></p>')
+ }
+ function exchange(){
+  modal('Обмен картами','<p>Скопируй JSON или вставь свою карту.</p><textarea id="mapText" aria-label="Карта JSON"></textarea><p id="netError"></p>'+flex(action('Загрузить','importMap()','primary')+action('Скачать JSON','download()')))
+  $('mapText').value=JSON.stringify(g);$('mapText').select()
+ }
+ function download(){
+  const link=document.createElement('a');link.download='AlgoFactory-map.json';link.href=URL.createObjectURL(new Blob([JSON.stringify(g)],{type:'application/json'}));link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000)
+ }
+ function series(){
+  pause()
+  const sizes=[3,4,5,6,7,8,9,10,11,12],metrics=['Проверки','Посещённые вершины','Стоимость пути']
+  if(algs.some(a=>['topo','flow','prim','kruskal'].includes(a)))return modal('Рост сети','<p>Для серии на клеточном поле выбери два алгоритма поиска пути.</p>')
+  const data=sizes.map(w=>{
+   const field=G.maze(901+w,true,w,Math.min(w,9))
+   return {size:field.grid.cells.filter(Boolean).length,pair:algs.map(a=>G.solve(field,a,{program,heur,fast:true}))}
+  }).sort((a,b)=>a.size-b.size)
+  const colors=['#067761','#b3481d']
+  modal('Рост сети','<p>Десять полей с разными препятствиями и ценами. Оба алгоритма получают одинаковые поля. По горизонтали показано число проходимых клеток. Каждый замер относится к одной карте.</p>'+flex(algs.map((a,i)=>'<b style="color:'+colors[i]+'">'+('АБ'[i])+' · '+G.names[a]+'</b>').join(''))+'<div id="netCharts"></div>')
+  $('netCharts').innerHTML=metrics.map((name,j)=>{
+   const rows=data.map(r=>r.pair.map(s=>s.error?null:[s.checks,s.order.length,s.cost][j]))
+   const max=Math.max(1,...rows.flat()),x=i=>44+475*data[i].size/data.at(-1).size,y=n=>155-135*n/max
+   const plot=colors.map((c,i)=>{
+    const pts=rows.flatMap((r,k)=>r[i]==null?[]:[[x(k),y(r[i]),r[i],k]])
+    return '<polyline fill="none" stroke="'+c+'" stroke-width="3" '+(i?'stroke-dasharray="6 4"':'')+' points="'+pts.map(([a,b])=>a+','+b).join(' ')+'"/>'+pts.map(([a,b,v,k])=>'<circle fill="'+c+'" cx="'+a+'" cy="'+b+'" r="'+(i?3:5)+'"><title>'+data[k].size+' клеток · '+v+'</title></circle>').join('')
+   }).join('')
+   return '<h3>'+name+'</h3><svg viewBox="0 0 550 190" style="width:100%;background:#fffaf0"><path d="M44 20H520M44 20V155H520" fill="none" stroke="#799097"/><text x="2" y="23">'+max+'</text><text x="30" y="175">0</text><text x="502" y="175">'+data.at(-1).size+'</text>'+plot+'</svg>'+ (rows.flat().includes(null)?'<p>Пропущены запуски с ошибкой. Проверь программу.</p>':'')
+  }).join('')
+ }
+ function catalog(){
+  $('section').innerHTML='<h3>06 · Транспортная сеть</h3>'+flex(btn('Редактор карт','load(411)','primary')+btn('Исследования на графах','load(412)'))+G.chapters.map((n,j)=>{
+   const ids=Array.from({length:10},(_,i)=>261+j*10+i)
+   return `<details ${ids.includes(db.netLevel||261)?'open':''}><summary>${j+1}. ${n} · ${ids.filter(k=>db[k]?.won).length}/10</summary>`+ids.map(k=>btn((k-260)+'. '+G.campaign(k-261).title+'<span>'+(db[k]?.won?'✓':'')+'</span>','load('+k+')','level '+(k===index?'primary':''))).join('')+'</details>'
+  }).join('')
+ }
+ function help(){
+  modal('Транспортная сеть','<p>Здание — вершина, дорога — ребро. Стрелка разрешает движение только в одну сторону. Номер на дороге — цена, без номера цена равна единице. На полигоне ходи по горизонтали и вертикали. Учитывается цена входа в клетку.</p><h3>Как читать поиск</h3><p>Пуск показывает алгоритм, шаги можно отматывать. Жёлтым отмечена очередь, голубым — посещённые вершины, оранжевым — новый сосед. Зелёная линия показывает путь. Тёмные таблички показывают глубину или текущую цену. Меняй масштаб кнопками и перетаскивай карту.</p><p>Поиск в ширину минимизирует число дорог. Дейкстра учитывает неотрицательные цены. A* добавляет оценку расстояния до цели. Удвоенная оценка может дать неоптимальный путь.</p><h3>Автопилот</h3><p>Старт открывает первую вершину. Извлечение из начала или конца делает её текущей и сбрасывает перебор соседей. Команда «Следующий сосед» идёт по алфавиту. «Открыть и добавить» помечает соседа и кладёт его в конец. Условия переходят на указанный номер строки. При перетаскивании строк адреса переходов обновляются. Лимит — 1200 команд.</p><h3>Опыт</h3><p>Проверки считают просмотр соседей или кандидатов, у Флойда — троек вершин. Пик очереди — максимум элементов в очереди или стеке. Шаги анимации не измеряют время работы. Сравнивай алгоритмы для одной задачи.</p>')
+ }
+ return {series,selectRoad:edge,open,close,pause,help,catalog,hint:()=>m?modal('Подсказка','<p>'+m.hint+'</p>'):help(),zoom,full:()=>document.fullscreenElement?document.exitFullscreen():$('transit').requestFullscreen(),viewAs,step,play,pace,algorithm,estimate:v=>{heur=v;clearRun();redraw()},node,undo,reset,submit,answer:v=>state.number=v,empty(){keep();g.edges=[];pin=null;clearRun();redraw()},toggleCode,add,line:(i,v)=>{program[i]=program[i].split(':')[0]+':'+v;saveCode()},del:i=>{program.splice(i,1);saveCode()},codeClear:()=>{program=[];saveCode()},editor:()=>load(411,g),compare:()=>{if(mode==='program')db.netProgram=program.slice();load(412,g)},setTool:v=>{pin=null;tool=v;clearRun();redraw()},price:v=>{weight=Math.max(-99,Math.min(99,Math.round(v)));panel()},direct,generate,storeMap,library,restore:i=>replace(db.maps[i]),exchange,download,importMap(){try{replace(JSON.parse($('mapText').value))}catch{$('netError').textContent='Проверь формат JSON.'}}}
+})()
+// END_NET_JS
+load(location.hash==='#transport'?(db.netLevel||261):location.hash==='#maps'?411:location.hash==='#graph-lab'?412:location.hash==='#research'?(db.current>=160&&db.current<260?db.current:160):location.hash==='#compare'?260:location.hash==='#workshop'?(db.current>=140&&db.current<160?db.current:140):location.hash==='#lab'?(db.current>=40&&db.current<140?db.current:40):db.current||0)
 </script></html>

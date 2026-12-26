@@ -1,4 +1,6 @@
 <!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CodeBots · Python</title>
+<link rel="stylesheet" href="../game-nav.css">
+<script defer src="../game-nav.js"></script>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#0b0f19;color:#edf2ff;font:15px "Segoe UI",Arial,sans-serif;--mint:#57edc3;--edge:#293249;--dim:#a1aec9}header,.row,button,.brand,footer{display:flex;align-items:center;gap:12px}header{height:74px;padding:0 3%;background:#111624;border-bottom:1px solid var(--edge)}.brand{font:bold 24px Consolas,monospace;letter-spacing:-1px;margin-right:2vw}.brand span,b,.green{color:var(--mint)}svg{width:19px;height:19px;flex-shrink:0}.brand svg{width:36px;height:36px}.push{margin-left:auto}button{background:#1d263b;border:1px solid #354059;font:600 14px "Segoe UI",sans-serif;color:inherit;border-radius:9px;padding:0 15px;height:40px;cursor:pointer;justify-content:center;gap:8px}button:hover{filter:brightness(1.24);border-color:#647596}button:disabled{opacity:.5;cursor:default}.primary{background:var(--mint);border:none;color:#092820}.plain{background:transparent;border-color:transparent}.dim,small{color:var(--dim)}#progress{display:flex;gap:4px}#progress i{height:7px;width:17px;border-radius:2px;background:#303951}#progress .done{background:var(--mint)}
 main{display:grid;grid-template-columns:36% 1fr;gap:20px;max-width:1700px;margin:auto;padding:22px 3%;height:calc(100vh - 74px);min-height:624px}
@@ -131,8 +133,9 @@ dialog:has(#chapter) #ok{display:none}
 @media(max-width:800px){#conditions{font-size:13px}}
 @media(min-width:801px) and (max-height:800px){.intro{padding:10px 16px}.intro p{line-height:1.3}}
 
+
 </style>
-<header><div class="brand"><svg viewBox="0 0 32 32" fill="#57edc3"><path d="M14 2h4v5h8v3h3v14h-4v3H7v-3H3V10h3V7h8zM0 13h2v8H0zm30 0h2v8h-2z"/><rect x="7" y="12" width="18" height="10" rx="3" fill="#10182a"/><path d="M11 14h3v5h-3zm7 0h3v5h-3z"/></svg><div>Code<span>Bots</span></div></div>
+<header><a class="school-link" href="../#school" aria-label="Вернуться в раздел Школа" title="Вернуться в раздел Школа">←<span> Школа</span></a><div class="brand"><svg viewBox="0 0 32 32" fill="#57edc3"><path d="M14 2h4v5h8v3h3v14h-4v3H7v-3H3V10h3V7h8zM0 13h2v8H0zm30 0h2v8h-2z"/><rect x="7" y="12" width="18" height="10" rx="3" fill="#10182a"/><path d="M11 14h3v5h-3zm7 0h3v5h-3z"/></svg><div>Code<span>Bots</span></div></div>
 <button id="levels"></button><div class="push row wide"><div id="progress"></div><span id="score" class="dim"></span></div><button aria-label="Справка" id="help" class="plain"></button></header>
 <main><section><div class="bar row"><b>&lt;/&gt;</b> main.py <small class="optional" title="Показать команды">Ctrl + Пробел</small><small class="push">Python 3</small><button id="study">Разбор</button><button class="plain" id="restore" title="Вернуть исходный код"></button></div>
 <div id="quick"><button id="dedent" aria-label="Уменьшить отступ">⇤</button><button id="indent" aria-label="Добавить отступ">⇥</button></div><div class="edit"><div id="hl"></div><div id="numbers"></div><pre id="syntax"></pre><textarea aria-label="Код Python" id="code" autocomplete="off" autocorrect="off" aria-autocomplete="list" aria-controls="suggestions" spellcheck="false" wrap="off" autocapitalize="off"></textarea><div id="suggestions" role="listbox" aria-label="Автодополнение" hidden></div></div>

@@ -18,18 +18,21 @@ p {color:#585860;font-size:19px;line-height:1.5;margin:18px 0 0}
 section>p {max-width:70%}
 article,.projects {margin-top:42px;display:grid;gap:24px}
 article,.projects a {background:white;border:2px solid;border-radius:23px;box-shadow:4px 5px #20202a}
-article {grid-template-columns:52% 1fr;padding:18px;align-items:center;gap:5%}
+article {position:relative;grid-template-columns:52% 1fr;padding:18px;align-items:center;gap:5%}
 img {width:100%;height:100%;object-fit:cover;image-rendering:pixelated;border-radius:12px}
 article>div {padding:24px 9% 24px 0}
-.meta {gap:15px;color:#61616c;font:600 15px Consolas,monospace}
+.meta {flex-wrap:wrap;gap:6px 15px;color:#61616c;font:600 15px Consolas,monospace}
 strong,code {color:#272435;background:#eeeaff;border-radius:6px;padding:5px 10px}
 h2 {font-size:clamp(40px,4vw,56px);margin-top:17px}
-article h2 a:hover,article h2 a:focus-visible {text-decoration:underline;text-decoration-color:#ff743e;text-underline-offset:.12em}
+article:hover h2,article:focus-within h2 {text-decoration:underline;text-decoration-color:#ff743e;text-underline-offset:.12em}
 article p {margin-top:13px;font-size:18px}
 code {padding:1px 4px;font-size:.94em;background:#f4f3ef}
 .button {margin-top:26px;width:fit-content;padding:15px 32px;gap:12px;border:2px solid;background:#ff743e;border-radius:12px;font-weight:bold;font-size:18px;box-shadow:3px 3px}
-.button:hover,.projects a:hover {transform:translate(-1px,-2px);box-shadow:5px 6px}
-.button:active {transform:translate(2px,2px);box-shadow:none}
+.button::after {content:"";position:absolute;inset:0;border-radius:22px}
+.button:hover {background:#ff895c}
+.button:focus-visible::after {outline:3px solid #4545cb;outline-offset:6px}
+.projects a:hover {transform:translate(-1px,-2px);box-shadow:5px 6px}
+.button:active {box-shadow:none}
 .projects {grid-template-columns:repeat(3,1fr)}
 .projects a {padding:32px;font-size:26px;font-weight:bold}
 small {display:block;margin-bottom:18px;font:16px Consolas,monospace;color:#646471}
@@ -53,7 +56,7 @@ details p {margin:0 0 24px;max-width:72ch;font-size:18px}
   summary {font-size:18px;padding:18px 0}
   details p {font-size:16px}
   .plane {top:32px;width:32%}
-  main:has(#dev:target,#teaching:target) .plane {display:none}
+  main:has([data-section="dev"]:not([hidden]),[data-section="teaching"]:not([hidden])) .plane {display:none}
   main {padding:32px 0}
   h1 {font-size:min(13vw,56px)}
   section>p {max-width:none;margin-top:12px}

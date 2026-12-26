@@ -1,6 +1,8 @@
 <!doctype html>
 <html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AlgoFactory · Фабрика алгоритмов</title>
+<link rel="stylesheet" href="../game-nav.css">
+<script defer src="../game-nav.js"></script>
 <style>
 *{box-sizing:border-box}body{--ink:#203638;--green:#107568;--orange:#ff713d;margin:0;color:var(--ink);font:16px 'Segoe UI',Arial,sans-serif;background:#f3efdf;background-image:radial-gradient(#49391a18 1px,transparent 1px);background-size:16px 16px}
 button,select{cursor:pointer;font:inherit;font-weight:700;color:inherit;background:#fffbee;border:2px solid var(--ink);border-radius:10px;padding:9px 14px;box-shadow:0 2px var(--ink);touch-action:manipulation}
@@ -114,8 +116,9 @@ dialog{color:inherit;width:min(560px,94%);padding:20px;max-height:88dvh;overflow
  .routes .flow{stroke-dasharray:6 6;animation:travel .5s linear infinite}
  @keyframes travel{to{stroke-dashoffset:-24}}
 }
-</style>
-<header><nav><svg viewBox="0 0 50 46" fill="#ff8750"><path d="M22 6h5v10h-5z"/><circle cx="24.5" cy="6" r="5"/><rect y="14" width="49" height="31" rx="10"/><rect x="5" y="20" width="39" height="18" rx="8" fill="#173135"/><path stroke="#affece" stroke-width="5" stroke-linecap="round" d="M16 26v6m17-6v6"/></svg><b>Algo<span>Factory</span></b><span id="score"></span><button onclick="levels()">▦ Уровни</button><button onclick="help()">Помощь</button></nav></header>
+
+@media(max-width:440px){header nav svg{display:none}header nav b{font-size:17px}header nav button{font-size:12px;padding:6px}}</style>
+<header><nav><a class="school-link" href="../#school" aria-label="Вернуться в раздел Школа" title="Вернуться в раздел Школа">←<span> Школа</span></a><svg viewBox="0 0 50 46" fill="#ff8750"><path d="M22 6h5v10h-5z"/><circle cx="24.5" cy="6" r="5"/><rect y="14" width="49" height="31" rx="10"/><rect x="5" y="20" width="39" height="18" rx="8" fill="#173135"/><path stroke="#affece" stroke-width="5" stroke-linecap="round" d="M16 26v6m17-6v6"/></svg><b>Algo<span>Factory</span></b><span id="score"></span><button onclick="levels()">▦ Уровни</button><button onclick="help()">Помощь</button></nav></header>
 <main><div class="title"><div><small id="chapter"></small><h1 id="name"></h1><p id="task"></p></div><button onclick="hint()">Подсказка</button></div>
 <div class="grid"><div>
 <section class="panel"><div class="bar"><h2 id="station">Конвейер</h2><select id="test" aria-label="Тест" onchange="reset()"></select></div>

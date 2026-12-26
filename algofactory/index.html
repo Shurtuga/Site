@@ -46,11 +46,53 @@ dialog{color:inherit;width:min(560px,94%);padding:20px;max-height:88dvh;overflow
  .empty{padding:5px}.empty b{display:none}
 }
 @media(prefers-reduced-motion:no-preference){#eyes{transform-origin:95px 140px;animation:blink 4s infinite}@keyframes blink{0%,92%,98%,100%{transform:scaleY(1)}95%{transform:scaleY(.08)}}}
+
+.atomic #belt{justify-content:flex-start;padding-left:1%}
+.atomic #scene{container-type:inline-size}
+
+.atomic #list{min-height:145px;max-height:clamp(230px,44vh,540px);overflow:auto;position:relative;padding:9px}
+.atomic .cmd{padding:4px 6px;margin-bottom:5px;font-size:14px;gap:4px}
+.cmd select{font-size:13px;padding:3px;box-shadow:none;background:#fff2c8}
+.cmd small{min-width:19px;text-align:center}
+.atomic .cmd i{min-width:26px;height:26px;font-size:15px}
+.slots,.exit,.tabs{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.tabs button{font-size:14px;padding:8px}
+#debug{background:#30494a;color:white;padding:8px 12px}
+#debug small{color:#c3e3d6;font-size:12px}
+.slot{flex:1;display:grid;place-items:center;min-width:32px;background:#1f3639;border:1px solid #6f958f;border-radius:7px;padding:3px}
+.slot b{font:bold 19px monospace;color:#fff4ce}
+.slot.lit{border-color:#fbc66f;background:#544934}
+.exit{margin-top:5px;font:bold 16px monospace;color:#aff2c8;overflow-wrap:anywhere;display:block}
+.atomic #tools button{padding:5px;font-size:14px}
+.atomic .bar{padding:6px 12px}
+.atomic .palette{margin:8px 0}
+.atomic .controls{padding:10px}
+.atomic .controls .row{gap:6px}
+.atomic .controls button{padding:7px}
+.atomic .controls .flat{padding:2px}
+.atomic #info{padding:8px 12px;min-height:35px}
+.atomic #goal{gap:3px}.atomic .chip{font-size:15px;padding:2px 5px}
+@media(min-width:761px){.atomic .grid{grid-template-columns:1.43fr 1fr}.atomic .title{margin:12px 0}.atomic h1{font-size:30px}}
+@media(max-width:980px){.atomic .cmd{font-size:13px}.atomic .cmd button{padding:2px}.atomic .cmd i{display:none}.atomic .controls .row button{font-size:14px}.atomic .controls select{padding:4px}}
+@media(max-width:760px){.atomic #list{min-height:0;max-height:175px}.atomic #tools button{font-size:12px;padding:3px}.atomic #debug{padding:5px}.slots{gap:3px}.slot{min-width:25px;padding:1px}.slot b{font-size:15px}#debug small{font-size:10px}.atomic .bar{padding:5px 7px}.atomic .palette{margin:3px 0}.atomic .title{margin:7px 0}.atomic .cmd{padding:3px}.atomic .cmd select{font-size:12px}.tabs button{padding:5px;font-size:12px}.atomic .controls{padding:7px}.atomic .grid{gap:6px}}
+
+#rack,#handBox{position:absolute;pointer-events:none}
+#rack{top:5%;left:44%;width:17%;height:34%;border-bottom:.9cqw solid #253a38;background:#395455;border-radius:1cqw;box-shadow:inset 0 0 0 .45cqw #243638,0 .6cqw #e39651}
+#rack:before{content:"ПОЛКА";display:block;font:bold 1.65cqw monospace;letter-spacing:.25cqw;color:#ffefb5;text-align:center;padding:.5cqw}
+#handBox,#heldBox{width:8cqw;aspect-ratio:1;border:.4cqw solid #21383a;border-radius:1.2cqw;background:#ffbc53;box-shadow:inset 0 .65cqw #ffe08c,inset 0 -.6cqw #dc8244;text-align:center;font:bold 4cqw/7cqw monospace}
+#heldBox{margin:auto}#heldBox:empty{border:.3cqw dashed #89aaa5;background:none;box-shadow:none}
+#handBox{bottom:11%;left:8.55%;transform:rotate(-5deg);background:#ffd979}
+#handBox:empty{display:none}
+.atomic #belt .box{font-size:6.4cqw}
+.atomic #debug small{text-transform:none}
+.atomic .cmd{min-height:36px}
+@media(min-width:981px){.atomic .cmd{padding:2px 6px;margin-bottom:4px}.atomic .cmd .flat{padding:1px 5px}.atomic .palette .bar{padding:4px 0}.atomic #tools button{padding:4px}}
+@media(max-width:760px){.atomic #list{max-height:158px}.atomic .cmd button{min-width:24px}.atomic .cmd{gap:2px}}
 </style>
 <header><nav><svg viewBox="0 0 50 46" fill="#ff8750"><path d="M22 6h5v10h-5z"/><circle cx="24.5" cy="6" r="5"/><rect y="14" width="49" height="31" rx="10"/><rect x="5" y="20" width="39" height="18" rx="8" fill="#173135"/><path stroke="#affece" stroke-width="5" stroke-linecap="round" d="M16 26v6m17-6v6"/></svg><b>Algo<span>Factory</span></b><span id="score"></span><button onclick="levels()">▦ Уровни</button><button onclick="help()">Помощь</button></nav></header>
 <main><div class="title"><div><small id="chapter"></small><h1 id="name"></h1><p id="task"></p></div><button onclick="hint()">Подсказка</button></div>
 <div class="grid"><div>
-<section class="panel"><div class="bar"><h2>Конвейер</h2><select id="test" aria-label="Тест" onchange="reset()"></select></div>
+<section class="panel"><div class="bar"><h2 id="station">Конвейер</h2><select id="test" aria-label="Тест" onchange="reset()"></select></div>
 <div id="scene">
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 278">
 <defs>
@@ -81,13 +123,13 @@ dialog{color:inherit;width:min(560px,94%);padding:20px;max-height:88dvh;overflow
 </g>
 <rect x="-7" y="221" width="199" height="71" rx="10" fill="#66837c"/><path fill="#22383b" d="M0 247h191v24H0z"/><path fill="url(#stripe)" stroke="none" d="M0 251h189v16H0z"/>
 <g id="paw" fill="#ff8e44"><rect x="18" y="207" width="50" height="26" rx="12"/><path d="M34 220v12m17-12v12"/></g><use href="#paw" x="104"/>
-</g></svg><div id="belt"></div></div>
-<div class="bar"><span class="label">Нужно получить</span><div id="goal"></div></div><div id="info" aria-live="polite"></div></section>
-<div class="palette"><div class="bar"><h2>Операции</h2><button class="flat" onclick="manual()">Как работают блоки ↗</button></div><div id="tools"></div></div>
+</g></svg><div id="belt"></div><div id="rack" hidden><div id="heldBox"></div></div><div id="handBox" hidden></div></div>
+<div id="debug" hidden></div><div class="bar"><span class="label">Нужно получить</span><div id="goal"></div></div><div id="info" aria-live="polite"></div></section>
+<div class="palette"><div class="bar"><h2 id="commands">Операции</h2><button class="flat" onclick="manual()">Как работают блоки ↗</button></div><div id="tools"></div></div>
 </div>
 <aside class="panel"><div class="bar"><h2>Моя программа</h2><button class="flat" onclick="edit([])">Очистить</button></div><div id="list"></div>
 <div class="controls"><div class="row"><b>Операции</b><b id="cost"></b></div><div class="meter"><div id="fill"></div></div>
-<div class="row"><button id="play" class="primary run" onclick="play()">▶ Пуск</button><button onclick="step()">Шаг</button><button onclick="reset()" aria-label="Вернуть исходный поток">↺</button><select id="speed" aria-label="Скорость"><option>1×</option><option>2×</option><option>5×</option></select></div>
+<div class="row"><button id="play" class="primary run" onclick="play()">▶ Пуск</button><button id="back" hidden onclick="previous()" aria-label="Шаг назад">↶</button><button onclick="step()">Шаг</button><button onclick="reset()" aria-label="Вернуть исходный поток">↺</button><select id="speed" aria-label="Скорость"><option>1×</option><option>2×</option><option>5×</option><option>15×</option></select></div>
 <footer><button class="flat" onclick="compare()">⇄ Сравнить стратегии</button><button class="flat" onclick="undo()">↶ Отменить</button></footer>
 <div id="result" aria-live="polite"></div></div></aside></div></main>
 <dialog id="modal"><div class="row"><h2 id="heading"></h2><button onclick="$('modal').close()" aria-label="Закрыть">×</button></div><div id="content"></div></dialog>
@@ -194,25 +236,145 @@ function simulate(input,program){
  }
  return {a,frames,cost,error,swaps}
 }
+// Атомарные команды. Источник доступен только через next(), выход — только через emit().
+const commands={
+ R:['←','Взять','Сними первый ящик. Он заменит значение в руках. Если лента пуста, программа завершится.'],
+ W:['→','Отправить','Отправь значение из рук на выход и освободи руки.'],
+ J:['↩','Перейти','Продолжи с указанной строки. Нумерация начинается с 1.'],
+ Z:['=0','Если ноль','Перейди на строку, если в руках ноль. Иначе иди дальше.'],
+ N:['<0','Если минус','Перейди на строку, если в руках отрицательное число.'],
+ E:['∅','Если конец','Перейди на строку, если на входе больше нет ящиков. Руки не меняются.'],
+ P:['↓','Отложить','Переложи ящик из рук на единственную полку. Полка должна быть свободна.'],
+ G:['↑','Вернуть','Забери отложенный ящик в руки. Полка освободится, прежнее значение в руках исчезнет.'],
+ A:['+','Плюс полка','Прибавь к числу в руках число с полки. Полка не меняется.'],
+ S:['−','Минус полка','Вычти из числа в руках число с полки. Полка не меняется.'],
+ I:['+1','Увеличить','Прибавь единицу к числу в руках.'],
+ D:['−1','Уменьшить','Вычти единицу из числа в руках.'],
+ T:['↓','Записать','Скопируй число из рук в ячейку, заменяя прежнее значение. Число остаётся в руках.'],
+ L:['↑','Прочитать','Возьми копию значения ячейки в руки. Ячейка не изменится.'],
+ B:['+','Прибавить','Прибавь значение ячейки к числу в руках.'],
+ U:['−','Вычесть','Вычти из числа в руках значение ячейки.'],
+ F:['[x]','По адресу','Используй число в руках как индекс массива и замени его значением этой ячейки.'],
+ H:['i','Индекс','Замени индекс i числом из рук. Индексы начинаются с 0.'],
+ V:['i+','Далее','Увеличь индекс i на 1.'],
+ K:['i−','Назад','Уменьши индекс i на 1.']
+}
+const jumps='JZNE',addressed='TLBU'
+const flow=[[4,0,-2,7],[9],[0,0],[1,2,3],[-1,-3,0,2,2,5],[0,-4,8,-2,3],[],[3,1,0,7,-6,9,2,8,1,4,0,2]]
+const pairs=[[5,2,1,8],[0,0],[2,-3],[-1,4,5,0,3,-2],[],[1,2,3,4,5,6,7,8]]
+const triples=[[3,1,8],[0,-1,0],[7,7,7],[-2,8,1,3,9,-4],[2,1,0,6,5,4,7,8,9],[]]
+const groups=(n,fn)=>a=>a.flatMap((x,j)=>j%n?[]:fn(...a.slice(j,j+n)))
+const total=a=>a.reduce((s,x)=>s+x,0)
+const table=[8,3,6,1,9,4]
+const normal='RWJ',shelf=normal+'PG',stock=normal+'TL'
+const lessons=[
+ ['Первая посылка','Передай один ящик с ленты на выход.','RW',a=>a,2,'Нажми «Взять», затем «Отправить». Проследи за руками робота кнопкой «Шаг».',[[7],[0],[-4],[2]]],
+ ['Бесконечная смена','Передай весь поток по одному ящику. Длина ленты заранее неизвестна.',normal,a=>a,37,'Собери «Взять → Отправить → Перейти 1». Когда ящики закончатся, «Взять» остановит программу.',flow],
+ ['Новая этикетка','Увеличь каждое число на единицу и отправь его.',normal+'ID',inc,49,'Измени число между чтением и отправкой.',flow],
+ ['Нулевой брак','Отправь все числа, кроме нулей.',normal+'Z',a=>a.filter(Boolean),49,'Если в руках ноль, вернись к чтению. Следующий ящик заменит ноль.',flow],
+ ['Только плюс','Пропусти отрицательные числа и нули. Отправь только положительные.',normal+'NZ',a=>a.filter(x=>x>0),61,'Две проверки могут вести к одной строке чтения.',flow],
+ ['Запасная полка','Поменяй два ящика местами. У робота есть одна полка.',shelf,a=>rev(a),6,'Отложи первый ящик. Отправь второй, верни первый с полки и отправь его.',[[2,7],[0,1],[3,3],[-4,0]]],
+ ['Парная доставка','В каждой паре передай второй ящик, затем первый. Число ящиков чётное.',shelf,groups(2,(a,b)=>[b,a]),29,'Повторяй действия с двумя ящиками. Перед началом следующей пары полка должна освободиться.',pairs],
+ ['Сумма пары','Отправь одно число для каждой пары — сумму её элементов.',shelf+'A',groups(2,(a,b)=>[a+b]),29,'Сложение оставляет полку занятой. Верни старое число после отправки суммы, а затем читай новую пару.',pairs],
+ ['Перепад','Для каждой пары отправь второе число минус первое.',shelf+'AS',groups(2,(a,b)=>[b-a]),29,'Вычитание меняет число в руках. Не забудь освободить полку.',pairs],
+ ['Последний вагон','Сдвинь непустой поток влево на один ящик. Первый отправь в самом конце.',shelf+'E',a=>a.slice(1).concat(a[0]),49,'Отложи первый ящик. Проверяй конец до чтения следующего. Когда вход опустеет, верни отложенный ящик.',flow.filter(a=>a.length)],
+ ['Двойная накладная','Отправь каждое число дважды подряд.',stock,a=>a.flatMap(x=>[x,x]),73,'Запись в ячейку сохраняет число в руках. После первой отправки прочитай копию.',flow],
+ ['Стеллаж','В каждой тройке отправь ящики в обратном порядке.',stock,groups(3,(a,b,c)=>[c,b,a]),34,'Используй разные адреса для первых двух ящиков. Третий можно сразу отправить.',triples],
+ ['Диспетчер','В каждой тройке отправь сначала второй, затем третий и в конце первый.',stock,groups(3,(a,b,c)=>[b,c,a]),28,'Запомни первый номер и прочитай его после отправки двух следующих.',triples],
+ ['Вес партии','Отправь сумму каждой тройки.',stock+'B',groups(3,(a,b,c)=>[a+b+c]),28,'Сохрани два числа в разных ячейках и прибавь их к третьему.',triples],
+ ['Баланс','Для каждой тройки вычисли первое число плюс третье минус второе.',stock+'BU',groups(3,(a,b,c)=>[a+c-b]),28,'Вычти второе число из третьего, затем прибавь первое.',triples],
+ ['Нарастающий итог','После каждого ящика выдавай сумму всех чисел, прочитанных к этому моменту.',stock+'B',a=>a.map((_,j)=>total(a.slice(0,j+1))),61,'В ячейке 0 уже лежит ноль. Прибавляй накопленную сумму и обновляй её перед отправкой.',flow,[0]],
+ ['Итог смены','Выведи единственную сумму всего потока. Для пустого входа выведи 0.',stock+'BE',a=>[total(a)],63,'Проверяй конец перед чтением. Когда лента опустеет, загрузи сумму из ячейки 0.',flow,[0]],
+ ['Адресная книга','Каждый входной номер — адрес. Отправь значение из указанной ячейки склада.',stock+'F',a=>a.map(j=>table[j]),25,'Команда «По адресу» использует значение в руках как индекс.',[[2,0,5],[1,4,3,1],[0],[5,4,3,2,1,0],[]],table],
+ ['Сосед справа','Для каждого адреса j отправь значение из ячейки j + 1. Используй индекс i.',stock+'HV',a=>a.map(j=>table[j+1]),31,'Задай индекс из рук, увеличь его и выбери i в списке адресов команды «Прочитать».',[[1,0,4],[3],[0,1,2,3,4],[4,2,4,1],[]],table],
+ ['Склад задом наперёд','Сохрани шесть ящиков по адресам 0…5 через индекс i. Выдай их в обратном порядке. В ячейке 6 лежит счётчик 6.',stock+'VKEZD',rev,78,'Индекс начинается с 0. После каждой записи увеличивай его. Перед чтением уменьшай. После отправки уменьшай счётчик в ячейке 6. При нуле переходи за последнюю строку.',[[3,1,8,4,0,6],[1,2,3,4,5,6],[0,0,0,0,0,0],[-2,0,7,-1,9,8],[6,5,4,3,2,1]],[null,null,null,null,null,null,6]]
+]
+function execute(source,emit,code,initial,limit,watch){
+ const mem=initial?initial.slice():null
+ let hand=null,held=null,i=0,pc=0,cost=0,error='',done=false
+ while(pc<code.length&&!done&&!error){
+  const line=pc++, [op,arg]=code[line].split(':'), addr=arg==='i'?i:Number(arg)
+  let msg=commands[op][1],cell=-1
+  cost++
+  if('WZNPASIDTBUFH'.includes(op)&&hand===null)error='Руки пусты. Сначала возьми ящик.'
+  else if(jumps.includes(op)){
+   let yes=op==='J'||op==='Z'&&hand===0||op==='N'&&hand<0||op==='E'&&source.empty()
+   if(yes)pc=Number(arg)-1
+   msg+=(yes?' → '+(pc===code.length?'конец':'строка '+arg):' · нет, идём дальше')
+  }else if(addressed.includes(op)||op==='F'){
+   cell=op==='F'?hand:addr
+   if(!Number.isInteger(cell)||cell<0||cell>=mem.length)error='Нет ячейки с адресом '+cell+'.'
+   else if(op==='T')mem[cell]=hand
+   else if(mem[cell]===null)error='Ячейка '+cell+' пуста. Сначала запиши в неё число.'
+   else if(op==='B')hand+=mem[cell]
+   else if(op==='U')hand-=mem[cell]
+   else hand=mem[cell]
+   msg+=' ['+cell+'] · '+hand
+  }else switch(op){
+   case 'R':if(source.empty()){done=true;msg='Лента пуста. Чтение завершено.'}else{hand=source.next();msg+=' · '+hand}break
+   case 'W':emit(hand);msg+=' · '+hand;hand=null;break
+   case 'P':if(held!==null)error='Полка занята. Сначала верни ящик.';else{held=hand;hand=null}break
+   case 'G':case 'A':case 'S':
+    if(held===null)error='На полке нет ящика.'
+    else if(op==='G'){hand=held;held=null}
+    else hand+=op==='A'?held:-held
+    break
+   case 'I':hand++;break
+   case 'D':hand--;break
+   case 'H':i=hand;break
+   case 'V':i++;break
+   case 'K':i--;break
+  }
+  if(hand!==null&&!Number.isSafeInteger(hand))error='Слишком большое число.'
+  if(cost>limit)error='Лимит шагов исчерпан. Проверь переходы и длину цикла.'
+  watch({pc:line,cost,msg:error||msg,hand,held,i,mem:mem?.slice(),cell})
+ }
+ if(!error&&!source.empty())error='На входе остались ящики. Проверь цикл.'
+ return {cost,error}
+}
+function machine(a,code,m,animate=true){
+ let cursor=0,out=[],frames=[]
+ const source={empty:()=>cursor===a.length,next:()=>a[cursor++]}
+ let loaded=0
+ const stats=execute(source,x=>out.push(x),code,m[7],m[4],f=>{
+  if(m===lessons[19]&&code[f.pc]==='T:i'&&f.cell===loaded&&f.hand===a[loaded])loaded++
+  if(animate)frames.push({...f,cursor,out:out.slice()})
+ })
+ if(!stats.error&&m===lessons[19]&&loaded<6)stats.error='Запиши все шесть ящиков по порядку через индекс i.'
+ return {...stats,a:out,frames}
+}
+lessons.slice(10).forEach(m=>{m[7]=Array.from({length:Math.max(4,m[7]?.length||0)},(_,j)=>m[7]?.[j]??null)})
+
+
+
+missions.unshift(...lessons)
 let db={}
-try{db=JSON.parse(localStorage.getItem('af_v1'))||{}}catch{}
+try{
+ db=JSON.parse(localStorage.getItem('af_v2'))
+ if(!db){
+  const legacy=JSON.parse(localStorage.getItem('af_v1'))||{}
+  db={}
+  for(let n=0;n<20;n++)if(legacy[n])db[n+20]=legacy[n]
+ }
+}catch{db={}}
 let index=0,mission,tests,program,runHistory,trace=null,pos=0,timer=null,undoStack=[]
-function save(){try{localStorage.setItem('af_v1',JSON.stringify(db))}catch{}}
+function save(){try{localStorage.setItem('af_v2',JSON.stringify(db))}catch{}}
 function record(){return db[index]}
 function points(){$('score').textContent='✓ '+missions.filter((_,k)=>db[k]?.won).length+' / '+missions.length}
 function load(k){
  window.scrollTo(0,0);
  $('modal').close();index=k;db.current=k;mission=missions[k];tests=mission[6]||base
  db[k]??={code:[],runs:[]};program=record().code;runHistory=record().runs;undoStack=[]
- $('chapter').textContent='Цех 0'+(1+Math.floor(k/5))+' · '+chapters[Math.floor(k/5)]+'  /  Уровень '+(k+1)
+ $('chapter').textContent='Цех 0'+(1+Math.floor((k-20)/5))+' · '+chapters[Math.floor((k-20)/5)]+'  /  Уровень '+(k-19)
  $('name').textContent=mission[0];$('task').textContent=mission[1];points()
  $('test').innerHTML=tests.map((_,j)=>'<option value="'+j+'">Тест '+(j+1)+' из '+tests.length+'</option>').join('')
- $('tools').innerHTML=[...mission[2]].map(key=>'<button title="'+ops[key][2]+'" onclick="add(\''+key+'\')">'+icon(key)+ops[key][1]+'</button>').join('')
- reset();save()
+ if(!atomic())$('tools').innerHTML=[...mission[2]].map(key=>'<button title="'+ops[key][2]+'" onclick="add(\''+key+'\')">'+icon(key)+ops[key][1]+'</button>').join('')
+ configure();reset();save()
 }
 function icon(key){return '<i style="--t:'+('eolhd'.includes(key)?'#8bdac2':'pqcir'.includes(key)?'#ffa27b':'#ffd36f')+'">'+ops[key][0]+'</i>'}
 function edit(next,remember=true){
- if(next.length>10){$('info').textContent='В программе помещается до 10 блоков.';return}
+ if(atomic()&&next.length>32){$('info').textContent='Максимум 32 команды.';return}
+ if(!atomic()&&next.length>10){$('info').textContent='В программе помещается до 10 блоков.';return}
  if(remember)undoStack.push(program)
  program=record().code=next;save();reset()
 }
@@ -220,6 +382,7 @@ function undo(){if(undoStack.length)edit(undoStack.pop(),false)}
 function add(key){edit([...program,key])}
 function move(j,d){let copy=program.slice();copy.splice(j,1);if(d)copy.splice(j+d,0,program[j]);edit(copy)}
 function drawList(active){
+ if(atomic())return renderCode(active)
  $('list').innerHTML=program.map((key,j)=>'<div class="cmd '+(j===active?'active':'')+'"><small>'+(j+1)+'</small>'+icon(key)+'<strong>'+ops[key][1]+'</strong>'+[-1,1,0].map((d,l)=>'<button class="flat" aria-label="'+['Выше','Ниже','Удалить'][l]+'" onclick="move('+j+','+d+')" '+(j+d<0||j+d>=program.length?'disabled':'')+'>'+['↑','↓','×'][l]+'</button>').join('')+'</div>').join('')||'<div class="empty"><b>Добавь первую операцию</b>Выбирай блоки в разделе «Операции». Они выполняются сверху вниз.</div>'
 }
 function input(){return tests[+$('test').value]}
@@ -239,21 +402,22 @@ function pause(){clearTimeout(timer);timer=null;$('play').textContent='▶ Пу�
 function reset(){
  pause();trace=null;pos=0;$('result').innerHTML=''
  $('goal').innerHTML=mission[3](input()).map(n=>'<span class="chip">'+n+'</span>').join('')||'Пустая лента'
- show(input(),program.length?'«Пуск» проверит все тесты. «Шаг» покажет одно действие.':index===0?'Начни с блока «Чётные» внизу, затем нажми «Пуск».':'Собери программу из блоков и нажми «Пуск».')
+ if(atomic())return stateView()
+ show(input(),program.length?'«Пуск» проверит все тесты. «Шаг» покажет одно действие.':index===20?'Начни с блока «Чётные» внизу, затем нажми «Пуск».':'Собери программу из блоков и нажми «Пуск».')
 }
 function play(){if(timer){pause();return}tick(true)}
 function step(){pause();tick(false)}
 function tick(auto){
  if(!program.length){$('info').textContent='Сначала добавь операцию.';return}
- if(!trace){reset();trace=simulate(input(),program)}
- let f=trace.frames[pos++];show(f.a,f.msg,f.cost,f.marks,f.pc)
+ if(!trace||pos>=trace.frames.length){reset();trace=run(input(),program,true)}
+ let f=trace.frames[pos++];if(atomic())stateView(f);else show(f.a,f.msg,f.cost,f.marks,f.pc)
  if(pos===trace.frames.length){
-  let t=trace;pause();trace=null;finish(t);return
+  let t=trace;pause();if(!atomic())trace=null;finish(t);return
  }
  if(auto){$('play').textContent='Ⅱ Пауза';timer=setTimeout(()=>tick(true),580/parseInt($('speed').value))}
 }
 function assess(code){
- let runs=tests.map(a=>{let t=simulate(a,code),goal=mission[3](a);return {...t,goal,ok:!t.error&&String(t.a)===String(goal)}})
+ let runs=tests.map(a=>{let t=run(a,code),goal=mission[3](a);return {...t,goal,ok:!t.error&&String(t.a)===String(goal)}})
  let correct=runs.filter(t=>t.ok).length,max=Math.max(...runs.map(t=>t.cost)),sum=runs.reduce((n,t)=>n+t.cost,0)
  return {runs,max,sum,correct,win:correct===tests.length&&max<=mission[4]}
 }
@@ -261,8 +425,9 @@ function finish(t){
  let {runs,correct,max,win}=assess(program),bad=runs.findIndex(r=>!r.ok)
  if(bad<0)bad=runs.findIndex(r=>r.cost>mission[4])
  let current=runs[+$('test').value]
- show(t.a,t.error||'Результат · '+display(t.a)+'  /  '+(current.ok?'порядок верный':'сравни с целью'),t.cost,[],-1,current.ok)
- let key=program.join('');runHistory=record().runs=[key,...runHistory.filter(s=>s!==key)].slice(0,8)
+ if(atomic()&&t.error)$('info').textContent=t.error
+ if(!atomic())show(t.a,t.error||'Результат · '+display(t.a)+'  /  '+(current.ok?'порядок верный':'сравни с целью'),t.cost,[],-1,current.ok)
+ let key=program.join(atomic()?',':'');runHistory=record().runs=[key,...runHistory.filter(s=>s!==key)].slice(0,8)
  if(win){record().won=true;points()}save()
  let r=$('result');r.className=win?'win':'fail'
  let b=runs[bad]
@@ -270,19 +435,105 @@ function finish(t){
  (win?'<p><button class="primary" onclick="'+(index===missions.length-1?'levels()':'load('+(index+1)+')')+'">'+(index===missions.length-1?'К уровням':'Следующий уровень →')+'</button></p>':'<p>Тест '+(bad+1)+' · '+(b.error||(b.ok?'Лимит превышен на '+(b.cost-mission[4]):'получено ['+display(b.a)+'], нужно ['+display(b.goal)+']'))+'</p><button onclick="$(\'test\').value='+bad+';reset()">Разобрать тест</button>')
 }
 function modal(title,html){pause();$('heading').textContent=title;$('content').innerHTML=html;if(!$('modal').open)$('modal').showModal();$('modal').scrollTop=0}
-function levels(){modal('Уровни · '+$('score').textContent,missions.map((m,k)=>(k%5?'':'<h3>0'+(k/5+1)+' · '+chapters[k/5]+'</h3>')+'<button class="level '+(k===index?'primary':'')+'" onclick="load('+k+')">'+(k+1)+'. '+m[0]+'<span>'+(db[k]?.won?'✓':'')+'</span></button>').join(''))}
+function levels(){catalog()}
 function hint(){modal('Подсказка','<p>'+mission[5]+'</p>')}
-function manual(){modal('Операции цеха',[...mission[2]].map(k=>'<h3>'+ops[k][1]+'</h3><p>'+ops[k][2]+'</p>').join(''))}
-function help(){modal('Как играть','<p>Робот читает ящики слева направо. Собери программу, которая превратит вход в указанный результат на каждом тесте. Повторы чисел важны.</p><h3>Сборка и отладка</h3><p>Нажми на блок, чтобы добавить его. Стрелки меняют порядок, × удаляет блок. «Пуск» показывает выбранный тест и проверяет остальные. «Шаг» позволяет проследить отдельные действия. ↺ возвращает исходные ящики.</p><h3>Лимит на каждый тест</h3><p>Одна операция — одна проверка ящика, изменение номера, перенос при развороте или распределении, либо сравнение двух чисел. Обмен входит в сравнение. Управление циклом и вывод результата бесплатны.</p><p>Запусти разные программы и открой «Сравнить стратегии». Прогресс хранится в этом браузере.</p><button onclick="manual()">Справочник блоков</button>')}
+function manual(){if(atomic())return modal("Команды",[...mission[2]].map(k=>"<h3>"+commands[k][1]+"</h3><p>"+commands[k][2]+"</p>").join(""));modal('Операции цеха',[...mission[2]].map(k=>'<h3>'+ops[k][1]+'</h3><p>'+ops[k][2]+'</p>').join(''))}
+function help(){if(atomic())return machineHelp();modal('Как играть','<p>Робот читает ящики слева направо. Собери программу, которая превратит вход в указанный результат на каждом тесте. Повторы чисел важны.</p><h3>Сборка и отладка</h3><p>Нажми на блок, чтобы добавить его. Стрелки меняют порядок, × удаляет блок. «Пуск» показывает выбранный тест и проверяет остальные. «Шаг» позволяет проследить отдельные действия. ↺ возвращает исходные ящики.</p><h3>Лимит на каждый тест</h3><p>Одна операция — одна проверка ящика, изменение номера, перенос при развороте или распределении, либо сравнение двух чисел. Обмен входит в сравнение. Управление циклом и вывод результата бесплатны.</p><p>Запусти разные программы и открой «Сравнить стратегии». Прогресс хранится в этом браузере.</p><button onclick="manual()">Справочник блоков</button>')}
 function detail(){
- const rows=tests.map((a,j)=>'<tr><td>'+display(a)+'</td>'+runHistory.slice(0,2).map(s=>{let t=simulate(a,[...s]);return '<td>'+t.cost+(t.error||String(t.a)!==String(mission[3](a))?' ×':'')+'</td>'}).join('')+'</tr>')
+ const rows=tests.map((a,j)=>'<tr><td>'+display(a)+'</td>'+runHistory.slice(0,2).map(s=>{let t=run(a,decode(s));return '<td>'+t.cost+(t.error||String(t.a)!==String(mission[3](a))?' ×':'')+'</td>'}).join('')+'</tr>')
  return runHistory.length<2?'':'<h3>Два последних запуска</h3><table><tr><th>Вход</th><th>Сейчас</th><th>До этого</th></tr>'+rows.join('')+'</table><p>Числа показывают затраты на каждом тесте. × означает ошибку в результате.</p>'
 }
-function restore(j){let code=[...runHistory[j]];$('modal').close();edit(code)}
+function restore(j){let code=decode(runHistory[j]);$('modal').close();edit(code)}
 function compare(){
- let rows=runHistory.map((s,j)=>{let r=assess([...s]);return '<tr class="'+(r.win?'win':'')+'"><td><button class="flat" onclick="restore('+j+')">'+[...s].map(k=>ops[k][1]).join(' → ')+'</button></td><td>'+r.correct+'/'+tests.length+'</td><td>'+r.max+'</td><td>'+r.sum+'</td></tr>'}).join('')
+ let rows=runHistory.map((s,j)=>{let r=assess(decode(s));return '<tr class="'+(r.win?'win':'')+'"><td><button class="flat" onclick="restore('+j+')">'+decode(s).map(caption).join(' → ')+'</button></td><td>'+r.correct+'/'+tests.length+'</td><td>'+r.max+'</td><td>'+r.sum+'</td></tr>'}).join('')
  modal('Сравнение стратегий',rows?'<p>Последние программы на одних и тех же тестах. Нажми на название, чтобы вернуть программу.</p><table><tr><th>Программа</th><th>Верно</th><th>Макс.</th><th>Всего</th></tr>'+rows+'</table>'+detail()+'<p>Для зачёта все ответы должны быть верны, а максимум операций не должен превышать '+mission[4]+'.</p><h3>Как растёт стоимость?</h3><p>Для n ящиков линейный поиск требует до n проверок. Двоичный поиск каждый раз отбрасывает половину — O(log n), если данные уже отсортированы. Проходы с обменами и вставки в худшем случае требуют n(n − 1)/2 сравнений — O(n²).</p>':'Запусти программу до конца, затем измени её и запусти снова. Здесь появятся результаты последних восьми вариантов.')
 }
+const atomic=()=>index<20
+function run(a,code,animate=false){return atomic()?machine(a,code,mission,animate):simulate(a,code)}
+function decode(s){return atomic()?s.split(','):[...s]}
+function caption(token){
+ if(!atomic())return ops[token][1]
+ let [k,v]=token.split(':')
+ return commands[k][1]+(v?(jumps.includes(k)?' → '+v:' ['+v+']'):'')
+}
+function badge(k){
+ const color=jumps.includes(k)?'#d2bff8':'RW'.includes(k)?'#87ddbd':'PGTLFH'.includes(k)?'#ffc263':'#ffa585'
+ return '<i style="--t:'+color+'">'+commands[k][0]+'</i>'
+}
+function configure(){
+ document.body.classList.toggle('atomic',atomic())
+ $('station').textContent=index<10?'Конвейер':atomic()?'Склад':'Лаборатория'
+ $('debug').hidden=!atomic()
+ $('back').hidden=!atomic()
+ $('commands').textContent=atomic()?'Команды':'Операции'
+ $('rack').hidden=index>=10||!mission[2].includes('P')
+ $('handBox').hidden=!atomic()
+ if(!atomic())return
+ $('chapter').textContent=(index<10?'01 · Поток':'02 · Массивы')+' / Задание '+(index%10+1)+' из 10'
+ $('tools').innerHTML=[...mission[2]].map(k=>'<button title="'+commands[k][2]+'" onclick="insertCmd(\''+k+'\')">'+badge(k)+commands[k][1]+'</button>').join('')
+}
+function insertCmd(k){
+ let suffix=jumps.includes(k)?':1':addressed.includes(k)?':0':''
+ edit([...program,k+suffix])
+ $('list').scrollTop=$('list').scrollHeight
+}
+function changeArg(j,v){let a=program.slice();a[j]=a[j][0]+':'+v;edit(a)}
+function reorder(j,d){
+ let order=program.map((_,n)=>n)
+ order.splice(j,1);if(d)order.splice(j+d,0,j)
+ edit(order.map(n=>{
+  const [k,v]=program[n].split(':')
+  if(!jumps.includes(k))return program[n]
+  const target=+v-1
+  return k+':'+(target===program.length?order.length+1:!d&&target===j?j+1:order.indexOf(target)+1)
+ }))
+}
+function renderCode(active){
+ let list=$('list'),old=list.scrollTop
+ list.innerHTML=program.map((token,j)=>{
+  let [k,arg]=token.split(':'),jump=jumps.includes(k),options=jump?Array.from({length:program.length+1},(_,n)=>n+1):mission[7]?.map((_,n)=>n)
+  if(!jump&&options&&mission[2].includes('V'))options.push('i')
+  let select=arg?'<select aria-label="'+(jump?'Строка перехода':'Адрес')+'" onchange="changeArg('+j+',this.value)">'+options.map(v=>'<option value="'+v+'" '+(String(v)===arg?'selected':'')+'>'+(jump?'→ '+(v>program.length?'конец':v):'['+v+']')+'</option>').join('')+'</select>':''
+  return '<div class="cmd '+(j===active?'active':'')+'"><small>'+(j+1)+'</small>'+badge(k)+'<strong>'+commands[k][1]+'</strong>'+select+[-1,1,0].map((d,l)=>'<button class="flat" aria-label="'+['Выше','Ниже','Удалить'][l]+'" onclick="reorder('+j+','+d+')" '+(j+d<0||j+d>=program.length?'disabled':'')+'>'+['↑','↓','×'][l]+'</button>').join('')+'</div>'
+ }).join('')||'<div class="empty"><b>Собери программу</b>Нажимай на команды под конвейером. Робот начнёт с первой строки.</div>'
+ list.scrollTop=old
+ const row=list.children[active]
+ if(row&&row.offsetTop<list.scrollTop)list.scrollTop=row.offsetTop
+ if(row&&row.offsetTop+row.offsetHeight>list.scrollTop+list.clientHeight)list.scrollTop=row.offsetTop+row.offsetHeight-list.clientHeight
+}
+function stateView(f={cursor:0,mem:mission[7],i:0,out:[],cost:0,pc:-1}){
+ let a=input().slice(f.cursor,f.cursor+6),left=input().length-f.cursor
+ show(a,f.msg||(index===0?'Добавь «Взять» и «Отправить», затем нажми «Пуск».':'Собери программу. «Шаг» выполнит одну команду.'),f.cost,[],f.pc)
+ for(const [id,value] of [['handBox',f.hand],['heldBox',f.held]]){
+  const el=$(id),before=el.textContent
+  el.textContent=value??''
+  el.style.fontSize=Math.min(4,11/Math.max(1,el.textContent.length))+'cqw'
+  if(before!==el.textContent&&value!=null&&!matchMedia('(prefers-reduced-motion: reduce)').matches)
+   el.animate([{translate:id==='handBox'?'6cqw -3cqw':'-8cqw 4cqw',opacity:.25},{translate:'0 0',opacity:1}],{duration:225/Math.sqrt(parseInt($('speed').value))})
+ }
+ $('station').textContent=(index<10?'Конвейер':'Склад')+' · вход '+left
+ const slot=(label,v,on=false)=>'<div class="slot '+(on?'lit':'')+'"><small>'+label+'</small><b>'+(v??'—')+'</b></div>'
+ $('debug').innerHTML='<div class="slots">'+slot('Руки',f.hand,true)+(f.mem?(mission[2].includes('V')?slot('i',f.i):'')+f.mem.map((x,j)=>slot('['+j+']',x,j===f.cell)).join(''):slot('Полка',f.held))+'</div><div class="exit"><small>Выход</small> '+(f.out.length?f.out.join(' · '):'—')+'</div>'
+ $('back').disabled=pos===0
+}
+function previous(){
+ pause()
+ if(trace&&pos>0){pos--;$('result').innerHTML='';stateView(trace.frames[pos-1])}
+}
+function machineHelp(){
+ modal('Как работает робот','<p>Вход движется справа налево. На ленте видны ближайшие шесть ящиков. «Взять» снимает крайний левый ящик, заменяя число в руках. Пустой вход при чтении завершает программу. «Отправить» освобождает руки.</p><p>'+(index<10?'На полку помещается один ящик. «Отложить» освобождает руки. «Вернуть» освобождает полку и заменяет число в руках.':'На складе выбери адрес прямо в строке команды. Запись и чтение копируют число. Знак «—» означает пустую ячейку, 0 — число. Начальные значения восстанавливаются для каждого теста.')+'</p><p>Число после стрелки — номер следующей строки при переходе. «Конец» указывает на строку за программой. При добавлении команды она занимает эту строку. Ложное условие ведёт к следующей команде.</p><p>Каждая выполненная команда стоит один шаг, включая переходы и чтение с пустой ленты. Пройди все тесты в пределах лимита. Стрелка назад позволяет повторить шаг.</p><button onclick="manual()">Справочник команд</button>')
+}
+function catalog(){
+ modal('Уровни · '+$('score').textContent,'<div class="tabs">'+['Конвейер','Склад','Лаборатория'].map((s,j)=>'<button onclick="sectionTab('+j*10+')">'+s+'</button>').join('')+'</div><div id="section"></div>')
+ sectionTab(index<10?0:index<20?10:20)
+}
+function sectionTab(start){
+ let last=start===20?40:start+10
+ for(let [j,b] of [...document.querySelectorAll('.tabs button')].entries())b.classList.toggle('primary',start===j*10)
+ $('section').innerHTML='<h3>'+['01 · Поток и одна полка','02 · Ячейки массива','03 · Стратегии обработки'][start/10]+'</h3>'+missions.slice(start,last).map((m,n)=>'<button class="level '+(index===start+n?'primary':'')+'" onclick="load('+(start+n)+')">'+(n+1)+'. '+m[0]+'<span>'+(db[start+n]?.won?'✓':'')+'</span></button>').join('')
+}
+
+
 load(db.current||0)
 </script></html>
 

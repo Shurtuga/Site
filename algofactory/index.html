@@ -275,7 +275,7 @@ dialog button:hover:enabled{transform:none}
 <div class="controls">
 <div id="metrics"></div><div class="meter"><div id="labFill"></div></div>
 <div class="row"><button id="lp" class="primary" onclick="Lab.play()">▶ Пуск</button><button onclick="Lab.back()" aria-label="Предыдущий шаг">↶</button><button onclick="Lab.step()">Шаг</button><button onclick="Lab.reset()" aria-label="Сброс">↺</button><select id="labSpeed" aria-label="Скорость"><option>1×</option><option>3×</option><option>10×</option><option>50×</option></select></div>
-<footer><button class="flat" onclick="Lab.fast()">Проверить все</button><button class="flat" onclick="Lab.history()">Варианты</button><button class="flat" onclick="Lab.undo()">Отменить</button><button class="flat" onclick="Lab.clear()">Очистить</button></footer>
+<footer><button class="flat" onclick="Lab.fast()">Проверить все</button><button class="flat" onclick="load(260,index-40)">Сравнить</button><button class="flat" onclick="Lab.history()">Варианты</button><button class="flat" onclick="Lab.undo()">Отменить</button><button class="flat" onclick="Lab.clear()">Очистить</button></footer>
 <div id="labStatus" aria-live="polite"></div>
 </div></aside></div>
 <!-- END_LAB_UI --><!-- WORK_UI -->
@@ -357,7 +357,120 @@ body.building main>.grid:not(#works),#works[hidden]{display:none}
 @media(max-width:980px){.cmd small:before{font-size:12px;margin-right:1px}#labCode .cmd small{min-width:31px}}
 @media(max-width:400px){#list.routed .cmd{font-size:11px;padding:2px;gap:1px}#list.routed .cmd small{font-size:10px}#list.routed .cmd select{max-width:60px}}
 </style>
-<!-- END_WORK_UI --></main>
+<!-- END_WORK_UI --><!-- CENTER_UI -->
+<style>
+body.science main>.grid:not(#centerLab),#centerLab[hidden]{display:none}
+.science main,.science nav{max-width:1370px}.science .title{margin:12px 0}.science h1{font-size:28px}
+#centerLab{grid-template-columns:minmax(0,1.8fr) minmax(320px,1fr);margin-bottom:26px;gap:15px}
+#centerLab button,#centerLab select,#centerLab input{font-size:14px;padding:7px 9px;min-width:0;max-width:100%}
+#centerLab input{border:2px solid #203638;border-radius:8px;background:#fffef6;font:600 16px Consolas,monospace}
+#centerLab button.primary{font-size:16px}
+#centerLab .bar{padding:9px 13px}#centerLab h2{font-size:18px}
+#rcStation{background:#20363c;color:#ffeecc}
+#rcStation .bar{border-bottom:1px solid #728782}
+#centerLab .deck{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px}
+.monitor{--light:#78f3cb;background:linear-gradient(125deg,#152f36,#0c212a);border:2px solid #547579;border-radius:12px;padding:10px;box-shadow:inset 0 0 22px #0004;min-width:0;color:var(--light)}
+.monitor+div{--light:#ffb566}
+.monitor h3{display:flex;align-items:center;gap:7px;font-size:15px;min-height:34px}
+.monitor h3 b{color:#102a31;background:var(--light);padding:4px 7px;border-radius:6px}
+.monitor h3 span{overflow-wrap:anywhere}
+.monitor svg{width:100%;display:block;background:repeating-linear-gradient(0deg,#95d4c312 0 1px,transparent 1px 20px)}
+.monitor .num{font:bold clamp(18px,2.4vw,32px) Consolas,monospace;overflow-wrap:anywhere}
+.monitor .sub{font:13px Consolas,monospace;color:#e3e3d6;overflow-wrap:anywhere}
+.monitor .rcMeter{height:6px;background:#597477;border-radius:5px;margin:6px 0}
+.rcMeter div{height:100%;background:var(--light);border-radius:5px}
+#rcButtons,.rcLine{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+#rcButtons{padding:2px 11px 11px}
+#rcStation button,#rcStation select{color:#1d3335}
+#rcChart{background:#fffcef;color:#223a39;padding:10px}
+#plot svg{width:100%;display:block;max-height:238px}
+#rcChart summary{font-weight:bold;cursor:pointer;margin-top:8px}
+#rcTable{max-height:210px;overflow:auto}
+#rcTable td,#rcTable th{text-align:right;font-family:Consolas,monospace}
+#centerLab .rcBody{padding:12px 14px;line-height:1.45;font-size:15px}
+#rcForm label{font-size:14px;font-weight:600;display:block;margin:6px 0}
+#rcForm select{width:100%;display:block;margin-top:3px}
+#rcForm input[type=range]{width:100%;accent-color:#147565}
+#rcForm input[type=text]{width:100%}
+#rcForm .rcLine label{flex:1}
+#rcForm .rcLine input{width:100%}
+#rcNote,#rcMessage,#rcData,#rcLegend{font-size:14px;overflow-wrap:anywhere}
+#rcNote{padding:6px 12px;color:#d4ede4}
+#rcData{padding:8px 0;margin:6px 0;border-block:1px solid #d5cdb9}
+#rcAnswer{margin:9px 0}
+#rcMessage{font-weight:600;margin:9px 0}
+#rcMessage:empty{margin:0}
+#rcMessage button{display:block;margin-top:8px}
+#rcAnswer input{width:100%}
+#rcTiles button{background:#ffc269;touch-action:none;user-select:none;cursor:grab}
+#rcTiles button.picked{background:#76dabb}
+#centerLab button:disabled{opacity:.55}
+#centerLab .picked{background:#a7e6cb}
+#centerLab:fullscreen{overflow:auto;background:#f3efdf;padding:2%;margin:0;align-content:start}
+#rcActions{margin-top:11px}
+#rcLegend{padding:0 12px 8px;color:#ceded9}
+#rcChart .rcLine{justify-content:space-between}
+#rcChart .rcLine b{font-size:15px}
+#rcEvidence{font-size:14px;margin-top:7px}
+#centerLab .deck .sub.fail{color:#ffb18e}
+@media(max-width:980px){#centerLab{grid-template-columns:minmax(0,1.35fr) minmax(300px,1fr);gap:10px}#centerLab .deck{gap:5px;padding:6px}.monitor{padding:6px}.monitor h3{font-size:13px}#centerLab .bar{padding:7px}#centerLab h2{font-size:16px}}
+@media(max-width:760px){#centerLab{display:flex}.science #chapter{display:block;padding-right:82px;font-size:11px}.science .title button{top:0}.science h1{padding:6px 0 0;font-size:23px}.monitor .sub{font-size:11px}#centerLab .rcBody{padding:10px}#centerLab button,#centerLab select{font-size:13px;padding:6px}#rcButtons{gap:4px;padding:4px 6px 8px}#rcChart{padding:7px}#centerLab .bar{flex-wrap:wrap}#centerLab aside{margin-bottom:0}#centerLab .monitor h3{font-size:12px}.monitor h3 b{padding:3px 4px}}
+#rcData{white-space:pre-line}#rcAnswer select{width:100%;margin-top:5px}
+#plot svg text{font:15px Consolas,monospace}
+#rcChart #plot{min-height:110px}
+.science #centerLab[hidden]{display:none}
+#centerLab .rcBody .rcLine{margin-top:6px}
+#centerLab #rcAnswer b{display:block;margin-bottom:5px}
+#rcTiles .tileHover{outline:3px solid #188273}
+@media(max-width:760px){.science .title{position:relative}#plot svg text{font-size:17px}}
+#rcLesson:not(:empty){border-left:4px solid #168373;margin-top:12px;background:#e3f2e7;padding:9px;font-size:14px}
+#rcLesson p{margin:4px 0}
+#rcLesson h3{font-size:16px}
+#rcForm label{margin:4px 0}#rcForm select{margin-top:1px}
+#rcAnswer input{margin-top:3px}
+#centerLab .rcBody{padding-top:7px}
+#rcTiles:empty{display:none}
+#rcTiles .hoverSlot{outline:3px solid #d66120}
+#rcStation #rcNote{font-size:13px}
+@media(min-width:981px){#rcStation .bar{padding:3px 12px}.science .title{margin:8px 0}.science h1{font-size:25px}#rcStation .monitor svg{max-height:105px}#plot svg{max-height:215px}}
+@media(max-width:760px){#scientist{width:37px;height:30px}#rcStation .bar h2{font-size:14px}#rcStation .bar button{font-size:12px}}
+@media(prefers-reduced-motion:no-preference){#scientist .gaze{animation:looking 4s infinite alternate}@keyframes looking{0%,30%{transform:translateX(-3px)}65%,100%{transform:translateX(3px)}}}
+</style>
+<div id="centerLab" class="grid" hidden>
+<section class="panel" id="rcStation">
+<div class="bar"><div class="rcLine"><svg id="scientist" width="57" height="43" viewBox="0 0 80 61" aria-hidden="true">
+<g stroke="#101f25" stroke-width="3"><path d="M37 16V4"/><circle cx="37" cy="5" r="4" fill="#70f5cf"/><path d="M8 61Q8 38 38 38T68 61" fill="#eaffef"/><rect x="9" y="12" width="58" height="35" rx="10" fill="#ff985a"/><path d="M4 23H72" stroke="#573e32" stroke-width="7"/><g fill="#244151"><circle cx="24" cy="28" r="13"/><circle cx="53" cy="28" r="13"/></g><path class="gaze" d="M24 25v6m29-6v6" stroke="#7cf7d2" stroke-linecap="round" stroke-width="5"/><path d="M30 48l8 9 8-9" fill="#ff965f"/><path d="M63 40h9v9l6 9H58l5-9z" fill="#73eac3"/></g></svg><h2 id="rcKind"></h2></div><button onclick="Research.full()">⛶ На весь экран</button></div>
+<div class="deck">
+<div class="monitor" id="display0"></div><div class="monitor" id="display1"></div>
+</div>
+<div id="rcButtons">
+<button id="rcPlay" class="primary" onclick="Research.play()">▶ Пуск</button>
+<button onclick="Research.step()">Шаг</button>
+<button onclick="Research.finish()">Серия опытов</button>
+<button onclick="Research.rewind()" aria-label="Вернуться к началу">↺</button>
+<select aria-label="Скорость анимации" id="rcSpeed"><option>1×</option><option>4×</option><option>16×</option></select>
+</div>
+<div id="rcLegend"></div>
+<div id="rcChart">
+<div class="rcLine"><b id="rcCaption">Зависимость от размера</b><label><input type="checkbox" id="rcLog" onchange="Research.chart()"> Лог. шкала Y</label></div>
+<div id="plot"></div>
+<details id="rcDetails"><summary>Таблица измерений</summary><div id="rcTable"></div></details>
+</div>
+<div id="rcNote"></div>
+</section>
+<aside class="panel">
+<div class="bar"><h2 id="rcMode"></h2><button id="rcToggle" onclick="Research.toggle()"></button></div>
+<div class="rcBody">
+<div id="rcForm"></div><div id="rcTiles" class="rcLine"></div>
+<div id="rcData"></div>
+<div id="rcAnswer"></div>
+<div id="rcActions" class="rcLine"></div>
+<div id="rcMessage" aria-live="polite"></div>
+<div id="rcEvidence"></div><div id="rcLesson"></div>
+</div>
+</aside>
+</div>
+<!-- END_CENTER_UI --></main>
 <dialog id="modal"><div class="row"><h2 id="heading"></h2><button onclick="$('modal').close()" aria-label="Закрыть">×</button></div><div id="content"></div></dialog>
 <script>
 'use strict'
@@ -586,11 +699,13 @@ try{
 let index=0,mission,tests,program,runHistory,trace=null,pos=0,timer=null,undoStack=[]
 function save(){try{localStorage.setItem('af_v2',JSON.stringify(db))}catch{}}
 function record(){return db[index]}
-function points(){$('score').textContent='✓ '+Array.from({length:160},(_,k)=>db[k]?.won).filter(Boolean).length+' / 160'}
-function load(k){
+function points(){$('score').textContent='✓ '+Array.from({length:260},(_,k)=>db[k]?.won).filter(Boolean).length+' / 260'}
+function load(k,own){
  window.scrollTo(0,0);
  $('modal').close();pause();Lab.stop()
- Workshop.pauseLine();Crane.rest()
+ Workshop.pauseLine();Crane.rest();Research.close()
+ $('centerLab').hidden=k<160;document.body.classList.toggle('science',k>=160)
+ if(k>=160){$('lab').hidden=true;$('works').hidden=true;document.body.classList.remove('building','research');return Research.open(k,own)}
  const building=k>=140,research=k>=40&&!building
  $('works').hidden=!building;$('lab').hidden=!research
  document.body.classList.toggle('research',research);document.body.classList.toggle('building',building)
@@ -668,11 +783,11 @@ function finish(t){
  r.innerHTML=(win?'✓ Уровень пройден! ':'')+'Тесты '+correct+' / '+tests.length+' · максимум '+max+' из '+mission[4]+
  (win?'<p><button class="primary" onclick="'+(index===missions.length-1?'levels()':'load('+(index===19?40:index+1)+')')+'">'+(index===missions.length-1?'К уровням':'Следующий уровень →')+'</button></p>':'<p>Тест '+(bad+1)+' · '+(b.error||(b.ok?'Лимит превышен на '+(b.cost-mission[4]):'получено ['+display(b.a)+'], нужно ['+display(b.goal)+']'))+'</p><button onclick="$(\'test\').value='+bad+';reset()">Разобрать тест</button>')
 }
-function modal(title,html){Workshop.pauseLine();pause();Lab.stop();$('heading').textContent=title;$('content').innerHTML=html;if(!$('modal').open)$('modal').showModal();$('modal').scrollTop=0}
+function modal(title,html){Research.pause();Workshop.pauseLine();pause();Lab.stop();$('heading').textContent=title;$('content').innerHTML=html;if(!$('modal').open)$('modal').showModal();$('modal').scrollTop=0}
 function levels(){catalog()}
-function hint(){if(index>=140)return Workshop.hint();if(index>=40)return Lab.hint();modal('Подсказка','<p>'+mission[5]+'</p>')}
+function hint(){if(index>=160)return Research.hint();if(index>=140)return Workshop.hint();if(index>=40)return Lab.hint();modal('Подсказка','<p>'+mission[5]+'</p>')}
 function manual(){if(atomic())return modal("Команды",[...mission[2]].map(k=>"<h3>"+commands[k][1]+"</h3><p>"+commands[k][2]+"</p>").join(""));modal('Операции цеха',[...mission[2]].map(k=>'<h3>'+ops[k][1]+'</h3><p>'+ops[k][2]+'</p>').join(''))}
-function help(){if(index>=140)return Workshop.guide();if(index>=40)return Lab.guide();if(atomic())return machineHelp();modal('Как играть','<p>Робот читает ящики слева направо. Собери программу, которая превратит вход в указанный результат на каждом тесте. Повторы чисел важны.</p><h3>Сборка и отладка</h3><p>Нажми на блок, чтобы добавить его. Перетаскивай команды за номер строки или используй стрелки, × удаляет блок. «Пуск» показывает выбранный тест и проверяет остальные. «Шаг» позволяет проследить отдельные действия. ↺ возвращает исходные ящики.</p><h3>Лимит на каждый тест</h3><p>Одна операция — одна проверка ящика, изменение номера, перенос при развороте или распределении, либо сравнение двух чисел. Обмен входит в сравнение. Управление циклом и вывод результата бесплатны.</p><p>Запусти разные программы и открой «Сравнить стратегии». Прогресс хранится в этом браузере.</p><button onclick="manual()">Справочник блоков</button>')}
+function help(){if(index>=160)return Research.guide();if(index>=140)return Workshop.guide();if(index>=40)return Lab.guide();if(atomic())return machineHelp();modal('Как играть','<p>Робот читает ящики слева направо. Собери программу, которая превратит вход в указанный результат на каждом тесте. Повторы чисел важны.</p><h3>Сборка и отладка</h3><p>Нажми на блок, чтобы добавить его. Перетаскивай команды за номер строки или используй стрелки, × удаляет блок. «Пуск» показывает выбранный тест и проверяет остальные. «Шаг» позволяет проследить отдельные действия. ↺ возвращает исходные ящики.</p><h3>Лимит на каждый тест</h3><p>Одна операция — одна проверка ящика, изменение номера, перенос при развороте или распределении, либо сравнение двух чисел. Обмен входит в сравнение. Управление циклом и вывод результата бесплатны.</p><p>Запусти разные программы и открой «Сравнить стратегии». Прогресс хранится в этом браузере.</p><button onclick="manual()">Справочник блоков</button>')}
 function detail(){
  const rows=tests.map((a,j)=>'<tr><td>'+display(a)+'</td>'+runHistory.slice(0,2).map(s=>{let t=run(a,decode(s));return '<td>'+t.cost+(t.error||String(t.a)!==String(mission[3](a))?' ×':'')+'</td>'}).join('')+'</tr>')
  return runHistory.length<2?'':'<h3>Два последних запуска</h3><table><tr><th>Вход</th><th>Сейчас</th><th>До этого</th></tr>'+rows.join('')+'</table><p>Числа показывают затраты на каждом тесте. × означает ошибку в результате.</p>'
@@ -853,21 +968,22 @@ function machineHelp(){
  modal('Как работает робот','<p>Перетаскивай команды за номер строки. Первый ящик находится слева. На конвейере видны до шести ящиков, в зоне приёмки склада — до трёх. «Взять» снимает крайний левый ящик, заменяя число в руках. Пустой вход при чтении завершает программу. «Отправить» освобождает руки.</p><p>'+(index<10?'На полку помещается один ящик. Работа с полкой открывается в шестом задании. «Отложить» освобождает руки. «Вернуть» освобождает полку и заменяет число в руках.':'На складе выбери адрес прямо в строке команды. Запись и чтение копируют число. Знак «—» означает пустую ячейку, 0 — число. Начальные значения восстанавливаются для каждого теста.')+'</p><p>Линия слева соединяет команду перехода с её целью. При выполнении перехода линия и цель подсвечиваются зелёным. Число после стрелки — номер следующей строки при переходе. «Конец» указывает на строку за программой. При добавлении команды она занимает эту строку. Ложное условие ведёт к следующей команде.</p><p>Каждая выполненная команда стоит один шаг, включая переходы и чтение с пустой ленты. Пройди все тесты в пределах лимита. Стрелка назад позволяет повторить шаг.</p><button onclick="manual()">Справочник команд</button>')
 }
 function catalog(){
- modal('Уровни · '+$('score').textContent,'<div class="tabs">'+['Конвейер','Склад','Лаборатория','Инженерный цех'].map((s,j)=>'<button onclick="sectionTab('+j*10+')">'+s+'</button>').join('')+'</div><div id="section"></div>')
- sectionTab(index<10?0:index<20?10:index<40||index>=140?30:20)
+ modal('Уровни · '+$('score').textContent,'<div class="tabs">'+['Конвейер','Склад','Лаборатория','Инженерный цех','Исследовательский центр'].map((s,j)=>'<button onclick="sectionTab('+j*10+')">'+s+'</button>').join('')+'</div><div id="section"></div>')
+ sectionTab(index>=160?40:index<10?0:index<20?10:index<40||index>=140?30:20)
 }
 function sectionTab(start){
  let last=start===30?40:start+10
  for(let [j,b] of [...document.querySelectorAll('.tabs button')].entries())b.classList.toggle('primary',start===j*10)
  if(start===20)return Lab.catalog()
  if(start===30)return Workshop.catalog()
+ if(start===40)return Research.catalog()
  $('section').innerHTML='<h3>'+['01 · Поток и одна полка','02 · Ячейки массива','04 · Инженерный цех'][start/10]+'</h3>'+missions.slice(start,last).map((m,n)=>'<button class="level '+(index===start+n?'primary':'')+'" onclick="load('+(start+n)+')">'+(n+1)+'. '+m[0]+'<span>'+(db[start+n]?.won?'✓':'')+'</span></button>').join('')
 }
 
 
 // LAB_JS
 // A and B address the array through i and j. Macro targets are local.
-const LabVM=(()=>{
+function labFactory(){
  const regs='ijxyzklrtcd',value='(?:[ijxyzklrtcdnABp]|-?\\d+|F\\[[ijxyzklrtcdAB]\\])'
  const assign=new RegExp('^('+value+')(=|\\+=|-=)('+value+')$')
  const branch=new RegExp('^('+value+')(==|!=|<=|>=|<|>)('+value+')\\?(\\d+)$')
@@ -911,7 +1027,7 @@ const LabVM=(()=>{
   const a=test.a.slice(),out=[],f=Array(10).fill(0),v={n:a.length,p:test.p}
   for(const key of regs)v[key]=0
   v.j=a.length-1
-  let halves=0,frequencyWrites=0,probes=0
+  let reads=0,last=-1,halves=0,frequencyWrites=0,probes=0
   let pc=0,steps=0,checks=0,writes=0,exchanges=0,error='',frames=[],active=-1
   function addr(o){
    let q=o==='A'?v.i:o==='B'?v.j:read(o[2]),arr=o[0]==='F'?f:a
@@ -920,16 +1036,17 @@ const LabVM=(()=>{
   }
   function read(o){
    if(Object.hasOwn(v,o))return v[o]
-   if(o==='A'||o==='B'||o[0]==='F'){const [arr,q]=addr(o);return arr[q]}
+   if(o==='A'||o==='B'||o[0]==='F'){const [arr,q]=addr(o);if(arr===a){reads++;last=q}return arr[q]}
    return Number(o)
   }
   function write(o,val){
    if(!Number.isSafeInteger(val))throw Error('Переполнение числа')
    if(regs.includes(o))v[o]=val
-   else{const [arr,q]=addr(o);arr[q]=val;if(arr===a)writes++;else frequencyWrites++}
+   else{const [arr,q]=addr(o);arr[q]=val;if(arr===a){writes++;last=q}else frequencyWrites++}
   }
   function snap(line,branch=false){
-   if(trace)frames.push({a:a.slice(),v:{...v},out:out.slice(),f:f.slice(),steps,checks,writes,exchanges,active,line,branch})
+   if(typeof trace==="function")trace(a,reads,writes,last,steps,checks,exchanges)
+   else if(trace)frames.push({a:a.slice(),v:{...v},out:out.slice(),f:f.slice(),steps,checks,writes,exchanges,active,line,branch})
   }
   snap(null)
   while(pc<code.length){
@@ -965,10 +1082,11 @@ const LabVM=(()=>{
   if(!error&&task.minWrites&&writes>2*(a.length-1))error='Превышено число записей. Перемещай только найденный элемент.'
   const actual=task.array?a:out
   const ok=!error&&JSON.stringify(actual)===JSON.stringify(test.goal)
-  return {ok,actual,error,steps,checks,writes,exchanges,frames}
+  return {ok,actual,error,steps,checks,reads,writes,exchanges,frames}
  }
  return {run,compile,jump,regs}
-})()
+}
+const LabVM=labFactory()
 
 const labTasks=[{"name":"Первый контакт","text":"Выведи значение под манипулятором A.","hint":"Выбери «Вывести», затем A и нажми «Добавить». Проверь решение кнопкой «Пуск».","array":false,"noSwap":true,"tests":[{"a":[5,2,7,3,1],"p":7,"goal":[5]},{"a":[9,4,0,6],"p":5,"goal":[9]},{"a":[1,1,1],"p":1,"goal":[1]},{"a":[2,5],"p":5,"goal":[2]},{"a":[0,2,0,8,2,5],"p":2,"goal":[0]},{"a":[9,8,7,6,5,4,3,2],"p":8,"goal":[9]},{"a":[0,1,2,3,4,5,6],"p":0,"goal":[0]},{"a":[6,0,3,9,3,0,1],"p":3,"goal":[6]},{"a":[4],"p":4,"goal":[4]},{"a":[3,7,4,1,9,2,8,0],"p":6,"goal":[3]},{"a":[7,4,4,2,3],"p":4,"goal":[7]},{"a":[5,4,2,3,1,0,8],"p":9,"goal":[5]}],"limit":4},{"name":"Правый захват","text":"Выведи последний элемент массива.","hint":"В начале j указывает на последний элемент.","array":false,"noSwap":true,"tests":[{"a":[5,2,7,3,1],"p":7,"goal":[1]},{"a":[9,4,0,6],"p":5,"goal":[6]},{"a":[1,1,1],"p":1,"goal":[1]},{"a":[2,5],"p":5,"goal":[5]},{"a":[0,2,0,8,2,5],"p":2,"goal":[5]},{"a":[9,8,7,6,5,4,3,2],"p":8,"goal":[2]},{"a":[0,1,2,3,4,5,6],"p":0,"goal":[6]},{"a":[6,0,3,9,3,0,1],"p":3,"goal":[1]},{"a":[4],"p":4,"goal":[4]},{"a":[3,7,4,1,9,2,8,0],"p":6,"goal":[0]},{"a":[7,4,4,2,3],"p":4,"goal":[3]},{"a":[5,4,2,3,1,0,8],"p":9,"goal":[8]}],"limit":4},{"name":"Два образца","text":"Выведи сначала последний, затем первый элемент.","hint":"Каждый вывод добавляет одно число в ответ.","array":false,"noSwap":true,"tests":[{"a":[5,2,7,3,1],"p":7,"goal":[1,5]},{"a":[9,4,0,6],"p":5,"goal":[6,9]},{"a":[1,1,1],"p":1,"goal":[1,1]},{"a":[2,5],"p":5,"goal":[5,2]},{"a":[0,2,0,8,2,5],"p":2,"goal":[5,0]},{"a":[9,8,7,6,5,4,3,2],"p":8,"goal":[2,9]},{"a":[0,1,2,3,4,5,6],"p":0,"goal":[6,0]},{"a":[6,0,3,9,3,0,1],"p":3,"goal":[1,6]},{"a":[4],"p":4,"goal":[4,4]},{"a":[3,7,4,1,9,2,8,0],"p":6,"goal":[0,3]},{"a":[7,4,4,2,3],"p":4,"goal":[3,7]},{"a":[5,4,2,3,1,0,8],"p":9,"goal":[8,5]}],"limit":6},{"name":"Один шаг","text":"Перемести A ко второму элементу и выведи его.","hint":"Индексы начинаются с нуля. Выбери «Прибавить» и задай i и 1.","array":false,"noSwap":true,"tests":[{"a":[5,2,7,3,1],"p":7,"goal":[2]},{"a":[9,4,0,6],"p":5,"goal":[4]},{"a":[1,1,1],"p":1,"goal":[1]},{"a":[2,5],"p":5,"goal":[5]},{"a":[0,2,0,8,2,5],"p":2,"goal":[2]},{"a":[9,8,7,6,5,4,3,2],"p":8,"goal":[8]},{"a":[0,1,2,3,4,5,6],"p":0,"goal":[1]},{"a":[6,0,3,9,3,0,1],"p":3,"goal":[0]},{"a":[3,7,4,1,9,2,8,0],"p":4,"goal":[7]},{"a":[7,4,4,2,3],"p":6,"goal":[4]},{"a":[5,4,2,3,1,0,8],"p":4,"goal":[4]}],"limit":6},{"name":"Середина","text":"Выведи элемент с индексом ⌊n / 2⌋.","hint":"Скопируй длину в i и раздели i пополам. До чтения A индекс можно выводить за границу.","array":false,"noSwap":true,"tests":[{"a":[5,2,7,3,1],"p":7,"goal":[7]},{"a":[9,4,0,6],"p":5,"goal":[0]},{"a":[1,1,1],"p":1,"goal":[1]},{"a":[2,5],"p":5,"goal":[5]},{"a":[0,2,0,8,2,5],"p":2,"goal":[8]},{"a":[9,8,7,6,5,4,3,2],"p":8,"goal":[5]},{"a":[0,1,2,3,4,5,6],"p":0,"goal":[3]},{"a":[6,0,3,9,3,0,1],"p":3,"goal":[9]},{"a":[4],"p":4,"goal":[4]},{"a":[3,7,4,1,9,2,8,0],"p":6,"goal":[9]},{"a":[7,4,4,2,3],"p":4,"goal":[4]},{"a":[5,4,2,3,1,0,8],"p":9,"goal":[3]}],"limit":7},{"name":"Резервная копия","text":"Замени последний элемент копией первого.","hint":"Назначь B получателем, A источником.","array":true,"noSwap":true,"tests":[{"a":[5,2,7,3,1],"p":7,"goal":[5,2,7,3,5]},{"a":[9,4,0,6],"p":5,"goal":[9,4,0,9]},{"a":[1,1,1],"p":1,"goal":[1,1,1]},{"a":[2,5],"p":5,"goal":[2,2]},{"a":[0,2,0,8,2,5],"p":2,"goal":[0,2,0,8,2,0]},{"a":[9,8,7,6,5,4,3,2],"p":8,"goal":[9,8,7,6,5,4,3,9]},{"a":[0,1,2,3,4,5,6],"p":0,"goal":[0,1,2,3,4,5,0]},{"a":[6,0,3,9,3,0,1],"p":3,"goal":[6,0,3,9,3,0,6]},{"a":[4],"p":4,"goal":[4]},{"a":[3,7,4,1,9,2,8,0],"p":6,"goal":[3,7,4,1,9,2,8,3]},{"a":[7,4,4,2,3],"p":4,"goal":[7,4,4,2,7]},{"a":[5,4,2,3,1,0,8],"p":9,"goal":[5,4,2,3,1,0,5]}],"limit":4},{"name":"Ручной обмен","text":"Поменяй крайние элементы через временный регистр.","hint":"Сохрани A в x перед перезаписью. Программу можно сохранить в библиотеке.","array":true,"noSwap":true,"tests":[{"a":[5,2,7,3,1],"p":7,"goal":[1,2,7,3,5]},{"a":[9,4,0,6],"p":5,"goal":[6,4,0,9]},{"a":[1,1,1],"p":1,"goal":[1,1,1]},{"a":[2,5],"p":5,"goal":[5,2]},{"a":[0,2,0,8,2,5],"p":2,"goal":[5,2,0,8,2,0]},{"a":[9,8,7,6,5,4,3,2],"p":8,"goal":[2,8,7,6,5,4,3,9]},{"a":[0,1,2,3,4,5,6],"p":0,"goal":[6,1,2,3,4,5,0]},{"a":[6,0,3,9,3,0,1],"p":3,"goal":[1,0,3,9,3,0,6]},{"a":[4],"p":4,"goal":[4]},{"a":[3,7,4,1,9,2,8,0],"p":6,"goal":[0,7,4,1,9,2,8,3]},{"a":[7,4,4,2,3],"p":4,"goal":[3,4,4,2,7]},{"a":[5,4,2,3,1,0,8],"p":9,"goal":[8,4,2,3,1,0,5]}],"limit":7},{"name":"Три места","text":"Переставь первые три числа [a,b,c] в [b,c,a]. Остальные оставь.","hint":"Первое число нужно сохранить. Перемещай оба индекса.","array":true,"noSwap":true,"tests":[{"a":[5,2,7,3,1],"p":7,"goal":[2,7,5,3,1]},{"a":[9,4,0,6],"p":5,"goal":[4,0,9,6]},{"a":[1,1,1],"p":1,"goal":[1,1,1]},{"a":[0,2,0,8,2,5],"p":5,"goal":[2,0,0,8,2,5]},{"a":[9,8,7,6,5,4,3,2],"p":2,"goal":[8,7,9,6,5,4,3,2]},{"a":[0,1,2,3,4,5,6],"p":8,"goal":[1,2,0,3,4,5,6]},{"a":[6,0,3,9,3,0,1],"p":0,"goal":[0,3,6,9,3,0,1]},{"a":[3,7,4,1,9,2,8,0],"p":3,"goal":[7,4,3,1,9,2,8,0]},{"a":[7,4,4,2,3],"p":4,"goal":[4,4,7,2,3]},{"a":[5,4,2,3,1,0,8],"p":6,"goal":[4,2,5,3,1,0,8]}],"limit":12},{"name":"Внутренняя пара","text":"Поменяй второй и предпоследний элементы.","hint":"Теперь доступна команда «Обмен». Сначала подведи захваты.","array":true,"noSwap":false,"tests":[{"a":[5,2,7,3,1],"p":7,"goal":[5,3,7,2,1]},{"a":[9,4,0,6],"p":5,"goal":[9,0,4,6]},{"a":[1,1,1],"p":1,"goal":[1,1,1]},{"a":[2,5],"p":5,"goal":[5,2]},{"a":[0,2,0,8,2,5],"p":2,"goal":[0,2,0,8,2,5]},{"a":[9,8,7,6,5,4,3,2],"p":8,"goal":[9,3,7,6,5,4,8,2]},{"a":[0,1,2,3,4,5,6],"p":0,"goal":[0,5,2,3,4,1,6]},{"a":[6,0,3,9,3,0,1],"p":3,"goal":[6,0,3,9,3,0,1]},{"a":[3,7,4,1,9,2,8,0],"p":4,"goal":[3,8,4,1,9,2,7,0]},{"a":[7,4,4,2,3],"p":6,"goal":[7,2,4,4,3]},{"a":[5,4,2,3,1,0,8],"p":4,"goal":[5,0,2,3,1,4,8]}],"limit":7},{"name":"Зеркальный отчёт","text":"Выведи все числа справа налево.","hint":"Начни с проверки j < 0. После вывода уменьшай j и возвращайся к проверке.","array":false,"noSwap":false,"tests":[{"a":[5,2,7,3,1],"p":7,"goal":[1,3,7,2,5]},{"a":[9,4,0,6],"p":5,"goal":[6,0,4,9]},{"a":[1,1,1],"p":1,"goal":[1,1,1]},{"a":[2,5],"p":5,"goal":[5,2]},{"a":[0,2,0,8,2,5],"p":2,"goal":[5,2,8,0,2,0]},{"a":[9,8,7,6,5,4,3,2],"p":8,"goal":[2,3,4,5,6,7,8,9]},{"a":[0,1,2,3,4,5,6],"p":0,"goal":[6,5,4,3,2,1,0]},{"a":[6,0,3,9,3,0,1],"p":3,"goal":[1,0,3,9,3,0,6]},{"a":[4],"p":4,"goal":[4]},{"a":[3,7,4,1,9,2,8,0],"p":6,"goal":[0,8,2,9,1,4,7,3]},{"a":[7,4,4,2,3],"p":4,"goal":[3,2,4,4,7]},{"a":[5,4,2,3,1,0,8],"p":9,"goal":[8,0,1,3,2,4,5]}],"limit":54},{"name":"Полный обход","text":"Выведи все числа слева направо.","hint":"Для выхода из цикла можно перейти за последнюю команду. Проверяй i ≥ n до чтения.","array":false,"noSwap":false,"tests":[{"a":[5,2,7,3,1],"p":7,"goal":[5,2,7,3,1]},{"a":[9,4,0,6],"p":5,"goal":[9,4,0,6]},{"a":[1,1,1],"p":1,"goal":[1,1,1]},{"a":[2,5],"p":5,"goal":[2,5]},{"a":[0,2,0,8,2,5],"p":2,"goal":[0,2,0,8,2,5]},{"a":[9,8,7,6,5,4,3,2],"p":8,"goal":[9,8,7,6,5,4,3,2]},{"a":[0,1,2,3,4,5,6],"p":0,"goal":[0,1,2,3,4,5,6]},{"a":[6,0,3,9,3,0,1],"p":3,"goal":[6,0,3,9,3,0,1]},{"a":[4],"p":4,"goal":[4]},{"a":[3,7,4,1,9,2,8,0],"p":6,"goal":[3,7,4,1,9,2,8,0]},{"a":[7,4,4,2,3],"p":4,"goal":[7,4,4,2,3]},{"a":[5,4,2,3,1,0,8],"p":9,"goal":[5,4,2,3,1,0,8]}],"limit":54},{"name":"Общая масса","text":"Выведи сумму всех значений.","hint":"Прибавляй A к x до конца массива.","array":false,"noSwap":false,"tests":[{"a":[5,2,7,3,1],"p":7,"goal":[18]},{"a":[9,4,0,6],"p":5,"goal":[19]},{"a":[1,1,1],"p":1,"goal":[3]},{"a":[2,5],"p":5,"goal":[7]},{"a":[0,2,0,8,2,5],"p":2,"goal":[17]},{"a":[9,8,7,6,5,4,3,2],"p":8,"goal":[44]},{"a":[0,1,2,3,4,5,6],"p":0,"goal":[21]},{"a":[6,0,3,9,3,0,1],"p":3,"goal":[22]},{"a":[4],"p":4,"goal":[4]},{"a":[3,7,4,1,9,2,8,0],"p":6,"goal":[34]},{"a":[7,4,4,2,3],"p":4,"goal":[20]},{"a":[5,4,2,3,1,0,8],"p":9,"goal":[23]}],"limit":55},{"name":"Накопление","text":"Выводи текущую сумму после каждого элемента.","hint":"Помести вывод внутри цикла.","array":false,"noSwap":false,"tests":[{"a":[5,2,7,3,1],"p":7,"goal":[5,7,14,17,18]},{"a":[9,4,0,6],"p":5,"goal":[9,13,13,19]},{"a":[1,1,1],"p":1,"goal":[1,2,3]},{"a":[2,5],"p":5,"goal":[2,7]},{"a":[0,2,0,8,2,5],"p":2,"goal":[0,2,2,10,12,17]},{"a":[9,8,7,6,5,4,3,2],"p":8,"goal":[9,17,24,30,35,39,42,44]},{"a":[0,1,2,3,4,5,6],"p":0,"goal":[0,1,3,6,10,15,21]},{"a":[6,0,3,9,3,0,1],"p":3,"goal":[6,6,9,18,21,21,22]},{"a":[4],"p":4,"goal":[4]},{"a":[3,7,4,1,9,2,8,0],"p":6,"goal":[3,10,14,15,24,26,34,34]},{"a":[7,4,4,2,3],"p":4,"goal":[7,11,15,17,20]},{"a":[5,4,2,3,1,0,8],"p":9,"goal":[5,9,11,14,15,15,23]}],"limit":66},{"name":"Среднее вниз","text":"Выведи целую часть среднего двух крайних значений.","hint":"Сложи крайние значения и округли половину вниз.","array":false,"noSwap":false,"tests":[{"a":[5,2,7,3,1],"p":7,"goal":[3]},{"a":[9,4,0,6],"p":5,"goal":[7]},{"a":[1,1,1],"p":1,"goal":[1]},{"a":[2,5],"p":5,"goal":[3]},{"a":[0,2,0,8,2,5],"p":2,"goal":[2]},{"a":[9,8,7,6,5,4,3,2],"p":8,"goal":[5]},{"a":[0,1,2,3,4,5,6],"p":0,"goal":[3]},{"a":[6,0,3,9,3,0,1],"p":3,"goal":[3]},{"a":[4],"p":4,"goal":[4]},{"a":[3,7,4,1,9,2,8,0],"p":6,"goal":[1]},{"a":[7,4,4,2,3],"p":4,"goal":[5]},{"a":[5,4,2,3,1,0,8],"p":9,"goal":[6]}],"limit":9},{"name":"Нулевой сигнал","text":"Выведи количество нулей.","hint":"Пропускай увеличение счётчика для ненулевых чисел.","array":false,"noSwap":false,"tests":[{"a":[5,2,7,3,1],"p":7,"goal":[0]},{"a":[9,4,0,6],"p":5,"goal":[1]},{"a":[1,1,1],"p":1,"goal":[0]},{"a":[2,5],"p":5,"goal":[0]},{"a":[0,2,0,8,2,5],"p":2,"goal":[2]},{"a":[9,8,7,6,5,4,3,2],"p":8,"goal":[0]},{"a":[0,1,2,3,4,5,6],"p":0,"goal":[1]},{"a":[6,0,3,9,3,0,1],"p":3,"goal":[2]},{"a":[4],"p":4,"goal":[0]},{"a":[3,7,4,1,9,2,8,0],"p":6,"goal":[1]},{"a":[7,4,4,2,3],"p":4,"goal":[0]},{"a":[5,4,2,3,1,0,8],"p":9,"goal":[1]}],"limit":57},{"name":"Выше порога","text":"Сколько чисел строго больше p?","hint":"p — параметр теста. Проверяй строгое неравенство.","array":false,"noSwap":false,"tests":[{"a":[5,2,7,3,1],"p":7,"goal":[0]},{"a":[9,4,0,6],"p":5,"goal":[2]},{"a":[1,1,1],"p":1,"goal":[0]},{"a":[2,5],"p":5,"goal":[0]},{"a":[0,2,0,8,2,5],"p":2,"goal":[2]},{"a":[9,8,7,6,5,4,3,2],"p":8,"goal":[1]},{"a":[0,1,2,3,4,5,6],"p":0,"goal":[6]},{"a":[6,0,3,9,3,0,1],"p":3,"goal":[2]},{"a":[4],"p":4,"goal":[0]},{"a":[3,7,4,1,9,2,8,0],"p":6,"goal":[3]},{"a":[7,4,4,2,3],"p":4,"goal":[1]},{"a":[5,4,2,3,1,0,8],"p":9,"goal":[0]}],"limit":60},{"name":"Минимум","text":"Найди наименьшее значение.","hint":"Начни с первого значения, затем улучшай рекорд.","array":false,"noSwap":false,"tests":[{"a":[5,2,7,3,1],"p":7,"goal":[1]},{"a":[9,4,0,6],"p":5,"goal":[0]},{"a":[1,1,1],"p":1,"goal":[1]},{"a":[2,5],"p":5,"goal":[2]},{"a":[0,2,0,8,2,5],"p":2,"goal":[0]},{"a":[9,8,7,6,5,4,3,2],"p":8,"goal":[2]},{"a":[0,1,2,3,4,5,6],"p":0,"goal":[0]},{"a":[6,0,3,9,3,0,1],"p":3,"goal":[0]},{"a":[4],"p":4,"goal":[4]},{"a":[3,7,4,1,9,2,8,0],"p":6,"goal":[0]},{"a":[7,4,4,2,3],"p":4,"goal":[2]},{"a":[5,4,2,3,1,0,8],"p":9,"goal":[0]}],"limit":69},{"name":"Максимум","text":"Найди наибольшее значение.","hint":"Обновляй рекорд, если A больше него.","array":false,"noSwap":false,"tests":[{"a":[5,2,7,3,1],"p":7,"goal":[7]},{"a":[9,4,0,6],"p":5,"goal":[9]},{"a":[1,1,1],"p":1,"goal":[1]},{"a":[2,5],"p":5,"goal":[5]},{"a":[0,2,0,8,2,5],"p":2,"goal":[8]},{"a":[9,8,7,6,5,4,3,2],"p":8,"goal":[9]},{"a":[0,1,2,3,4,5,6],"p":0,"goal":[6]},{"a":[6,0,3,9,3,0,1],"p":3,"goal":[9]},{"a":[4],"p":4,"goal":[4]},{"a":[3,7,4,1,9,2,8,0],"p":6,"goal":[9]},{"a":[7,4,4,2,3],"p":4,"goal":[7]},{"a":[5,4,2,3,1,0,8],"p":9,"goal":[8]}],"limit":61},{"name":"Размах","text":"Выведи разность максимума и минимума.","hint":"Держи минимум и максимум в двух регистрах.","array":false,"noSwap":false,"tests":[{"a":[5,2,7,3,1],"p":7,"goal":[6]},{"a":[9,4,0,6],"p":5,"goal":[9]},{"a":[1,1,1],"p":1,"goal":[0]},{"a":[2,5],"p":5,"goal":[3]},{"a":[0,2,0,8,2,5],"p":2,"goal":[8]},{"a":[9,8,7,6,5,4,3,2],"p":8,"goal":[7]},{"a":[0,1,2,3,4,5,6],"p":0,"goal":[6]},{"a":[6,0,3,9,3,0,1],"p":3,"goal":[9]},{"a":[4],"p":4,"goal":[0]},{"a":[3,7,4,1,9,2,8,0],"p":6,"goal":[9]},{"a":[7,4,4,2,3],"p":4,"goal":[5]},{"a":[5,4,2,3,1,0,8],"p":9,"goal":[8]}],"limit":83},{"name":"Подъёмы","text":"Сколько соседних пар удовлетворяют условию «левое меньше правого»?","hint":"Размести B на один шаг впереди A.","array":false,"noSwap":false,"tests":[{"a":[5,2,7,3,1],"p":7,"goal":[1]},{"a":[9,4,0,6],"p":5,"goal":[1]},{"a":[1,1,1],"p":1,"goal":[0]},{"a":[2,5],"p":5,"goal":[1]},{"a":[0,2,0,8,2,5],"p":2,"goal":[3]},{"a":[9,8,7,6,5,4,3,2],"p":8,"goal":[0]},{"a":[0,1,2,3,4,5,6],"p":0,"goal":[6]},{"a":[6,0,3,9,3,0,1],"p":3,"goal":[3]},{"a":[4],"p":4,"goal":[0]},{"a":[3,7,4,1,9,2,8,0],"p":6,"goal":[3]},{"a":[7,4,4,2,3],"p":4,"goal":[1]},{"a":[5,4,2,3,1,0,8],"p":9,"goal":[2]}],"limit":66},{"name":"Первое совпадение","text":"Выведи первый индекс p или −1.","hint":"Прерви обход при первом совпадении. Отдельно обработай отсутствие.","array":false,"noSwap":false,"tests":[{"a":[5,2,7,3,1],"p":7,"goal":[2]},{"a":[9,4,0,6],"p":5,"goal":[-1]},{"a":[1,1,1],"p":1,"goal":[0]},{"a":[2,5],"p":5,"goal":[1]},{"a":[0,2,0,8,2,5],"p":2,"goal":[1]},{"a":[9,8,7,6,5,4,3,2],"p":8,"goal":[1]},{"a":[0,1,2,3,4,5,6],"p":0,"goal":[0]},{"a":[6,0,3,9,3,0,1],"p":3,"goal":[2]},{"a":[4],"p":4,"goal":[0]},{"a":[3,7,4,1,9,2,8,0],"p":6,"goal":[-1]},{"a":[7,4,4,2,3],"p":4,"goal":[1]},{"a":[5,4,2,3,1,0,8],"p":9,"goal":[-1]}],"limit":57},{"name":"Последнее совпадение","text":"Выведи последний индекс p или −1.","hint":"Начни с правого края.","array":false,"noSwap":false,"tests":[{"a":[5,2,7,3,1],"p":7,"goal":[2]},{"a":[9,4,0,6],"p":5,"goal":[-1]},{"a":[1,1,1],"p":1,"goal":[2]},{"a":[2,5],"p":5,"goal":[1]},{"a":[0,2,0,8,2,5],"p":2,"goal":[4]},{"a":[9,8,7,6,5,4,3,2],"p":8,"goal":[1]},{"a":[0,1,2,3,4,5,6],"p":0,"goal":[0]},{"a":[6,0,3,9,3,0,1],"p":3,"goal":[4]},{"a":[4],"p":4,"goal":[0]},{"a":[3,7,4,1,9,2,8,0],"p":6,"goal":[-1]},{"a":[7,4,4,2,3],"p":4,"goal":[2]},{"a":[5,4,2,3,1,0,8],"p":9,"goal":[-1]}],"limit":57},{"name":"Все позиции","text":"Выведи индексы всех p по возрастанию. При отсутствии ничего не выводи.","hint":"Выводи индекс, затем продолжай поиск.","array":false,"noSwap":false,"tests":[{"a":[5,2,7,3,1],"p":7,"goal":[2]},{"a":[9,4,0,6],"p":5,"goal":[]},{"a":[1,1,1],"p":1,"goal":[0,1,2]},{"a":[2,5],"p":5,"goal":[1]},{"a":[0,2,0,8,2,5],"p":2,"goal":[1,4]},{"a":[9,8,7,6,5,4,3,2],"p":8,"goal":[1]},{"a":[0,1,2,3,4,5,6],"p":0,"goal":[0]},{"a":[6,0,3,9,3,0,1],"p":3,"goal":[2,4]},{"a":[4],"p":4,"goal":[0]},{"a":[3,7,4,1,9,2,8,0],"p":6,"goal":[]},{"a":[7,4,4,2,3],"p":4,"goal":[1,2]},{"a":[5,4,2,3,1,0,8],"p":9,"goal":[]}],"limit":55},{"name":"Контроль наличия","text":"Выведи 1, если p есть, иначе 0.","hint":"Используй два выхода из поиска.","array":false,"noSwap":false,"tests":[{"a":[5,2,7,3,1],"p":7,"goal":[1]},{"a":[9,4,0,6],"p":5,"goal":[0]},{"a":[1,1,1],"p":1,"goal":[1]},{"a":[2,5],"p":5,"goal":[1]},{"a":[0,2,0,8,2,5],"p":2,"goal":[1]},{"a":[9,8,7,6,5,4,3,2],"p":8,"goal":[1]},{"a":[0,1,2,3,4,5,6],"p":0,"goal":[1]},{"a":[6,0,3,9,3,0,1],"p":3,"goal":[1]},{"a":[4],"p":4,"goal":[1]},{"a":[3,7,4,1,9,2,8,0],"p":6,"goal":[0]},{"a":[7,4,4,2,3],"p":4,"goal":[1]},{"a":[5,4,2,3,1,0,8],"p":9,"goal":[0]}],"limit":57},{"name":"Частота цели","text":"Сколько раз встречается p?","hint":"Не завершай поиск после совпадения.","array":false,"noSwap":false,"tests":[{"a":[5,2,7,3,1],"p":7,"goal":[1]},{"a":[9,4,0,6],"p":5,"goal":[0]},{"a":[1,1,1],"p":1,"goal":[3]},{"a":[2,5],"p":5,"goal":[1]},{"a":[0,2,0,8,2,5],"p":2,"goal":[2]},{"a":[9,8,7,6,5,4,3,2],"p":8,"goal":[1]},{"a":[0,1,2,3,4,5,6],"p":0,"goal":[1]},{"a":[6,0,3,9,3,0,1],"p":3,"goal":[2]},{"a":[4],"p":4,"goal":[1]},{"a":[3,7,4,1,9,2,8,0],"p":6,"goal":[0]},{"a":[7,4,4,2,3],"p":4,"goal":[2]},{"a":[5,4,2,3,1,0,8],"p":9,"goal":[0]}],"limit":57},{"name":"Первое превышение","text":"Первый индекс со значением больше p или −1.","hint":"Выведи i при первом строгом превышении.","array":false,"noSwap":false,"tests":[{"a":[5,2,7,3,1],"p":7,"goal":[-1]},{"a":[9,4,0,6],"p":5,"goal":[0]},{"a":[1,1,1],"p":1,"goal":[-1]},{"a":[2,5],"p":5,"goal":[-1]},{"a":[0,2,0,8,2,5],"p":2,"goal":[3]},{"a":[9,8,7,6,5,4,3,2],"p":8,"goal":[0]},{"a":[0,1,2,3,4,5,6],"p":0,"goal":[1]},{"a":[6,0,3,9,3,0,1],"p":3,"goal":[0]},{"a":[4],"p":4,"goal":[-1]},{"a":[3,7,4,1,9,2,8,0],"p":6,"goal":[1]},{"a":[7,4,4,2,3],"p":4,"goal":[0]},{"a":[5,4,2,3,1,0,8],"p":9,"goal":[-1]}],"limit":51},{"name":"Последний недобор","text":"Последний индекс со значением меньше p или −1.","hint":"Сканируй справа, проверяя B.","array":false,"noSwap":false,"tests":[{"a":[5,2,7,3,1],"p":7,"goal":[4]},{"a":[9,4,0,6],"p":5,"goal":[2]},{"a":[1,1,1],"p":1,"goal":[-1]},{"a":[2,5],"p":5,"goal":[0]},{"a":[0,2,0,8,2,5],"p":2,"goal":[2]},{"a":[9,8,7,6,5,4,3,2],"p":8,"goal":[7]},{"a":[0,1,2,3,4,5,6],"p":0,"goal":[-1]},{"a":[6,0,3,9,3,0,1],"p":3,"goal":[6]},{"a":[4],"p":4,"goal":[-1]},{"a":[3,7,4,1,9,2,8,0],"p":6,"goal":[7]},{"a":[7,4,4,2,3],"p":4,"goal":[4]},{"a":[5,4,2,3,1,0,8],"p":9,"goal":[6]}],"limit":51},{"name":"Второй сигнал","text":"Найди индекс второго появления p или −1.","hint":"Счётчик совпадений подскажет момент остановки.","array":false,"noSwap":false,"tests":[{"a":[5,2,7,3,1],"p":7,"goal":[-1]},{"a":[9,4,0,6],"p":5,"goal":[-1]},{"a":[1,1,1],"p":1,"goal":[1]},{"a":[2,5],"p":5,"goal":[-1]},{"a":[0,2,0,8,2,5],"p":2,"goal":[4]},{"a":[9,8,7,6,5,4,3,2],"p":8,"goal":[-1]},{"a":[0,1,2,3,4,5,6],"p":0,"goal":[-1]},{"a":[6,0,3,9,3,0,1],"p":3,"goal":[4]},{"a":[4],"p":4,"goal":[-1]},{"a":[3,7,4,1,9,2,8,0],"p":6,"goal":[-1]},{"a":[7,4,4,2,3],"p":4,"goal":[2]},{"a":[5,4,2,3,1,0,8],"p":9,"goal":[-1]}],"limit":60},{"name":"Первый рекорд","text":"Индекс первого минимума.","hint":"При равенстве не меняй сохранённый индекс.","array":false,"noSwap":false,"tests":[{"a":[5,2,7,3,1],"p":7,"goal":[4]},{"a":[9,4,0,6],"p":5,"goal":[2]},{"a":[1,1,1],"p":1,"goal":[0]},{"a":[2,5],"p":5,"goal":[0]},{"a":[0,2,0,8,2,5],"p":2,"goal":[0]},{"a":[9,8,7,6,5,4,3,2],"p":8,"goal":[7]},{"a":[0,1,2,3,4,5,6],"p":0,"goal":[0]},{"a":[6,0,3,9,3,0,1],"p":3,"goal":[1]},{"a":[4],"p":4,"goal":[0]},{"a":[3,7,4,1,9,2,8,0],"p":6,"goal":[7]},{"a":[7,4,4,2,3],"p":4,"goal":[3]},{"a":[5,4,2,3,1,0,8],"p":9,"goal":[5]}],"limit":78},{"name":"Последний рекорд","text":"Индекс последнего максимума.","hint":"При равенстве обновляй индекс.","array":false,"noSwap":false,"tests":[{"a":[5,2,7,3,1],"p":7,"goal":[2]},{"a":[9,4,0,6],"p":5,"goal":[0]},{"a":[1,1,1],"p":1,"goal":[2]},{"a":[2,5],"p":5,"goal":[1]},{"a":[0,2,0,8,2,5],"p":2,"goal":[3]},{"a":[9,8,7,6,5,4,3,2],"p":8,"goal":[0]},{"a":[0,1,2,3,4,5,6],"p":0,"goal":[6]},{"a":[6,0,3,9,3,0,1],"p":3,"goal":[3]},{"a":[4],"p":4,"goal":[0]},{"a":[3,7,4,1,9,2,8,0],"p":6,"goal":[4]},{"a":[7,4,4,2,3],"p":4,"goal":[0]},{"a":[5,4,2,3,1,0,8],"p":9,"goal":[6]}],"limit":72},{"name":"Полуинтервал","text":"Найди первую позицию ≥ p или n. Массив отсортирован. Используй деление пополам.","hint":"Держи границы [l,r), начни с r=n. Если A<p в середине i, то l=i+1, иначе r=i. Остановись при l≥r.","array":false,"noSwap":false,"tests":[{"a":[1,2,3,5,7],"p":7,"goal":[4]},{"a":[0,4,6,9],"p":5,"goal":[2]},{"a":[1,1,1],"p":1,"goal":[0]},{"a":[2,5],"p":5,"goal":[1]},{"a":[0,0,2,2,5,8],"p":2,"goal":[2]},{"a":[2,3,4,5,6,7,8,9],"p":8,"goal":[6]},{"a":[0,1,2,3,4,5,6],"p":0,"goal":[0]},{"a":[0,0,1,3,3,6,9],"p":3,"goal":[3]},{"a":[4],"p":4,"goal":[0]},{"a":[0,1,2,3,4,7,8,9],"p":6,"goal":[5]},{"a":[2,3,4,4,7],"p":4,"goal":[2]},{"a":[0,1,2,3,4,5,8],"p":9,"goal":[7]},{"a":[0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7],"p":7,"goal":[14]},{"a":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16],"p":5,"goal":[4]},{"a":[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],"p":1,"goal":[0]},{"a":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"p":5,"goal":[16]}],"limit":45,"binary":true},{"name":"Правая граница","text":"Первая позиция > p или n в отсортированном массиве.","hint":"Сдвигай левую границу и при равенстве.","array":false,"noSwap":false,"tests":[{"a":[1,2,3,5,7],"p":7,"goal":[5]},{"a":[0,4,6,9],"p":5,"goal":[2]},{"a":[1,1,1],"p":1,"goal":[3]},{"a":[2,5],"p":5,"goal":[2]},{"a":[0,0,2,2,5,8],"p":2,"goal":[4]},{"a":[2,3,4,5,6,7,8,9],"p":8,"goal":[7]},{"a":[0,1,2,3,4,5,6],"p":0,"goal":[1]},{"a":[0,0,1,3,3,6,9],"p":3,"goal":[5]},{"a":[4],"p":4,"goal":[1]},{"a":[0,1,2,3,4,7,8,9],"p":6,"goal":[5]},{"a":[2,3,4,4,7],"p":4,"goal":[4]},{"a":[0,1,2,3,4,5,8],"p":9,"goal":[7]},{"a":[0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7],"p":7,"goal":[16]},{"a":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16],"p":5,"goal":[5]},{"a":[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],"p":1,"goal":[16]},{"a":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"p":5,"goal":[16]}],"limit":42,"binary":true},{"name":"Строго ниже","text":"Сколько чисел меньше p в отсортированном массиве?","hint":"Это индекс левой границы.","array":false,"noSwap":false,"tests":[{"a":[1,2,3,5,7],"p":7,"goal":[4]},{"a":[0,4,6,9],"p":5,"goal":[2]},{"a":[1,1,1],"p":1,"goal":[0]},{"a":[2,5],"p":5,"goal":[1]},{"a":[0,0,2,2,5,8],"p":2,"goal":[2]},{"a":[2,3,4,5,6,7,8,9],"p":8,"goal":[6]},{"a":[0,1,2,3,4,5,6],"p":0,"goal":[0]},{"a":[0,0,1,3,3,6,9],"p":3,"goal":[3]},{"a":[4],"p":4,"goal":[0]},{"a":[0,1,2,3,4,7,8,9],"p":6,"goal":[5]},{"a":[2,3,4,4,7],"p":4,"goal":[2]},{"a":[0,1,2,3,4,5,8],"p":9,"goal":[7]},{"a":[0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7],"p":7,"goal":[14]},{"a":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16],"p":5,"goal":[4]},{"a":[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],"p":1,"goal":[0]},{"a":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"p":5,"goal":[16]}],"limit":45,"binary":true},{"name":"Остаток справа","text":"Сколько чисел строго больше p в отсортированном массиве?","hint":"Вычти правую границу из длины.","array":false,"noSwap":false,"tests":[{"a":[1,2,3,5,7],"p":7,"goal":[0]},{"a":[0,4,6,9],"p":5,"goal":[2]},{"a":[1,1,1],"p":1,"goal":[0]},{"a":[2,5],"p":5,"goal":[0]},{"a":[0,0,2,2,5,8],"p":2,"goal":[2]},{"a":[2,3,4,5,6,7,8,9],"p":8,"goal":[1]},{"a":[0,1,2,3,4,5,6],"p":0,"goal":[6]},{"a":[0,0,1,3,3,6,9],"p":3,"goal":[2]},{"a":[4],"p":4,"goal":[0]},{"a":[0,1,2,3,4,7,8,9],"p":6,"goal":[3]},{"a":[2,3,4,4,7],"p":4,"goal":[1]},{"a":[0,1,2,3,4,5,8],"p":9,"goal":[0]},{"a":[0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7],"p":7,"goal":[0]},{"a":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16],"p":5,"goal":[11]},{"a":[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],"p":1,"goal":[0]},{"a":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"p":5,"goal":[0]}],"limit":44,"binary":true},{"name":"Предшественник","text":"Индекс последнего числа < p или −1.","hint":"Отступи на один от левой границы.","array":false,"noSwap":false,"tests":[{"a":[1,2,3,5,7],"p":7,"goal":[3]},{"a":[0,4,6,9],"p":5,"goal":[1]},{"a":[1,1,1],"p":1,"goal":[-1]},{"a":[2,5],"p":5,"goal":[0]},{"a":[0,0,2,2,5,8],"p":2,"goal":[1]},{"a":[2,3,4,5,6,7,8,9],"p":8,"goal":[5]},{"a":[0,1,2,3,4,5,6],"p":0,"goal":[-1]},{"a":[0,0,1,3,3,6,9],"p":3,"goal":[2]},{"a":[4],"p":4,"goal":[-1]},{"a":[0,1,2,3,4,7,8,9],"p":6,"goal":[4]},{"a":[2,3,4,4,7],"p":4,"goal":[1]},{"a":[0,1,2,3,4,5,8],"p":9,"goal":[6]},{"a":[0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7],"p":7,"goal":[13]},{"a":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16],"p":5,"goal":[3]},{"a":[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],"p":1,"goal":[-1]},{"a":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"p":5,"goal":[15]}],"limit":46,"binary":true},{"name":"Ближайший снизу","text":"Последнее значение ≤ p или −1, если его нет.","hint":"При нулевой правой границе подходящих значений нет.","array":false,"noSwap":false,"tests":[{"a":[1,2,3,5,7],"p":7,"goal":[7]},{"a":[0,4,6,9],"p":5,"goal":[4]},{"a":[1,1,1],"p":1,"goal":[1]},{"a":[2,5],"p":5,"goal":[5]},{"a":[0,0,2,2,5,8],"p":2,"goal":[2]},{"a":[2,3,4,5,6,7,8,9],"p":8,"goal":[8]},{"a":[0,1,2,3,4,5,6],"p":0,"goal":[0]},{"a":[0,0,1,3,3,6,9],"p":3,"goal":[3]},{"a":[4],"p":4,"goal":[4]},{"a":[0,1,2,3,4,7,8,9],"p":6,"goal":[4]},{"a":[2,3,4,4,7],"p":4,"goal":[4]},{"a":[0,1,2,3,4,5,8],"p":9,"goal":[8]},{"a":[0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7],"p":7,"goal":[7]},{"a":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16],"p":5,"goal":[5]},{"a":[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],"p":1,"goal":[1]},{"a":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"p":5,"goal":[0]}],"limit":46,"binary":true},{"name":"Ближайший сверху","text":"Первое значение ≥ p или −1.","hint":"Перед чтением сравни границу с длиной.","array":false,"noSwap":false,"tests":[{"a":[1,2,3,5,7],"p":7,"goal":[7]},{"a":[0,4,6,9],"p":5,"goal":[6]},{"a":[1,1,1],"p":1,"goal":[1]},{"a":[2,5],"p":5,"goal":[5]},{"a":[0,0,2,2,5,8],"p":2,"goal":[2]},{"a":[2,3,4,5,6,7,8,9],"p":8,"goal":[8]},{"a":[0,1,2,3,4,5,6],"p":0,"goal":[0]},{"a":[0,0,1,3,3,6,9],"p":3,"goal":[3]},{"a":[4],"p":4,"goal":[4]},{"a":[0,1,2,3,4,7,8,9],"p":6,"goal":[7]},{"a":[2,3,4,4,7],"p":4,"goal":[4]},{"a":[0,1,2,3,4,5,8],"p":9,"goal":[-1]},{"a":[0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7],"p":7,"goal":[7]},{"a":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16],"p":5,"goal":[5]},{"a":[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],"p":1,"goal":[1]},{"a":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"p":5,"goal":[-1]}],"limit":48,"binary":true},{"name":"Точное попадание","text":"Первый индекс p или −1 в отсортированном массиве.","hint":"Проверь значение найденной позиции.","array":false,"noSwap":false,"tests":[{"a":[1,2,3,5,7],"p":7,"goal":[4]},{"a":[0,4,6,9],"p":5,"goal":[-1]},{"a":[1,1,1],"p":1,"goal":[0]},{"a":[2,5],"p":5,"goal":[1]},{"a":[0,0,2,2,5,8],"p":2,"goal":[2]},{"a":[2,3,4,5,6,7,8,9],"p":8,"goal":[6]},{"a":[0,1,2,3,4,5,6],"p":0,"goal":[0]},{"a":[0,0,1,3,3,6,9],"p":3,"goal":[3]},{"a":[4],"p":4,"goal":[0]},{"a":[0,1,2,3,4,7,8,9],"p":6,"goal":[-1]},{"a":[2,3,4,4,7],"p":4,"goal":[2]},{"a":[0,1,2,3,4,5,8],"p":9,"goal":[-1]},{"a":[0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7],"p":7,"goal":[14]},{"a":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16],"p":5,"goal":[4]},{"a":[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],"p":1,"goal":[0]},{"a":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"p":5,"goal":[-1]}],"limit":50,"binary":true},{"name":"Правый дубль","text":"Последний индекс p или −1 в отсортированном массиве.","hint":"Перед правой границей может оказаться нужное число.","array":false,"noSwap":false,"tests":[{"a":[1,2,3,5,7],"p":7,"goal":[4]},{"a":[0,4,6,9],"p":5,"goal":[-1]},{"a":[1,1,1],"p":1,"goal":[2]},{"a":[2,5],"p":5,"goal":[1]},{"a":[0,0,2,2,5,8],"p":2,"goal":[3]},{"a":[2,3,4,5,6,7,8,9],"p":8,"goal":[6]},{"a":[0,1,2,3,4,5,6],"p":0,"goal":[0]},{"a":[0,0,1,3,3,6,9],"p":3,"goal":[4]},{"a":[4],"p":4,"goal":[0]},{"a":[0,1,2,3,4,7,8,9],"p":6,"goal":[-1]},{"a":[2,3,4,4,7],"p":4,"goal":[3]},{"a":[0,1,2,3,4,5,8],"p":9,"goal":[-1]},{"a":[0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7],"p":7,"goal":[15]},{"a":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16],"p":5,"goal":[4]},{"a":[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],"p":1,"goal":[15]},{"a":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"p":5,"goal":[-1]}],"limit":47,"binary":true},{"name":"Ширина серии","text":"Число повторов p в отсортированном массиве. Используй две границы.","hint":"Сохрани левую границу в x. Найди правую, начиная с найденной левой.","array":false,"noSwap":false,"tests":[{"a":[1,2,3,5,7],"p":7,"goal":[1]},{"a":[0,4,6,9],"p":5,"goal":[0]},{"a":[1,1,1],"p":1,"goal":[3]},{"a":[2,5],"p":5,"goal":[1]},{"a":[0,0,2,2,5,8],"p":2,"goal":[2]},{"a":[2,3,4,5,6,7,8,9],"p":8,"goal":[1]},{"a":[0,1,2,3,4,5,6],"p":0,"goal":[1]},{"a":[0,0,1,3,3,6,9],"p":3,"goal":[2]},{"a":[4],"p":4,"goal":[1]},{"a":[0,1,2,3,4,7,8,9],"p":6,"goal":[0]},{"a":[2,3,4,4,7],"p":4,"goal":[2]},{"a":[0,1,2,3,4,5,8],"p":9,"goal":[0]},{"a":[0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7],"p":7,"goal":[2]},{"a":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16],"p":5,"goal":[1]},{"a":[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],"p":1,"goal":[16]},{"a":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"p":5,"goal":[0]}],"limit":85,"binary":true,"double":true},{"name":"Первая пара","text":"Упорядочь только первые два значения по возрастанию.","hint":"Пропусти обмен для правильного порядка.","array":true,"noSwap":false,"tests":[{"a":[5,2,7,3,1],"p":7,"goal":[2,5,7,3,1]},{"a":[9,4,0,6],"p":5,"goal":[4,9,0,6]},{"a":[1,1,1],"p":1,"goal":[1,1,1]},{"a":[2,5],"p":5,"goal":[2,5]},{"a":[0,2,0,8,2,5],"p":2,"goal":[0,2,0,8,2,5]},{"a":[9,8,7,6,5,4,3,2],"p":8,"goal":[8,9,7,6,5,4,3,2]},{"a":[0,1,2,3,4,5,6],"p":0,"goal":[0,1,2,3,4,5,6]},{"a":[6,0,3,9,3,0,1],"p":3,"goal":[0,6,3,9,3,0,1]},{"a":[3,7,4,1,9,2,8,0],"p":4,"goal":[3,7,4,1,9,2,8,0]},{"a":[7,4,4,2,3],"p":6,"goal":[4,7,4,2,3]},{"a":[5,4,2,3,1,0,8],"p":4,"goal":[4,5,2,3,1,0,8]}],"limit":7},{"name":"Пузырёк вправо","text":"Один проход слева направо. Меняй соседей, если левый больше.","hint":"Двигай i и j вместе. Сравнение заканчивается у правой границы.","array":true,"noSwap":false,"tests":[{"a":[5,2,7,3,1],"p":7,"goal":[2,5,3,1,7]},{"a":[9,4,0,6],"p":5,"goal":[4,0,6,9]},{"a":[1,1,1],"p":1,"goal":[1,1,1]},{"a":[2,5],"p":5,"goal":[2,5]},{"a":[0,2,0,8,2,5],"p":2,"goal":[0,0,2,2,5,8]},{"a":[9,8,7,6,5,4,3,2],"p":8,"goal":[8,7,6,5,4,3,2,9]},{"a":[0,1,2,3,4,5,6],"p":0,"goal":[0,1,2,3,4,5,6]},{"a":[6,0,3,9,3,0,1],"p":3,"goal":[0,3,6,3,0,1,9]},{"a":[4],"p":4,"goal":[4]},{"a":[3,7,4,1,9,2,8,0],"p":6,"goal":[3,4,1,7,2,8,0,9]},{"a":[7,4,4,2,3],"p":4,"goal":[4,4,2,3,7]},{"a":[5,4,2,3,1,0,8],"p":9,"goal":[4,2,3,1,0,5,8]}],"limit":71},{"name":"Пузырёк влево","text":"Один проход справа налево. Меняй соседей, если левый больше.","hint":"Начни с i=j−1, затем уменьшай оба индекса.","array":true,"noSwap":false,"tests":[{"a":[5,2,7,3,1],"p":7,"goal":[1,5,2,7,3]},{"a":[9,4,0,6],"p":5,"goal":[0,9,4,6]},{"a":[1,1,1],"p":1,"goal":[1,1,1]},{"a":[2,5],"p":5,"goal":[2,5]},{"a":[0,2,0,8,2,5],"p":2,"goal":[0,0,2,2,8,5]},{"a":[9,8,7,6,5,4,3,2],"p":8,"goal":[2,9,8,7,6,5,4,3]},{"a":[0,1,2,3,4,5,6],"p":0,"goal":[0,1,2,3,4,5,6]},{"a":[6,0,3,9,3,0,1],"p":3,"goal":[0,6,0,3,9,3,1]},{"a":[4],"p":4,"goal":[4]},{"a":[3,7,4,1,9,2,8,0],"p":6,"goal":[0,3,7,4,1,9,2,8]},{"a":[7,4,4,2,3],"p":4,"goal":[2,7,4,4,3]},{"a":[5,4,2,3,1,0,8],"p":9,"goal":[0,5,4,2,3,1,8]}],"limit":72},{"name":"Минимум справа","text":"Один проход слева направо. Меняй соседей, если левый меньше.","hint":"Измени направление сравнения.","array":true,"noSwap":false,"tests":[{"a":[5,2,7,3,1],"p":7,"goal":[5,7,3,2,1]},{"a":[9,4,0,6],"p":5,"goal":[9,4,6,0]},{"a":[1,1,1],"p":1,"goal":[1,1,1]},{"a":[2,5],"p":5,"goal":[5,2]},{"a":[0,2,0,8,2,5],"p":2,"goal":[2,0,8,2,5,0]},{"a":[9,8,7,6,5,4,3,2],"p":8,"goal":[9,8,7,6,5,4,3,2]},{"a":[0,1,2,3,4,5,6],"p":0,"goal":[1,2,3,4,5,6,0]},{"a":[6,0,3,9,3,0,1],"p":3,"goal":[6,3,9,3,0,1,0]},{"a":[4],"p":4,"goal":[4]},{"a":[3,7,4,1,9,2,8,0],"p":6,"goal":[7,4,3,9,2,8,1,0]},{"a":[7,4,4,2,3],"p":4,"goal":[7,4,4,3,2]},{"a":[5,4,2,3,1,0,8],"p":9,"goal":[5,4,3,2,1,8,0]}],"limit":68},{"name":"Счётчик обменов","text":"Сколько обменов требуется за один проход слева направо по возрастанию?","hint":"Увеличивай c сразу после обмена.","array":false,"noSwap":false,"tests":[{"a":[5,2,7,3,1],"p":7,"goal":[3]},{"a":[9,4,0,6],"p":5,"goal":[3]},{"a":[1,1,1],"p":1,"goal":[0]},{"a":[2,5],"p":5,"goal":[0]},{"a":[0,2,0,8,2,5],"p":2,"goal":[3]},{"a":[9,8,7,6,5,4,3,2],"p":8,"goal":[7]},{"a":[0,1,2,3,4,5,6],"p":0,"goal":[0]},{"a":[6,0,3,9,3,0,1],"p":3,"goal":[5]},{"a":[4],"p":4,"goal":[0]},{"a":[3,7,4,1,9,2,8,0],"p":6,"goal":[5]},{"a":[7,4,4,2,3],"p":4,"goal":[4]},{"a":[5,4,2,3,1,0,8],"p":9,"goal":[5]}],"limit":83},{"name":"Два прохода","text":"Выполни два прохода слева направо по возрастанию.","hint":"Внешний счётчик ограничивает число проходов.","array":true,"noSwap":false,"tests":[{"a":[5,2,7,3,1],"p":7,"goal":[2,3,1,5,7]},{"a":[9,4,0,6],"p":5,"goal":[0,4,6,9]},{"a":[1,1,1],"p":1,"goal":[1,1,1]},{"a":[2,5],"p":5,"goal":[2,5]},{"a":[0,2,0,8,2,5],"p":2,"goal":[0,0,2,2,5,8]},{"a":[9,8,7,6,5,4,3,2],"p":8,"goal":[7,6,5,4,3,2,8,9]},{"a":[0,1,2,3,4,5,6],"p":0,"goal":[0,1,2,3,4,5,6]},{"a":[6,0,3,9,3,0,1],"p":3,"goal":[0,3,3,0,1,6,9]},{"a":[4],"p":4,"goal":[4]},{"a":[3,7,4,1,9,2,8,0],"p":6,"goal":[3,1,4,2,7,0,8,9]},{"a":[7,4,4,2,3],"p":4,"goal":[4,2,3,4,7]},{"a":[5,4,2,3,1,0,8],"p":9,"goal":[2,3,1,0,4,5,8]}],"limit":176},{"name":"Пузырьковая сортировка","text":"Отсортируй весь массив по возрастанию соседними обменами.","hint":"Сокращай правую границу после каждого прохода.","array":true,"noSwap":false,"tests":[{"a":[5,2,7,3,1],"p":7,"goal":[1,2,3,5,7]},{"a":[9,4,0,6],"p":5,"goal":[0,4,6,9]},{"a":[1,1,1],"p":1,"goal":[1,1,1]},{"a":[2,5],"p":5,"goal":[2,5]},{"a":[0,2,0,8,2,5],"p":2,"goal":[0,0,2,2,5,8]},{"a":[9,8,7,6,5,4,3,2],"p":8,"goal":[2,3,4,5,6,7,8,9]},{"a":[0,1,2,3,4,5,6],"p":0,"goal":[0,1,2,3,4,5,6]},{"a":[6,0,3,9,3,0,1],"p":3,"goal":[0,0,1,3,3,6,9]},{"a":[4],"p":4,"goal":[4]},{"a":[3,7,4,1,9,2,8,0],"p":6,"goal":[0,1,2,3,4,7,8,9]},{"a":[7,4,4,2,3],"p":4,"goal":[2,3,4,4,7]},{"a":[5,4,2,3,1,0,8],"p":9,"goal":[0,1,2,3,4,5,8]}],"limit":396,"neighbors":true},{"name":"Обратный порядок","text":"Отсортируй соседними обменами по убыванию.","hint":"Замени условие пропуска обмена.","array":true,"noSwap":false,"tests":[{"a":[5,2,7,3,1],"p":7,"goal":[7,5,3,2,1]},{"a":[9,4,0,6],"p":5,"goal":[9,6,4,0]},{"a":[1,1,1],"p":1,"goal":[1,1,1]},{"a":[2,5],"p":5,"goal":[5,2]},{"a":[0,2,0,8,2,5],"p":2,"goal":[8,5,2,2,0,0]},{"a":[9,8,7,6,5,4,3,2],"p":8,"goal":[9,8,7,6,5,4,3,2]},{"a":[0,1,2,3,4,5,6],"p":0,"goal":[6,5,4,3,2,1,0]},{"a":[6,0,3,9,3,0,1],"p":3,"goal":[9,6,3,3,1,0,0]},{"a":[4],"p":4,"goal":[4]},{"a":[3,7,4,1,9,2,8,0],"p":6,"goal":[9,8,7,4,3,2,1,0]},{"a":[7,4,4,2,3],"p":4,"goal":[7,4,4,3,2]},{"a":[5,4,2,3,1,0,8],"p":9,"goal":[8,5,4,3,2,1,0]}],"limit":347,"neighbors":true},{"name":"Ранняя остановка","text":"Сортируй по возрастанию. Для уже упорядоченного входа закончи за один проход.","hint":"Обнуляй счётчик обменов перед каждым проходом. Ноль после прохода означает готовность.","array":true,"noSwap":false,"tests":[{"a":[5,2,7,3,1],"p":7,"goal":[1,2,3,5,7]},{"a":[9,4,0,6],"p":5,"goal":[0,4,6,9]},{"a":[1,1,1],"p":1,"goal":[1,1,1]},{"a":[2,5],"p":5,"goal":[2,5]},{"a":[0,2,0,8,2,5],"p":2,"goal":[0,0,2,2,5,8]},{"a":[9,8,7,6,5,4,3,2],"p":8,"goal":[2,3,4,5,6,7,8,9]},{"a":[0,1,2,3,4,5,6],"p":0,"goal":[0,1,2,3,4,5,6]},{"a":[6,0,3,9,3,0,1],"p":3,"goal":[0,0,1,3,3,6,9]},{"a":[4],"p":4,"goal":[4]},{"a":[3,7,4,1,9,2,8,0],"p":6,"goal":[0,1,2,3,4,7,8,9]},{"a":[7,4,4,2,3],"p":4,"goal":[2,3,4,4,7]},{"a":[5,4,2,3,1,0,8],"p":9,"goal":[0,1,2,3,4,5,8]}],"limit":407,"neighbors":true,"early":true},{"name":"Цена беспорядка","text":"Выведи общее число соседних обменов при сортировке по возрастанию.","hint":"Подсчитай все обмены за все проходы.","array":false,"noSwap":false,"tests":[{"a":[5,2,7,3,1],"p":7,"goal":[7]},{"a":[9,4,0,6],"p":5,"goal":[4]},{"a":[1,1,1],"p":1,"goal":[0]},{"a":[2,5],"p":5,"goal":[0]},{"a":[0,2,0,8,2,5],"p":2,"goal":[3]},{"a":[9,8,7,6,5,4,3,2],"p":8,"goal":[28]},{"a":[0,1,2,3,4,5,6],"p":0,"goal":[0]},{"a":[6,0,3,9,3,0,1],"p":3,"goal":[12]},{"a":[4],"p":4,"goal":[0]},{"a":[3,7,4,1,9,2,8,0],"p":6,"goal":[16]},{"a":[7,4,4,2,3],"p":4,"goal":[8]},{"a":[5,4,2,3,1,0,8],"p":9,"goal":[14]}],"limit":441},{"name":"Выбор минимума","text":"Поставь первый минимум на первое место одним обменом.","hint":"Храни индекс рекорда в i. После поиска установи j=0.","array":true,"noSwap":false,"tests":[{"a":[5,2,7,3,1],"p":7,"goal":[1,2,7,3,5]},{"a":[9,4,0,6],"p":5,"goal":[0,4,9,6]},{"a":[1,1,1],"p":1,"goal":[1,1,1]},{"a":[2,5],"p":5,"goal":[2,5]},{"a":[0,2,0,8,2,5],"p":2,"goal":[0,2,0,8,2,5]},{"a":[9,8,7,6,5,4,3,2],"p":8,"goal":[2,8,7,6,5,4,3,9]},{"a":[0,1,2,3,4,5,6],"p":0,"goal":[0,1,2,3,4,5,6]},{"a":[6,0,3,9,3,0,1],"p":3,"goal":[0,6,3,9,3,0,1]},{"a":[4],"p":4,"goal":[4]},{"a":[3,7,4,1,9,2,8,0],"p":6,"goal":[0,7,4,1,9,2,8,3]},{"a":[7,4,4,2,3],"p":4,"goal":[2,4,4,7,3]},{"a":[5,4,2,3,1,0,8],"p":9,"goal":[0,4,2,3,1,5,8]}],"limit":78},{"name":"Выбор максимума","text":"Перенеси первый максимум в начало одним обменом.","hint":"Обновляй индекс при строгом превышении.","array":true,"noSwap":false,"tests":[{"a":[5,2,7,3,1],"p":7,"goal":[7,2,5,3,1]},{"a":[9,4,0,6],"p":5,"goal":[9,4,0,6]},{"a":[1,1,1],"p":1,"goal":[1,1,1]},{"a":[2,5],"p":5,"goal":[5,2]},{"a":[0,2,0,8,2,5],"p":2,"goal":[8,2,0,0,2,5]},{"a":[9,8,7,6,5,4,3,2],"p":8,"goal":[9,8,7,6,5,4,3,2]},{"a":[0,1,2,3,4,5,6],"p":0,"goal":[6,1,2,3,4,5,0]},{"a":[6,0,3,9,3,0,1],"p":3,"goal":[9,0,3,6,3,0,1]},{"a":[4],"p":4,"goal":[4]},{"a":[3,7,4,1,9,2,8,0],"p":6,"goal":[9,7,4,1,3,2,8,0]},{"a":[7,4,4,2,3],"p":4,"goal":[7,4,4,2,3]},{"a":[5,4,2,3,1,0,8],"p":9,"goal":[8,4,2,3,1,0,5]}],"limit":71},{"name":"Финиш","text":"Поставь последний максимум в конец одним обменом.","hint":"Сканируй справа и игнорируй равенство.","array":true,"noSwap":false,"tests":[{"a":[5,2,7,3,1],"p":7,"goal":[5,2,1,3,7]},{"a":[9,4,0,6],"p":5,"goal":[6,4,0,9]},{"a":[1,1,1],"p":1,"goal":[1,1,1]},{"a":[2,5],"p":5,"goal":[2,5]},{"a":[0,2,0,8,2,5],"p":2,"goal":[0,2,0,5,2,8]},{"a":[9,8,7,6,5,4,3,2],"p":8,"goal":[2,8,7,6,5,4,3,9]},{"a":[0,1,2,3,4,5,6],"p":0,"goal":[0,1,2,3,4,5,6]},{"a":[6,0,3,9,3,0,1],"p":3,"goal":[6,0,3,1,3,0,9]},{"a":[4],"p":4,"goal":[4]},{"a":[3,7,4,1,9,2,8,0],"p":6,"goal":[3,7,4,1,0,2,8,9]},{"a":[7,4,4,2,3],"p":4,"goal":[3,4,4,2,7]},{"a":[5,4,2,3,1,0,8],"p":9,"goal":[5,4,2,3,1,0,8]}],"limit":82},{"name":"Хвост","text":"Поставь последний минимум в конец одним обменом.","hint":"Начни с правой границы.","array":true,"noSwap":false,"tests":[{"a":[5,2,7,3,1],"p":7,"goal":[5,2,7,3,1]},{"a":[9,4,0,6],"p":5,"goal":[9,4,6,0]},{"a":[1,1,1],"p":1,"goal":[1,1,1]},{"a":[2,5],"p":5,"goal":[5,2]},{"a":[0,2,0,8,2,5],"p":2,"goal":[0,2,5,8,2,0]},{"a":[9,8,7,6,5,4,3,2],"p":8,"goal":[9,8,7,6,5,4,3,2]},{"a":[0,1,2,3,4,5,6],"p":0,"goal":[6,1,2,3,4,5,0]},{"a":[6,0,3,9,3,0,1],"p":3,"goal":[6,0,3,9,3,1,0]},{"a":[4],"p":4,"goal":[4]},{"a":[3,7,4,1,9,2,8,0],"p":6,"goal":[3,7,4,1,9,2,8,0]},{"a":[7,4,4,2,3],"p":4,"goal":[7,4,4,3,2]},{"a":[5,4,2,3,1,0,8],"p":9,"goal":[5,4,2,3,1,8,0]}],"limit":74},{"name":"Два победителя","text":"Дважды выбирай первый минимум оставшейся части и меняй с её началом.","hint":"После обмена начни следующий поиск с индекса 1.","array":true,"noSwap":false,"tests":[{"a":[5,2,7,3,1],"p":7,"goal":[1,2,7,3,5]},{"a":[9,4,0,6],"p":5,"goal":[0,4,9,6]},{"a":[1,1,1],"p":1,"goal":[1,1,1]},{"a":[2,5],"p":5,"goal":[2,5]},{"a":[0,2,0,8,2,5],"p":2,"goal":[0,0,2,8,2,5]},{"a":[9,8,7,6,5,4,3,2],"p":8,"goal":[2,3,7,6,5,4,8,9]},{"a":[0,1,2,3,4,5,6],"p":0,"goal":[0,1,2,3,4,5,6]},{"a":[6,0,3,9,3,0,1],"p":3,"goal":[0,0,3,9,3,6,1]},{"a":[4],"p":4,"goal":[4]},{"a":[3,7,4,1,9,2,8,0],"p":6,"goal":[0,1,4,7,9,2,8,3]},{"a":[7,4,4,2,3],"p":4,"goal":[2,3,4,7,4]},{"a":[5,4,2,3,1,0,8],"p":9,"goal":[0,1,2,3,4,5,8]}],"limit":140},{"name":"Тройка лидеров","text":"Трижды выбирай первый максимум остатка и меняй с началом остатка.","hint":"Если осталось меньше трёх значений, остановись на конце.","array":true,"noSwap":false,"tests":[{"a":[5,2,7,3,1],"p":7,"goal":[7,5,3,2,1]},{"a":[9,4,0,6],"p":5,"goal":[9,6,4,0]},{"a":[1,1,1],"p":1,"goal":[1,1,1]},{"a":[2,5],"p":5,"goal":[5,2]},{"a":[0,2,0,8,2,5],"p":2,"goal":[8,5,2,0,0,2]},{"a":[9,8,7,6,5,4,3,2],"p":8,"goal":[9,8,7,6,5,4,3,2]},{"a":[0,1,2,3,4,5,6],"p":0,"goal":[6,5,4,3,2,1,0]},{"a":[6,0,3,9,3,0,1],"p":3,"goal":[9,6,3,0,3,0,1]},{"a":[4],"p":4,"goal":[4]},{"a":[3,7,4,1,9,2,8,0],"p":6,"goal":[9,8,7,1,3,2,4,0]},{"a":[7,4,4,2,3],"p":4,"goal":[7,4,4,2,3]},{"a":[5,4,2,3,1,0,8],"p":9,"goal":[8,5,4,3,1,0,2]}],"limit":168},{"name":"Сортировка выбором","text":"Отсортируй по возрастанию. Лимит записей в массив — 2(n−1).","hint":"Для каждой позиции найди минимум суффикса.","array":true,"noSwap":false,"tests":[{"a":[5,2,7,3,1],"p":7,"goal":[1,2,3,5,7]},{"a":[9,4,0,6],"p":5,"goal":[0,4,6,9]},{"a":[1,1,1],"p":1,"goal":[1,1,1]},{"a":[2,5],"p":5,"goal":[2,5]},{"a":[0,2,0,8,2,5],"p":2,"goal":[0,0,2,2,5,8]},{"a":[9,8,7,6,5,4,3,2],"p":8,"goal":[2,3,4,5,6,7,8,9]},{"a":[0,1,2,3,4,5,6],"p":0,"goal":[0,1,2,3,4,5,6]},{"a":[6,0,3,9,3,0,1],"p":3,"goal":[0,0,1,3,3,6,9]},{"a":[4],"p":4,"goal":[4]},{"a":[3,7,4,1,9,2,8,0],"p":6,"goal":[0,1,2,3,4,7,8,9]},{"a":[7,4,4,2,3],"p":4,"goal":[2,3,4,4,7]},{"a":[5,4,2,3,1,0,8],"p":9,"goal":[0,1,2,3,4,5,8]}],"limit":314,"minWrites":true},{"name":"Пьедестал","text":"Отсортируй по убыванию за максимум 2(n−1) записей.","hint":"Ищи максимум на каждом шаге.","array":true,"noSwap":false,"tests":[{"a":[5,2,7,3,1],"p":7,"goal":[7,5,3,2,1]},{"a":[9,4,0,6],"p":5,"goal":[9,6,4,0]},{"a":[1,1,1],"p":1,"goal":[1,1,1]},{"a":[2,5],"p":5,"goal":[5,2]},{"a":[0,2,0,8,2,5],"p":2,"goal":[8,5,2,2,0,0]},{"a":[9,8,7,6,5,4,3,2],"p":8,"goal":[9,8,7,6,5,4,3,2]},{"a":[0,1,2,3,4,5,6],"p":0,"goal":[6,5,4,3,2,1,0]},{"a":[6,0,3,9,3,0,1],"p":3,"goal":[9,6,3,3,1,0,0]},{"a":[4],"p":4,"goal":[4]},{"a":[3,7,4,1,9,2,8,0],"p":6,"goal":[9,8,7,4,3,2,1,0]},{"a":[7,4,4,2,3],"p":4,"goal":[7,4,4,3,2]},{"a":[5,4,2,3,1,0,8],"p":9,"goal":[8,5,4,3,2,1,0]}],"limit":283,"minWrites":true},{"name":"Экономия движений","text":"Посчитай реальные обмены при выборе первого минимума на каждом шаге. Обмен с собой пропускай.","hint":"Сравни индекс минимума с позицией установки.","array":false,"noSwap":false,"tests":[{"a":[5,2,7,3,1],"p":7,"goal":[3]},{"a":[9,4,0,6],"p":5,"goal":[2]},{"a":[1,1,1],"p":1,"goal":[0]},{"a":[2,5],"p":5,"goal":[0]},{"a":[0,2,0,8,2,5],"p":2,"goal":[3]},{"a":[9,8,7,6,5,4,3,2],"p":8,"goal":[4]},{"a":[0,1,2,3,4,5,6],"p":0,"goal":[0]},{"a":[6,0,3,9,3,0,1],"p":3,"goal":[5]},{"a":[4],"p":4,"goal":[0]},{"a":[3,7,4,1,9,2,8,0],"p":6,"goal":[6]},{"a":[7,4,4,2,3],"p":4,"goal":[3]},{"a":[5,4,2,3,1,0,8],"p":9,"goal":[2]}],"limit":322},{"name":"Выбор без обменника","text":"Отсортируй по возрастанию, перенося минимум через временную переменную.","hint":"Замени обмен тремя присваиваниями.","array":true,"noSwap":true,"tests":[{"a":[5,2,7,3,1],"p":7,"goal":[1,2,3,5,7]},{"a":[9,4,0,6],"p":5,"goal":[0,4,6,9]},{"a":[1,1,1],"p":1,"goal":[1,1,1]},{"a":[2,5],"p":5,"goal":[2,5]},{"a":[0,2,0,8,2,5],"p":2,"goal":[0,0,2,2,5,8]},{"a":[9,8,7,6,5,4,3,2],"p":8,"goal":[2,3,4,5,6,7,8,9]},{"a":[0,1,2,3,4,5,6],"p":0,"goal":[0,1,2,3,4,5,6]},{"a":[6,0,3,9,3,0,1],"p":3,"goal":[0,0,1,3,3,6,9]},{"a":[4],"p":4,"goal":[4]},{"a":[3,7,4,1,9,2,8,0],"p":6,"goal":[0,1,2,3,4,7,8,9]},{"a":[7,4,4,2,3],"p":4,"goal":[2,3,4,4,7]},{"a":[5,4,2,3,1,0,8],"p":9,"goal":[0,1,2,3,4,5,8]}],"limit":326},{"name":"Место для ключа","text":"Сдвинь все значения вправо на один шаг, поставь 0 в начало. Последнее исчезает.","hint":"Копируй с конца, чтобы сохранить непрочитанные данные.","array":true,"noSwap":true,"tests":[{"a":[5,2,7,3,1],"p":7,"goal":[0,5,2,7,3]},{"a":[9,4,0,6],"p":5,"goal":[0,9,4,0]},{"a":[1,1,1],"p":1,"goal":[0,1,1]},{"a":[2,5],"p":5,"goal":[0,2]},{"a":[0,2,0,8,2,5],"p":2,"goal":[0,0,2,0,8,2]},{"a":[9,8,7,6,5,4,3,2],"p":8,"goal":[0,9,8,7,6,5,4,3]},{"a":[0,1,2,3,4,5,6],"p":0,"goal":[0,0,1,2,3,4,5]},{"a":[6,0,3,9,3,0,1],"p":3,"goal":[0,6,0,3,9,3,0]},{"a":[4],"p":4,"goal":[0]},{"a":[3,7,4,1,9,2,8,0],"p":6,"goal":[0,3,7,4,1,9,2,8]},{"a":[7,4,4,2,3],"p":4,"goal":[0,7,4,4,2]},{"a":[5,4,2,3,1,0,8],"p":9,"goal":[0,5,4,2,3,1,0]}],"limit":63},{"name":"Вставка в начало","text":"Вставь p в начало, сдвинув остальные вправо. Последнее значение отбрось.","hint":"Останови сдвиг у нулевого индекса.","array":true,"noSwap":true,"tests":[{"a":[5,2,7,3,1],"p":7,"goal":[7,5,2,7,3]},{"a":[9,4,0,6],"p":5,"goal":[5,9,4,0]},{"a":[1,1,1],"p":1,"goal":[1,1,1]},{"a":[2,5],"p":5,"goal":[5,2]},{"a":[0,2,0,8,2,5],"p":2,"goal":[2,0,2,0,8,2]},{"a":[9,8,7,6,5,4,3,2],"p":8,"goal":[8,9,8,7,6,5,4,3]},{"a":[0,1,2,3,4,5,6],"p":0,"goal":[0,0,1,2,3,4,5]},{"a":[6,0,3,9,3,0,1],"p":3,"goal":[3,6,0,3,9,3,0]},{"a":[4],"p":4,"goal":[4]},{"a":[3,7,4,1,9,2,8,0],"p":6,"goal":[6,3,7,4,1,9,2,8]},{"a":[7,4,4,2,3],"p":4,"goal":[4,7,4,4,2]},{"a":[5,4,2,3,1,0,8],"p":9,"goal":[9,5,4,2,3,1,0]}],"limit":63},{"name":"На одно место","text":"Упорядочь первые два элемента по возрастанию через сдвиг.","hint":"Сохрани второй элемент как ключ.","array":true,"noSwap":true,"tests":[{"a":[5,2,7,3,1],"p":7,"goal":[2,5,7,3,1]},{"a":[9,4,0,6],"p":5,"goal":[4,9,0,6]},{"a":[1,1,1],"p":1,"goal":[1,1,1]},{"a":[2,5],"p":5,"goal":[2,5]},{"a":[0,2,0,8,2,5],"p":2,"goal":[0,2,0,8,2,5]},{"a":[9,8,7,6,5,4,3,2],"p":8,"goal":[8,9,7,6,5,4,3,2]},{"a":[0,1,2,3,4,5,6],"p":0,"goal":[0,1,2,3,4,5,6]},{"a":[6,0,3,9,3,0,1],"p":3,"goal":[0,6,3,9,3,0,1]},{"a":[3,7,4,1,9,2,8,0],"p":4,"goal":[3,7,4,1,9,2,8,0]},{"a":[7,4,4,2,3],"p":6,"goal":[4,7,4,2,3]},{"a":[5,4,2,3,1,0,8],"p":4,"goal":[4,5,2,3,1,0,8]}],"limit":32},{"name":"Тройка по порядку","text":"Отсортируй вставками первые три элемента.","hint":"Расширяй упорядоченную часть два раза.","array":true,"noSwap":true,"tests":[{"a":[5,2,7,3,1],"p":7,"goal":[2,5,7,3,1]},{"a":[9,4,0,6],"p":5,"goal":[0,4,9,6]},{"a":[1,1,1],"p":1,"goal":[1,1,1]},{"a":[0,2,0,8,2,5],"p":5,"goal":[0,0,2,8,2,5]},{"a":[9,8,7,6,5,4,3,2],"p":2,"goal":[7,8,9,6,5,4,3,2]},{"a":[0,1,2,3,4,5,6],"p":8,"goal":[0,1,2,3,4,5,6]},{"a":[6,0,3,9,3,0,1],"p":0,"goal":[0,3,6,9,3,0,1]},{"a":[3,7,4,1,9,2,8,0],"p":3,"goal":[3,4,7,1,9,2,8,0]},{"a":[7,4,4,2,3],"p":4,"goal":[4,4,7,2,3]},{"a":[5,4,2,3,1,0,8],"p":6,"goal":[2,4,5,3,1,0,8]}],"limit":66},{"name":"Опоздавший","text":"Все элементы до последнего упорядочены. Вставь последний на место.","hint":"Сохрани ключ. Сдвигай только те значения, что больше ключа.","array":true,"noSwap":true,"tests":[{"a":[2,3,5,7,1],"p":7,"goal":[1,2,3,5,7]},{"a":[0,4,9,6],"p":5,"goal":[0,4,6,9]},{"a":[1,1,1],"p":1,"goal":[1,1,1]},{"a":[2,5],"p":5,"goal":[2,5]},{"a":[0,0,2,2,8,5],"p":2,"goal":[0,0,2,2,5,8]},{"a":[3,4,5,6,7,8,9,2],"p":8,"goal":[2,3,4,5,6,7,8,9]},{"a":[0,1,2,3,4,5,6],"p":0,"goal":[0,1,2,3,4,5,6]},{"a":[0,0,3,3,6,9,1],"p":3,"goal":[0,0,1,3,3,6,9]},{"a":[4],"p":4,"goal":[4]},{"a":[1,2,3,4,7,8,9,0],"p":6,"goal":[0,1,2,3,4,7,8,9]},{"a":[2,4,4,7,3],"p":4,"goal":[2,3,4,4,7]},{"a":[0,1,2,3,4,5,8],"p":9,"goal":[0,1,2,3,4,5,8]}],"limit":86},{"name":"Длина сдвига","text":"Сколько элементов придётся сдвинуть для вставки последнего в отсортированное начало?","hint":"Сосчитай строго большие элементы.","array":false,"noSwap":false,"tests":[{"a":[2,3,5,7,1],"p":7,"goal":[4]},{"a":[0,4,9,6],"p":5,"goal":[1]},{"a":[1,1,1],"p":1,"goal":[0]},{"a":[2,5],"p":5,"goal":[0]},{"a":[0,0,2,2,8,5],"p":2,"goal":[1]},{"a":[3,4,5,6,7,8,9,2],"p":8,"goal":[7]},{"a":[0,1,2,3,4,5,6],"p":0,"goal":[0]},{"a":[0,0,3,3,6,9,1],"p":3,"goal":[4]},{"a":[4],"p":4,"goal":[0]},{"a":[1,2,3,4,7,8,9,0],"p":6,"goal":[7]},{"a":[2,4,4,7,3],"p":4,"goal":[3]},{"a":[0,1,2,3,4,5,8],"p":9,"goal":[0]}],"limit":99},{"name":"Сортировка вставками","text":"Отсортируй по возрастанию сдвигами без обменника.","hint":"Начинай со второго элемента. Каждый раз восстанавливай ключ в освободившейся позиции.","array":true,"noSwap":true,"tests":[{"a":[5,2,7,3,1],"p":7,"goal":[1,2,3,5,7]},{"a":[9,4,0,6],"p":5,"goal":[0,4,6,9]},{"a":[1,1,1],"p":1,"goal":[1,1,1]},{"a":[2,5],"p":5,"goal":[2,5]},{"a":[0,2,0,8,2,5],"p":2,"goal":[0,0,2,2,5,8]},{"a":[9,8,7,6,5,4,3,2],"p":8,"goal":[2,3,4,5,6,7,8,9]},{"a":[0,1,2,3,4,5,6],"p":0,"goal":[0,1,2,3,4,5,6]},{"a":[6,0,3,9,3,0,1],"p":3,"goal":[0,0,1,3,3,6,9]},{"a":[4],"p":4,"goal":[4]},{"a":[3,7,4,1,9,2,8,0],"p":6,"goal":[0,1,2,3,4,7,8,9]},{"a":[7,4,4,2,3],"p":4,"goal":[2,3,4,4,7]},{"a":[5,4,2,3,1,0,8],"p":9,"goal":[0,1,2,3,4,5,8]}],"limit":364},{"name":"Убывающий архив","text":"Отсортируй вставками по убыванию.","hint":"Сдвигай меньшие значения вправо.","array":true,"noSwap":true,"tests":[{"a":[5,2,7,3,1],"p":7,"goal":[7,5,3,2,1]},{"a":[9,4,0,6],"p":5,"goal":[9,6,4,0]},{"a":[1,1,1],"p":1,"goal":[1,1,1]},{"a":[2,5],"p":5,"goal":[5,2]},{"a":[0,2,0,8,2,5],"p":2,"goal":[8,5,2,2,0,0]},{"a":[9,8,7,6,5,4,3,2],"p":8,"goal":[9,8,7,6,5,4,3,2]},{"a":[0,1,2,3,4,5,6],"p":0,"goal":[6,5,4,3,2,1,0]},{"a":[6,0,3,9,3,0,1],"p":3,"goal":[9,6,3,3,1,0,0]},{"a":[4],"p":4,"goal":[4]},{"a":[3,7,4,1,9,2,8,0],"p":6,"goal":[9,8,7,4,3,2,1,0]},{"a":[7,4,4,2,3],"p":4,"goal":[7,4,4,3,2]},{"a":[5,4,2,3,1,0,8],"p":9,"goal":[8,5,4,3,2,1,0]}],"limit":285},{"name":"Работа архивариуса","text":"Сколько сдвигов нужно для сортировки вставками по убыванию?","hint":"Считай копирования соседа, исключая запись ключа.","array":false,"noSwap":false,"tests":[{"a":[5,2,7,3,1],"p":7,"goal":[3]},{"a":[9,4,0,6],"p":5,"goal":[2]},{"a":[1,1,1],"p":1,"goal":[0]},{"a":[2,5],"p":5,"goal":[1]},{"a":[0,2,0,8,2,5],"p":2,"goal":[10]},{"a":[9,8,7,6,5,4,3,2],"p":8,"goal":[0]},{"a":[0,1,2,3,4,5,6],"p":0,"goal":[21]},{"a":[6,0,3,9,3,0,1],"p":3,"goal":[7]},{"a":[4],"p":4,"goal":[0]},{"a":[3,7,4,1,9,2,8,0],"p":6,"goal":[12]},{"a":[7,4,4,2,3],"p":4,"goal":[1]},{"a":[5,4,2,3,1,0,8],"p":9,"goal":[7]}],"limit":319},{"name":"Стоимость вставок","text":"Сколько сравнений ключа с элементами сделают классические вставки по возрастанию?","hint":"Каждая проверка соседа считается, включая остановку на равном.","array":false,"noSwap":false,"tests":[{"a":[5,2,7,3,1],"p":7,"goal":[9]},{"a":[9,4,0,6],"p":5,"goal":[5]},{"a":[1,1,1],"p":1,"goal":[2]},{"a":[2,5],"p":5,"goal":[1]},{"a":[0,2,0,8,2,5],"p":2,"goal":[8]},{"a":[9,8,7,6,5,4,3,2],"p":8,"goal":[28]},{"a":[0,1,2,3,4,5,6],"p":0,"goal":[6]},{"a":[6,0,3,9,3,0,1],"p":3,"goal":[17]},{"a":[4],"p":4,"goal":[0]},{"a":[3,7,4,1,9,2,8,0],"p":6,"goal":[21]},{"a":[7,4,4,2,3],"p":4,"goal":[10]},{"a":[5,4,2,3,1,0,8],"p":9,"goal":[16]}],"limit":409},{"name":"Зеркало","text":"Разверни массив на месте.","hint":"Сближай указатели до встречи. Середину трогать не нужно.","array":true,"noSwap":false,"tests":[{"a":[5,2,7,3,1],"p":7,"goal":[1,3,7,2,5]},{"a":[9,4,0,6],"p":5,"goal":[6,0,4,9]},{"a":[1,1,1],"p":1,"goal":[1,1,1]},{"a":[2,5],"p":5,"goal":[5,2]},{"a":[0,2,0,8,2,5],"p":2,"goal":[5,2,8,0,2,0]},{"a":[9,8,7,6,5,4,3,2],"p":8,"goal":[2,3,4,5,6,7,8,9]},{"a":[0,1,2,3,4,5,6],"p":0,"goal":[6,5,4,3,2,1,0]},{"a":[6,0,3,9,3,0,1],"p":3,"goal":[1,0,3,9,3,0,6]},{"a":[4],"p":4,"goal":[4]},{"a":[3,7,4,1,9,2,8,0],"p":6,"goal":[0,8,2,9,1,4,7,3]},{"a":[7,4,4,2,3],"p":4,"goal":[3,2,4,4,7]},{"a":[5,4,2,3,1,0,8],"p":9,"goal":[8,0,1,3,2,4,5]}],"limit":35},{"name":"Симметрия","text":"Выведи 1 для палиндрома, иначе 0.","hint":"Первое несовпадение завершает проверку.","array":false,"noSwap":false,"tests":[{"a":[4,2,1,2,4],"p":7,"goal":[1]},{"a":[1,2,2,1],"p":5,"goal":[1]},{"a":[0,2,3,0],"p":1,"goal":[0]},{"a":[5,2,7,3,1],"p":5,"goal":[0]},{"a":[9,4,0,6],"p":2,"goal":[0]},{"a":[1,1,1],"p":8,"goal":[1]},{"a":[2,5],"p":0,"goal":[0]},{"a":[0,2,0,8,2,5],"p":3,"goal":[0]},{"a":[9,8,7,6,5,4,3,2],"p":4,"goal":[0]},{"a":[0,1,2,3,4,5,6],"p":6,"goal":[0]},{"a":[6,0,3,9,3,0,1],"p":4,"goal":[0]},{"a":[4],"p":9,"goal":[1]},{"a":[3,7,4,1,9,2,8,0],"p":7,"goal":[0]},{"a":[7,4,4,2,3],"p":5,"goal":[0]},{"a":[5,4,2,3,1,0,8],"p":1,"goal":[0]}],"limit":23},{"name":"Зеркальные суммы","text":"Выведи суммы пар с краёв к центру. Одинокий центр пропусти.","hint":"Цикл работает при i < j.","array":false,"noSwap":false,"tests":[{"a":[5,2,7,3,1],"p":7,"goal":[6,5]},{"a":[9,4,0,6],"p":5,"goal":[15,4]},{"a":[1,1,1],"p":1,"goal":[2]},{"a":[2,5],"p":5,"goal":[7]},{"a":[0,2,0,8,2,5],"p":2,"goal":[5,4,8]},{"a":[9,8,7,6,5,4,3,2],"p":8,"goal":[11,11,11,11]},{"a":[0,1,2,3,4,5,6],"p":0,"goal":[6,6,6]},{"a":[6,0,3,9,3,0,1],"p":3,"goal":[7,0,6]},{"a":[4],"p":4,"goal":[]},{"a":[3,7,4,1,9,2,8,0],"p":6,"goal":[3,15,6,10]},{"a":[7,4,4,2,3],"p":4,"goal":[10,6]},{"a":[5,4,2,3,1,0,8],"p":9,"goal":[13,4,3]}],"limit":47},{"name":"Разногласия","text":"Сосчитай несовпадающие зеркальные пары.","hint":"Если числа совпали, сразу сдвинь обе границы.","array":false,"noSwap":false,"tests":[{"a":[5,2,7,3,1],"p":7,"goal":[2]},{"a":[9,4,0,6],"p":5,"goal":[2]},{"a":[1,1,1],"p":1,"goal":[0]},{"a":[2,5],"p":5,"goal":[1]},{"a":[0,2,0,8,2,5],"p":2,"goal":[2]},{"a":[9,8,7,6,5,4,3,2],"p":8,"goal":[4]},{"a":[0,1,2,3,4,5,6],"p":0,"goal":[3]},{"a":[6,0,3,9,3,0,1],"p":3,"goal":[1]},{"a":[4],"p":4,"goal":[0]},{"a":[3,7,4,1,9,2,8,0],"p":6,"goal":[4]},{"a":[7,4,4,2,3],"p":4,"goal":[2]},{"a":[5,4,2,3,1,0,8],"p":9,"goal":[3]}],"limit":43},{"name":"Нужная пара","text":"В отсортированном массиве найди пару с суммой p. Выведи наименьший левый индекс и наибольший подходящий правый. Если пары нет, выведи −1.","hint":"При малой сумме увеличь i, при большой уменьши j.","array":false,"noSwap":false,"tests":[{"a":[1,2,3,5,7],"p":7,"goal":[1,3]},{"a":[0,4,6,9],"p":5,"goal":[-1]},{"a":[1,1,1],"p":1,"goal":[-1]},{"a":[2,5],"p":5,"goal":[-1]},{"a":[0,0,2,2,5,8],"p":2,"goal":[0,3]},{"a":[2,3,4,5,6,7,8,9],"p":8,"goal":[0,4]},{"a":[0,1,2,3,4,5,6],"p":0,"goal":[-1]},{"a":[0,0,1,3,3,6,9],"p":3,"goal":[0,4]},{"a":[4],"p":4,"goal":[-1]},{"a":[0,1,2,3,4,7,8,9],"p":6,"goal":[2,4]},{"a":[2,3,4,4,7],"p":4,"goal":[-1]},{"a":[0,1,2,3,4,5,8],"p":9,"goal":[1,6]}],"limit":72},{"name":"Сумма существует","text":"Выведи 1, если два разных индекса дают сумму p, иначе 0. Вход отсортирован.","hint":"Перемещай только один указатель за итерацию.","array":false,"noSwap":false,"tests":[{"a":[1,2,3,5,7],"p":7,"goal":[1]},{"a":[0,4,6,9],"p":5,"goal":[0]},{"a":[1,1,1],"p":1,"goal":[0]},{"a":[2,5],"p":5,"goal":[0]},{"a":[0,0,2,2,5,8],"p":2,"goal":[1]},{"a":[2,3,4,5,6,7,8,9],"p":8,"goal":[1]},{"a":[0,1,2,3,4,5,6],"p":0,"goal":[0]},{"a":[0,0,1,3,3,6,9],"p":3,"goal":[1]},{"a":[4],"p":4,"goal":[0]},{"a":[0,1,2,3,4,7,8,9],"p":6,"goal":[1]},{"a":[2,3,4,4,7],"p":4,"goal":[0]},{"a":[0,1,2,3,4,5,8],"p":9,"goal":[1]}],"limit":72},{"name":"Левый сдвиг","text":"Циклически сдвинь массив на один влево.","hint":"Проведи первый элемент через весь массив соседними обменами.","array":true,"noSwap":false,"tests":[{"a":[5,2,7,3,1],"p":7,"goal":[2,7,3,1,5]},{"a":[9,4,0,6],"p":5,"goal":[4,0,6,9]},{"a":[1,1,1],"p":1,"goal":[1,1,1]},{"a":[2,5],"p":5,"goal":[5,2]},{"a":[0,2,0,8,2,5],"p":2,"goal":[2,0,8,2,5,0]},{"a":[9,8,7,6,5,4,3,2],"p":8,"goal":[8,7,6,5,4,3,2,9]},{"a":[0,1,2,3,4,5,6],"p":0,"goal":[1,2,3,4,5,6,0]},{"a":[6,0,3,9,3,0,1],"p":3,"goal":[0,3,9,3,0,1,6]},{"a":[4],"p":4,"goal":[4]},{"a":[3,7,4,1,9,2,8,0],"p":6,"goal":[7,4,1,9,2,8,0,3]},{"a":[7,4,4,2,3],"p":4,"goal":[4,4,2,3,7]},{"a":[5,4,2,3,1,0,8],"p":9,"goal":[4,2,3,1,0,8,5]}],"limit":60},{"name":"Правый сдвиг","text":"Циклически сдвинь массив на один вправо.","hint":"Последний элемент должен дойти до начала.","array":true,"noSwap":false,"tests":[{"a":[5,2,7,3,1],"p":7,"goal":[1,5,2,7,3]},{"a":[9,4,0,6],"p":5,"goal":[6,9,4,0]},{"a":[1,1,1],"p":1,"goal":[1,1,1]},{"a":[2,5],"p":5,"goal":[5,2]},{"a":[0,2,0,8,2,5],"p":2,"goal":[5,0,2,0,8,2]},{"a":[9,8,7,6,5,4,3,2],"p":8,"goal":[2,9,8,7,6,5,4,3]},{"a":[0,1,2,3,4,5,6],"p":0,"goal":[6,0,1,2,3,4,5]},{"a":[6,0,3,9,3,0,1],"p":3,"goal":[1,6,0,3,9,3,0]},{"a":[4],"p":4,"goal":[4]},{"a":[3,7,4,1,9,2,8,0],"p":6,"goal":[0,3,7,4,1,9,2,8]},{"a":[7,4,4,2,3],"p":4,"goal":[3,7,4,4,2]},{"a":[5,4,2,3,1,0,8],"p":9,"goal":[8,5,4,2,3,1,0]}],"limit":61},{"name":"Сжать серию","text":"Выведи по одному экземпляру разных чисел в отсортированном массиве.","hint":"Выведи первый элемент. Затем ищи смену значения.","array":false,"noSwap":false,"tests":[{"a":[1,2,3,5,7],"p":7,"goal":[1,2,3,5,7]},{"a":[0,4,6,9],"p":5,"goal":[0,4,6,9]},{"a":[1,1,1],"p":1,"goal":[1]},{"a":[2,5],"p":5,"goal":[2,5]},{"a":[0,0,2,2,5,8],"p":2,"goal":[0,2,5,8]},{"a":[2,3,4,5,6,7,8,9],"p":8,"goal":[2,3,4,5,6,7,8,9]},{"a":[0,1,2,3,4,5,6],"p":0,"goal":[0,1,2,3,4,5,6]},{"a":[0,0,1,3,3,6,9],"p":3,"goal":[0,1,3,6,9]},{"a":[4],"p":4,"goal":[4]},{"a":[0,1,2,3,4,7,8,9],"p":6,"goal":[0,1,2,3,4,7,8,9]},{"a":[2,3,4,4,7],"p":4,"goal":[2,3,4,7]},{"a":[0,1,2,3,4,5,8],"p":9,"goal":[0,1,2,3,4,5,8]}],"limit":72},{"name":"Нули в хвост","text":"Передвинь нули в конец с сохранением порядка ненулевых чисел.","hint":"j указывает, куда положить следующее ненулевое значение.","array":true,"noSwap":false,"tests":[{"a":[5,2,7,3,1],"p":7,"goal":[5,2,7,3,1]},{"a":[9,4,0,6],"p":5,"goal":[9,4,6,0]},{"a":[1,1,1],"p":1,"goal":[1,1,1]},{"a":[2,5],"p":5,"goal":[2,5]},{"a":[0,2,0,8,2,5],"p":2,"goal":[2,8,2,5,0,0]},{"a":[9,8,7,6,5,4,3,2],"p":8,"goal":[9,8,7,6,5,4,3,2]},{"a":[0,1,2,3,4,5,6],"p":0,"goal":[1,2,3,4,5,6,0]},{"a":[6,0,3,9,3,0,1],"p":3,"goal":[6,3,9,3,1,0,0]},{"a":[4],"p":4,"goal":[4]},{"a":[3,7,4,1,9,2,8,0],"p":6,"goal":[3,7,4,1,9,2,8,0]},{"a":[7,4,4,2,3],"p":4,"goal":[7,4,4,2,3]},{"a":[5,4,2,3,1,0,8],"p":9,"goal":[5,4,2,3,1,8,0]}],"limit":80},{"name":"Гистограмма","text":"Через таблицу частот выведи десять частот для значений 0…9.","hint":"F[A] — счётчик текущего значения. Затем перебери x от 0 до 9.","array":false,"noSwap":false,"tests":[{"a":[5,2,7,3,1],"p":7,"goal":[0,1,1,1,0,1,0,1,0,0]},{"a":[9,4,0,6],"p":5,"goal":[1,0,0,0,1,0,1,0,0,1]},{"a":[1,1,1],"p":1,"goal":[0,3,0,0,0,0,0,0,0,0]},{"a":[2,5],"p":5,"goal":[0,0,1,0,0,1,0,0,0,0]},{"a":[0,2,0,8,2,5],"p":2,"goal":[2,0,2,0,0,1,0,0,1,0]},{"a":[9,8,7,6,5,4,3,2],"p":8,"goal":[0,0,1,1,1,1,1,1,1,1]},{"a":[0,1,2,3,4,5,6],"p":0,"goal":[1,1,1,1,1,1,1,0,0,0]},{"a":[6,0,3,9,3,0,1],"p":3,"goal":[2,1,0,2,0,0,1,0,0,1]},{"a":[4],"p":4,"goal":[0,0,0,0,1,0,0,0,0,0]},{"a":[3,7,4,1,9,2,8,0],"p":6,"goal":[1,1,1,1,1,0,0,1,1,1]},{"a":[7,4,4,2,3],"p":4,"goal":[0,0,1,1,2,0,0,1,0,0]},{"a":[5,4,2,3,1,0,8],"p":9,"goal":[1,1,1,1,1,1,0,0,1,0]}],"limit":117,"frequency":true},{"name":"Справочная","text":"Построй частоты и выведи частоту p.","hint":"Индексом таблицы может быть x. Скопируй в него p.","array":false,"noSwap":false,"tests":[{"a":[5,2,7,3,1],"p":7,"goal":[1]},{"a":[9,4,0,6],"p":5,"goal":[0]},{"a":[1,1,1],"p":1,"goal":[3]},{"a":[2,5],"p":5,"goal":[1]},{"a":[0,2,0,8,2,5],"p":2,"goal":[2]},{"a":[9,8,7,6,5,4,3,2],"p":8,"goal":[1]},{"a":[0,1,2,3,4,5,6],"p":0,"goal":[1]},{"a":[6,0,3,9,3,0,1],"p":3,"goal":[2]},{"a":[4],"p":4,"goal":[1]},{"a":[3,7,4,1,9,2,8,0],"p":6,"goal":[0]},{"a":[7,4,4,2,3],"p":4,"goal":[2]},{"a":[5,4,2,3,1,0,8],"p":9,"goal":[0]}],"limit":57,"frequency":true},{"name":"Различные","text":"Посчитай разные значения.","hint":"Считай непустые корзины.","array":false,"noSwap":false,"tests":[{"a":[5,2,7,3,1],"p":7,"goal":[5]},{"a":[9,4,0,6],"p":5,"goal":[4]},{"a":[1,1,1],"p":1,"goal":[1]},{"a":[2,5],"p":5,"goal":[2]},{"a":[0,2,0,8,2,5],"p":2,"goal":[4]},{"a":[9,8,7,6,5,4,3,2],"p":8,"goal":[8]},{"a":[0,1,2,3,4,5,6],"p":0,"goal":[7]},{"a":[6,0,3,9,3,0,1],"p":3,"goal":[5]},{"a":[4],"p":4,"goal":[1]},{"a":[3,7,4,1,9,2,8,0],"p":6,"goal":[8]},{"a":[7,4,4,2,3],"p":4,"goal":[4]},{"a":[5,4,2,3,1,0,8],"p":9,"goal":[7]}],"limit":131},{"name":"Одиночки","text":"Выведи в порядке возрастания значения, встречающиеся ровно раз.","hint":"Проверь равенство частоты единице.","array":false,"noSwap":false,"tests":[{"a":[5,2,7,3,1],"p":7,"goal":[1,2,3,5,7]},{"a":[9,4,0,6],"p":5,"goal":[0,4,6,9]},{"a":[1,1,1],"p":1,"goal":[]},{"a":[2,5],"p":5,"goal":[2,5]},{"a":[0,2,0,8,2,5],"p":2,"goal":[5,8]},{"a":[9,8,7,6,5,4,3,2],"p":8,"goal":[2,3,4,5,6,7,8,9]},{"a":[0,1,2,3,4,5,6],"p":0,"goal":[0,1,2,3,4,5,6]},{"a":[6,0,3,9,3,0,1],"p":3,"goal":[1,6,9]},{"a":[4],"p":4,"goal":[4]},{"a":[3,7,4,1,9,2,8,0],"p":6,"goal":[0,1,2,3,4,7,8,9]},{"a":[7,4,4,2,3],"p":4,"goal":[2,3,7]},{"a":[5,4,2,3,1,0,8],"p":9,"goal":[0,1,2,3,4,5,8]}],"limit":130},{"name":"Дубли","text":"Выведи по одному разу каждое повторяющееся число по возрастанию.","hint":"Пропускай частоты меньше двух.","array":false,"noSwap":false,"tests":[{"a":[5,2,7,3,1],"p":7,"goal":[]},{"a":[9,4,0,6],"p":5,"goal":[]},{"a":[1,1,1],"p":1,"goal":[1]},{"a":[2,5],"p":5,"goal":[]},{"a":[0,2,0,8,2,5],"p":2,"goal":[0,2]},{"a":[9,8,7,6,5,4,3,2],"p":8,"goal":[]},{"a":[0,1,2,3,4,5,6],"p":0,"goal":[]},{"a":[6,0,3,9,3,0,1],"p":3,"goal":[0,3]},{"a":[4],"p":4,"goal":[]},{"a":[3,7,4,1,9,2,8,0],"p":6,"goal":[]},{"a":[7,4,4,2,3],"p":4,"goal":[4]},{"a":[5,4,2,3,1,0,8],"p":9,"goal":[]}],"limit":117},{"name":"Мода","text":"Выведи самое частое число. При равенстве выбери меньшее.","hint":"Сохраняй индекс лучшей частоты. Не заменяй рекорд при равенстве.","array":false,"noSwap":false,"tests":[{"a":[5,2,7,3,1],"p":7,"goal":[1]},{"a":[9,4,0,6],"p":5,"goal":[0]},{"a":[1,1,1],"p":1,"goal":[1]},{"a":[2,5],"p":5,"goal":[2]},{"a":[0,2,0,8,2,5],"p":2,"goal":[0]},{"a":[9,8,7,6,5,4,3,2],"p":8,"goal":[2]},{"a":[0,1,2,3,4,5,6],"p":0,"goal":[0]},{"a":[6,0,3,9,3,0,1],"p":3,"goal":[0]},{"a":[4],"p":4,"goal":[4]},{"a":[3,7,4,1,9,2,8,0],"p":6,"goal":[0]},{"a":[7,4,4,2,3],"p":4,"goal":[4]},{"a":[5,4,2,3,1,0,8],"p":9,"goal":[0]}],"limit":122},{"name":"Накопленные частоты","text":"Для каждого порога от 0 до 9 выведи число элементов не больше порога.","hint":"Веди нарастающий итог по корзинам.","array":false,"noSwap":false,"tests":[{"a":[5,2,7,3,1],"p":7,"goal":[0,1,2,3,3,4,4,5,5,5]},{"a":[9,4,0,6],"p":5,"goal":[1,1,1,1,2,2,3,3,3,4]},{"a":[1,1,1],"p":1,"goal":[0,3,3,3,3,3,3,3,3,3]},{"a":[2,5],"p":5,"goal":[0,0,1,1,1,2,2,2,2,2]},{"a":[0,2,0,8,2,5],"p":2,"goal":[2,2,4,4,4,5,5,5,6,6]},{"a":[9,8,7,6,5,4,3,2],"p":8,"goal":[0,0,1,2,3,4,5,6,7,8]},{"a":[0,1,2,3,4,5,6],"p":0,"goal":[1,2,3,4,5,6,7,7,7,7]},{"a":[6,0,3,9,3,0,1],"p":3,"goal":[2,3,3,5,5,5,6,6,6,7]},{"a":[4],"p":4,"goal":[0,0,0,0,1,1,1,1,1,1]},{"a":[3,7,4,1,9,2,8,0],"p":6,"goal":[1,2,3,4,5,5,5,6,7,8]},{"a":[7,4,4,2,3],"p":4,"goal":[0,0,1,2,4,4,4,5,5,5]},{"a":[5,4,2,3,1,0,8],"p":9,"goal":[1,2,3,4,5,6,6,6,7,7]}],"limit":133},{"name":"Частотный вывод","text":"Выведи числа по возрастанию с повторами через таблицу частот.","hint":"Оставайся на корзине, пока она не опустеет.","array":false,"noSwap":false,"tests":[{"a":[5,2,7,3,1],"p":7,"goal":[1,2,3,5,7]},{"a":[9,4,0,6],"p":5,"goal":[0,4,6,9]},{"a":[1,1,1],"p":1,"goal":[1,1,1]},{"a":[2,5],"p":5,"goal":[2,5]},{"a":[0,2,0,8,2,5],"p":2,"goal":[0,0,2,2,5,8]},{"a":[9,8,7,6,5,4,3,2],"p":8,"goal":[2,3,4,5,6,7,8,9]},{"a":[0,1,2,3,4,5,6],"p":0,"goal":[0,1,2,3,4,5,6]},{"a":[6,0,3,9,3,0,1],"p":3,"goal":[0,0,1,3,3,6,9]},{"a":[4],"p":4,"goal":[4]},{"a":[3,7,4,1,9,2,8,0],"p":6,"goal":[0,1,2,3,4,7,8,9]},{"a":[7,4,4,2,3],"p":4,"goal":[2,3,4,4,7]},{"a":[5,4,2,3,1,0,8],"p":9,"goal":[0,1,2,3,4,5,8]}],"limit":179,"frequency":true},{"name":"Подсчёт","text":"Отсортируй по возрастанию записью из таблицы частот.","hint":"Верни i в начало. Записывай номер корзины, пока её счётчик положителен.","array":true,"noSwap":true,"tests":[{"a":[5,2,7,3,1],"p":7,"goal":[1,2,3,5,7]},{"a":[9,4,0,6],"p":5,"goal":[0,4,6,9]},{"a":[1,1,1],"p":1,"goal":[1,1,1]},{"a":[2,5],"p":5,"goal":[2,5]},{"a":[0,2,0,8,2,5],"p":2,"goal":[0,0,2,2,5,8]},{"a":[9,8,7,6,5,4,3,2],"p":8,"goal":[2,3,4,5,6,7,8,9]},{"a":[0,1,2,3,4,5,6],"p":0,"goal":[0,1,2,3,4,5,6]},{"a":[6,0,3,9,3,0,1],"p":3,"goal":[0,0,1,3,3,6,9]},{"a":[4],"p":4,"goal":[4]},{"a":[3,7,4,1,9,2,8,0],"p":6,"goal":[0,1,2,3,4,7,8,9]},{"a":[7,4,4,2,3],"p":4,"goal":[2,3,4,4,7]},{"a":[5,4,2,3,1,0,8],"p":9,"goal":[0,1,2,3,4,5,8]}],"limit":193,"frequency":true},{"name":"Обратный подсчёт","text":"Заполни массив по убыванию через частоты.","hint":"Значения перебирай по возрастанию, а запись веди с конца.","array":true,"noSwap":true,"tests":[{"a":[5,2,7,3,1],"p":7,"goal":[7,5,3,2,1]},{"a":[9,4,0,6],"p":5,"goal":[9,6,4,0]},{"a":[1,1,1],"p":1,"goal":[1,1,1]},{"a":[2,5],"p":5,"goal":[5,2]},{"a":[0,2,0,8,2,5],"p":2,"goal":[8,5,2,2,0,0]},{"a":[9,8,7,6,5,4,3,2],"p":8,"goal":[9,8,7,6,5,4,3,2]},{"a":[0,1,2,3,4,5,6],"p":0,"goal":[6,5,4,3,2,1,0]},{"a":[6,0,3,9,3,0,1],"p":3,"goal":[9,6,3,3,1,0,0]},{"a":[4],"p":4,"goal":[4]},{"a":[3,7,4,1,9,2,8,0],"p":6,"goal":[9,8,7,4,3,2,1,0]},{"a":[7,4,4,2,3],"p":4,"goal":[7,4,4,3,2]},{"a":[5,4,2,3,1,0,8],"p":9,"goal":[8,5,4,3,2,1,0]}],"limit":192,"frequency":true},{"name":"Проверка порядка","text":"Если массив не убывает, выведи 1. Иначе 0.","hint":"Сравни соседей. Повторы разрешены.","array":false,"noSwap":false,"tests":[{"a":[5,2,7,3,1],"p":7,"goal":[0]},{"a":[9,4,0,6],"p":5,"goal":[0]},{"a":[1,1,1],"p":1,"goal":[1]},{"a":[2,5],"p":5,"goal":[1]},{"a":[0,2,0,8,2,5],"p":2,"goal":[0]},{"a":[9,8,7,6,5,4,3,2],"p":8,"goal":[0]},{"a":[0,1,2,3,4,5,6],"p":0,"goal":[1]},{"a":[6,0,3,9,3,0,1],"p":3,"goal":[0]},{"a":[4],"p":4,"goal":[1]},{"a":[3,7,4,1,9,2,8,0],"p":6,"goal":[0]},{"a":[7,4,4,2,3],"p":4,"goal":[0]},{"a":[5,4,2,3,1,0,8],"p":9,"goal":[0]}],"limit":55},{"name":"Сбой порядка","text":"Выведи первый индекс справа в паре, нарушающей неубывание, или −1.","hint":"При первой инверсии выведи j.","array":false,"noSwap":false,"tests":[{"a":[5,2,7,3,1],"p":7,"goal":[1]},{"a":[9,4,0,6],"p":5,"goal":[1]},{"a":[1,1,1],"p":1,"goal":[-1]},{"a":[2,5],"p":5,"goal":[-1]},{"a":[0,2,0,8,2,5],"p":2,"goal":[2]},{"a":[9,8,7,6,5,4,3,2],"p":8,"goal":[1]},{"a":[0,1,2,3,4,5,6],"p":0,"goal":[-1]},{"a":[6,0,3,9,3,0,1],"p":3,"goal":[1]},{"a":[4],"p":4,"goal":[-1]},{"a":[3,7,4,1,9,2,8,0],"p":6,"goal":[2]},{"a":[7,4,4,2,3],"p":4,"goal":[1]},{"a":[5,4,2,3,1,0,8],"p":9,"goal":[1]}],"limit":54},{"name":"Два рекорда","text":"Выведи минимум, затем максимум.","hint":"Оба рекорда можно обновлять в одном цикле.","array":false,"noSwap":false,"tests":[{"a":[5,2,7,3,1],"p":7,"goal":[1,7]},{"a":[9,4,0,6],"p":5,"goal":[0,9]},{"a":[1,1,1],"p":1,"goal":[1,1]},{"a":[2,5],"p":5,"goal":[2,5]},{"a":[0,2,0,8,2,5],"p":2,"goal":[0,8]},{"a":[9,8,7,6,5,4,3,2],"p":8,"goal":[2,9]},{"a":[0,1,2,3,4,5,6],"p":0,"goal":[0,6]},{"a":[6,0,3,9,3,0,1],"p":3,"goal":[0,9]},{"a":[4],"p":4,"goal":[4,4]},{"a":[3,7,4,1,9,2,8,0],"p":6,"goal":[0,9]},{"a":[7,4,4,2,3],"p":4,"goal":[2,7]},{"a":[5,4,2,3,1,0,8],"p":9,"goal":[0,8]}],"limit":83},{"name":"Второй минимум","text":"Выведи второе по величине от начала различное число или −1.","hint":"Найди вторую непустую корзину.","array":false,"noSwap":false,"tests":[{"a":[5,2,7,3,1],"p":7,"goal":[2]},{"a":[9,4,0,6],"p":5,"goal":[4]},{"a":[1,1,1],"p":1,"goal":[-1]},{"a":[2,5],"p":5,"goal":[5]},{"a":[0,2,0,8,2,5],"p":2,"goal":[2]},{"a":[9,8,7,6,5,4,3,2],"p":8,"goal":[3]},{"a":[0,1,2,3,4,5,6],"p":0,"goal":[1]},{"a":[6,0,3,9,3,0,1],"p":3,"goal":[1]},{"a":[4],"p":4,"goal":[-1]},{"a":[3,7,4,1,9,2,8,0],"p":6,"goal":[1]},{"a":[7,4,4,2,3],"p":4,"goal":[3]},{"a":[5,4,2,3,1,0,8],"p":9,"goal":[1]}],"limit":92},{"name":"Медиана","text":"Выведи нижнюю медиану — элемент с индексом ⌊(n−1)/2⌋ после сортировки.","hint":"После сортировки вычисли индекс. Можно использовать библиотеку.","array":false,"noSwap":false,"tests":[{"a":[5,2,7,3,1],"p":7,"goal":[3]},{"a":[9,4,0,6],"p":5,"goal":[4]},{"a":[1,1,1],"p":1,"goal":[1]},{"a":[2,5],"p":5,"goal":[2]},{"a":[0,2,0,8,2,5],"p":2,"goal":[2]},{"a":[9,8,7,6,5,4,3,2],"p":8,"goal":[5]},{"a":[0,1,2,3,4,5,6],"p":0,"goal":[3]},{"a":[6,0,3,9,3,0,1],"p":3,"goal":[3]},{"a":[4],"p":4,"goal":[4]},{"a":[3,7,4,1,9,2,8,0],"p":6,"goal":[3]},{"a":[7,4,4,2,3],"p":4,"goal":[4]},{"a":[5,4,2,3,1,0,8],"p":9,"goal":[3]}],"limit":320},{"name":"Разница соседей","text":"Выведи максимальную разность правого и левого соседей после сортировки.","hint":"Отсортируй массив, затем пройди по соседям.","array":false,"noSwap":false,"tests":[{"a":[5,2,7,3,1],"p":7,"goal":[2]},{"a":[9,4,0,6],"p":5,"goal":[4]},{"a":[1,1,1],"p":1,"goal":[0]},{"a":[2,5],"p":5,"goal":[3]},{"a":[0,2,0,8,2,5],"p":2,"goal":[3]},{"a":[9,8,7,6,5,4,3,2],"p":8,"goal":[1]},{"a":[0,1,2,3,4,5,6],"p":0,"goal":[1]},{"a":[6,0,3,9,3,0,1],"p":3,"goal":[3]},{"a":[3,7,4,1,9,2,8,0],"p":4,"goal":[3]},{"a":[7,4,4,2,3],"p":6,"goal":[3]},{"a":[5,4,2,3,1,0,8],"p":4,"goal":[3]}],"limit":480},{"name":"Сумма трёх","text":"Выведи сумму трёх наибольших элементов с учётом повторов.","hint":"Достаточно трёх шагов отбора.","array":false,"noSwap":false,"tests":[{"a":[5,2,7,3,1],"p":7,"goal":[15]},{"a":[9,4,0,6],"p":5,"goal":[19]},{"a":[1,1,1],"p":1,"goal":[3]},{"a":[0,2,0,8,2,5],"p":5,"goal":[15]},{"a":[9,8,7,6,5,4,3,2],"p":2,"goal":[24]},{"a":[0,1,2,3,4,5,6],"p":8,"goal":[15]},{"a":[6,0,3,9,3,0,1],"p":0,"goal":[18]},{"a":[3,7,4,1,9,2,8,0],"p":3,"goal":[24]},{"a":[7,4,4,2,3],"p":4,"goal":[15]},{"a":[5,4,2,3,1,0,8],"p":6,"goal":[17]}],"limit":179},{"name":"Порядок с пропуском","text":"Отсортируй по возрастанию все элементы кроме первого, который остаётся на месте.","hint":"Сдвинь начало внешнего цикла выбора.","array":true,"noSwap":false,"tests":[{"a":[5,2,7,3,1],"p":7,"goal":[5,1,2,3,7]},{"a":[9,4,0,6],"p":5,"goal":[9,0,4,6]},{"a":[1,1,1],"p":1,"goal":[1,1,1]},{"a":[2,5],"p":5,"goal":[2,5]},{"a":[0,2,0,8,2,5],"p":2,"goal":[0,0,2,2,5,8]},{"a":[9,8,7,6,5,4,3,2],"p":8,"goal":[9,2,3,4,5,6,7,8]},{"a":[0,1,2,3,4,5,6],"p":0,"goal":[0,1,2,3,4,5,6]},{"a":[6,0,3,9,3,0,1],"p":3,"goal":[6,0,0,1,3,3,9]},{"a":[4],"p":4,"goal":[4]},{"a":[3,7,4,1,9,2,8,0],"p":6,"goal":[3,0,1,2,4,7,8,9]},{"a":[7,4,4,2,3],"p":4,"goal":[7,2,3,4,4]},{"a":[5,4,2,3,1,0,8],"p":9,"goal":[5,0,1,2,3,4,8]}],"limit":254},{"name":"Вес повторов","text":"Сколько пар разных индексов i < j содержат одинаковые числа?","hint":"Каждое новое число образует пары со всеми ранее встреченными копиями.","array":false,"noSwap":false,"tests":[{"a":[5,2,7,3,1],"p":7,"goal":[0]},{"a":[9,4,0,6],"p":5,"goal":[0]},{"a":[1,1,1],"p":1,"goal":[3]},{"a":[2,5],"p":5,"goal":[0]},{"a":[0,2,0,8,2,5],"p":2,"goal":[2]},{"a":[9,8,7,6,5,4,3,2],"p":8,"goal":[0]},{"a":[0,1,2,3,4,5,6],"p":0,"goal":[0]},{"a":[6,0,3,9,3,0,1],"p":3,"goal":[2]},{"a":[4],"p":4,"goal":[0]},{"a":[3,7,4,1,9,2,8,0],"p":6,"goal":[0]},{"a":[7,4,4,2,3],"p":4,"goal":[1]},{"a":[5,4,2,3,1,0,8],"p":9,"goal":[0]}],"limit":68},{"name":"Сертификация","text":"Отсортируй массив по возрастанию. Проверь эффективность на длинных, обратных и почти упорядоченных сериях.","hint":"Сравни стоимость повторных проходов и заполнения из десяти корзин.","array":true,"noSwap":false,"tests":[{"a":[5,2,7,3,1],"p":7,"goal":[1,2,3,5,7]},{"a":[9,4,0,6],"p":5,"goal":[0,4,6,9]},{"a":[1,1,1],"p":1,"goal":[1,1,1]},{"a":[2,5],"p":5,"goal":[2,5]},{"a":[0,2,0,8,2,5],"p":2,"goal":[0,0,2,2,5,8]},{"a":[9,8,7,6,5,4,3,2],"p":8,"goal":[2,3,4,5,6,7,8,9]},{"a":[0,1,2,3,4,5,6],"p":0,"goal":[0,1,2,3,4,5,6]},{"a":[6,0,3,9,3,0,1],"p":3,"goal":[0,0,1,3,3,6,9]},{"a":[4],"p":4,"goal":[4]},{"a":[3,7,4,1,9,2,8,0],"p":6,"goal":[0,1,2,3,4,7,8,9]},{"a":[7,4,4,2,3],"p":4,"goal":[2,3,4,4,7]},{"a":[5,4,2,3,1,0,8],"p":9,"goal":[0,1,2,3,4,5,8]},{"a":[7,7,6,6,5,5,4,4,3,3,2,2,1,1,0,0],"p":7,"goal":[0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7]},{"a":[0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7],"p":5,"goal":[0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7]},{"a":[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],"p":1,"goal":[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]},{"a":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"p":5,"goal":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"a":[0,1,2,3,4,5,6,7,8,9,0,1,2,3,4,5],"p":2,"goal":[0,0,1,1,2,2,3,3,4,4,5,5,6,7,8,9]}],"limit":317}]
 const departments=['Манипуляторы','Измерения','Линейный поиск','Двоичный поиск','Соседние обмены','Сортировка выбором','Сортировка вставками','Два указателя','Частоты','Контрольные опыты']
@@ -1445,7 +1563,7 @@ function sortable(container,selector,apply,grid=false){
   if(!cancel&&from!==to&&row.isConnected)apply(from,to)
  }
  container.addEventListener('pointerdown',e=>{
-  if(drag||!e.isPrimary||e.button!==0||e.target.closest('select,button:not(.expr):not(.unit)'))return
+  if(drag||!e.isPrimary||e.button!==0||e.target.closest('select,button:not(.expr):not(.unit):not(#rcTiles button)'))return
   const row=e.target.closest(selector)
   if(!row)return
   const rows=items(),from=rows.indexOf(row)
@@ -1460,7 +1578,7 @@ function sortable(container,selector,apply,grid=false){
   if(!d.ghost){
    if(Math.hypot(d.x-d.sx,d.y-d.sy)<6)return
    if(!d.row.isConnected){end(true);return}
-   pause();Lab.stop();Workshop.pauseLine()
+   pause();Lab.stop();Workshop.pauseLine();Research.pause()
    container.setPointerCapture(e.pointerId)
    d.started=performance.now()
    const b=d.row.getBoundingClientRect()
@@ -1493,5 +1611,575 @@ for(let k=1;k<=6;k++){
 }
 sortable($('yard'),'.socket',(a,b)=>Workshop.exchange(a+1,b+1),true)
 // END_WORK_JS
-load(location.hash==='#workshop'?(db.current>=140?db.current:140):location.hash==='#lab'?(db.current>=40&&db.current<140?db.current:40):db.current||0)
+// CENTER_JS
+function experimentEngine(vm){
+ const names={linear:'Линейный поиск',binary:'Двоичный поиск',bubble:'Пузырьковая',smart:'Пузырьковая с выходом',selection:'Выбором',insert:'Вставками',merge:'Слиянием',count:'Подсчётом',maximum:'Максимум',sum:'Сумма'}
+ const formulas={
+  one:['Один доступ','1',n=>1],log:['Деление пополам','⌊log₂ n⌋',n=>Math.floor(Math.log2(n))],
+  n:['Один проход','n',n=>n],twice:['Два прохода','2n',n=>2*n],offset:['Настройка и обход','n + 10',n=>n+10],
+  layers:['Этажи слияния','n · ⌈log₂ n⌉',n=>n*Math.ceil(Math.log2(n))],
+  square:['Матрица','n²',n=>n*n],pairs:['Различные пары','n(n − 1)/2',n=>n*(n-1)/2],
+  cube:['Объём','n³',n=>n**3],power:['Подмножества','2ⁿ',n=>2**n],
+  fact:['Перестановки','n!',n=>{let v=1;for(let i=2;i<=n;i++)v*=i;return v}],
+  queries:['Повторный поиск','q · n',(n,q)=>q*n],prepared:['Подготовка и поиск','n · ⌈log₂ n⌉ + q · (⌊log₂ n⌋ + 1)',(n,q)=>n*Math.ceil(Math.log2(n))+q*(Math.floor(Math.log2(n))+1)]
+ }
+ function make(n,shape,seed=12){
+  let a=Array.from({length:n},(_,i)=>i)
+  const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
+  if(shape==='reverse')return a.reverse()
+  if(shape==='equal')return a.fill(3)
+  if(shape==='near'&&n>1)a.unshift(a.pop())
+  if(shape==='digits')return a.map(()=>Math.floor(random()*10))
+  if(shape==='random')for(let j=n-1;j>0;j--){let i=Math.floor(random()*(j+1));[a[i],a[j]]=[a[j],a[i]]}
+  return a
+ }
+ function run(spec,input,p,trace,goal){
+  const a=input.slice(),n=a.length,kind=spec.id,frames=[]
+  let reads=0,writes=0,checks=0,swaps=0,peak=0,aux=0,steps=0,last=-1,answer,error='',stride=1,next=0
+  function note(force=false){
+   const work=reads+writes
+   if(!trace||(!force&&work<next))return
+   if(frames.length>=420){stride*=2;let end=0;for(let i=0;i<frames.length;i+=2)frames[end++]=frames[i];frames.length=end}
+   frames.push({a:a.slice(),reads,writes,checks,swaps,work,last,steps,energy:reads+2*writes})
+   next=work+stride
+  }
+  function read(i){last=i;reads++;const v=a[i];note();return v}
+  function write(i,v){a[i]=v;writes++;last=i;note()}
+  function cmp(x,y){checks++;return x-y}
+  function exchange(i,j,x,y){swaps++;write(i,y);write(j,x)}
+  note()
+  try{
+   if(spec.code){
+    const compiled=vm.compile(spec.code,spec.lib)
+    const result=vm.run({limit:150000,array:spec.array},{a:input,p,goal:goal||[]},compiled,(arr,r,w,pos,t,c,s)=>{
+     reads=r;writes=w;steps=t;last=pos;checks=c;swaps=s
+     if(trace&&r+w>=next){for(let j=0;j<n;j++)a[j]=arr[j];note()}
+    })
+    answer=result.actual;error=result.error
+    if(spec.array&&trace)for(let j=0;j<n;j++)a[j]=answer[j]
+    peak=null
+   }else if(kind==='linear'){
+    answer=[-1];for(let i=0;i<n;i++)if(cmp(read(i),p)===0){answer=[i];break}
+   }else if(kind==='binary'){
+    if(a.some((x,i)=>i>0&&x<a[i-1]))throw Error('Для двоичного поиска нужен упорядоченный вход.')
+    let l=0,r=n-1,found=-1
+    while(l<=r){let i=(l+r)>>1,d=cmp(read(i),p);if(d===0){found=i;break}if(d<0)l=i+1;else r=i-1}
+    answer=[found]
+   }else if(kind==='sum'||kind==='maximum'){
+    let x=read(0)
+    for(let i=1;i<n;i++){let y=read(i);if(kind==='sum')x+=y;else if(cmp(y,x)>0)x=y}
+    answer=[x]
+   }else if(kind==='bubble'||kind==='smart'){
+    for(let r=n-1;r>0;r--){
+     let changed=false
+     for(let i=0;i<r;i++){let x=read(i),y=read(i+1);if(cmp(x,y)>0){exchange(i,i+1,x,y);changed=true}}
+     if(kind==='smart'&&!changed)break
+    }
+   }else if(kind==='selection'){
+    for(let i=0;i<n-1;i++){
+     let k=i,x=read(i),v=x
+     for(let j=i+1;j<n;j++){let y=read(j);if(cmp(y,v)<0){k=j;v=y}}
+     if(k!==i)exchange(i,k,x,v)
+    }
+   }else if(kind==='insert'){
+    for(let i=1;i<n;i++){
+     let v=read(i),j=i
+     while(j>0){let x=read(j-1);if(cmp(x,v)<=0)break;write(j,x);j--}
+     if(i!==j)write(j,v)
+    }
+   }else if(kind==='merge'){
+    let buf=Array(n);peak=n
+    for(let width=1;width<n;width*=2)for(let l=0;l<n;l+=2*width){
+     const m=Math.min(n,l+width),r=Math.min(n,l+2*width)
+     if(m===r)continue
+     for(let j=l;j<r;j++){buf[j]=read(j);aux++}
+     let u=l,v=m
+     for(let j=l;j<r;j++){
+      let left=v===r
+      if(u<m&&v<r){left=cmp(buf[u],buf[v])<=0;aux+=2}
+      write(j,buf[left?u++:v++]);aux++
+     }
+    }
+   }else if(kind==='count'){
+    if(a.some(x=>x<0||x>4095))throw Error('Подсчёт допускает целые числа 0…4095.')
+    let top=read(0);for(let i=1;i<n;i++){let y=read(i);if(cmp(y,top)>0)top=y}
+    peak=top+1;const freq=Array(peak).fill(0);aux+=peak
+    for(let i=0;i<n;i++){freq[read(i)]++;aux+=2}
+    let i=0;for(let j=0;j<peak;j++){aux++;for(let k=freq[j];k>0;k--)write(i++,j)}
+   }else throw Error('Выбери программу.')
+  }catch(e){error=e.message}
+  if(!answer)answer=a
+  if(!error&&goal&&String(answer)!==String(goal))error='Ответ не совпадает с заданием.'
+  note(true)
+  return {reads,writes,checks,swaps,peak,steps,aux,work:reads+writes,energy:reads+2*writes,answer:answer.slice(0,512),truncated:answer.length>512,error,frames}
+ }
+ function measure(cfg){
+  const {pair,n,shape,seed,p,q=1,tests,model,manual,series=true}=cfg
+  const sizes=tests?tests.map((t,i)=>i):manual?[n]:series?[...new Set([1,2,4,8,16,32,64,128,256,512,n,...Array.from({length:8},(_,j)=>Math.ceil(n*(j+1)/8))].filter(x=>x<=n))].sort((a,b)=>a-b):[n]
+  return sizes.map((size,j)=>{
+   const sample=tests?.[size],a=model?[]:sample?.a||manual||make(size,shape,seed),target=sample?.p??p
+   let values=pair.map(spec=>{
+    if(model)return {work:formulas[spec.id][2](size,q),error:'',frames:[]}
+    let goal=sample&&spec.origin===cfg.origin?sample.goal:null
+    if(!goal&&spec.sort)goal=a.slice().sort((x,y)=>x-y)
+    if(!goal&&spec.find)goal=[a.indexOf(target)]
+    return run(spec,a,target,j===sizes.length-1,goal)
+   })
+   return {n:model?size:a.length,a,p:target,values}
+  })
+ }
+ return {names,formulas,make,run,measure}
+}
+
+function researchCampaign(){
+ const chapters=['Хронометрия','Масштабирование','Конструктор циклов','Деление пополам','Поисковый полигон','Арена сортировок','Аномальные входы','Память','Комбинаторика','Научный совет']
+ const tasks=[]
+ function add(name,a,b,n,text,hint,options={}){
+  tasks.push({name,a,b,n,text,hint,shape:'sorted',p:n,metric:'work',mode:'number',...options})
+ }
+ const model=(name,a,b,n,text,hint,opts)=>add(name,a,b,n,text,hint,{model:true,...opts})
+ const duel=(name,a,b,n,text,hint,opts)=>add(name,a,b,n,text,hint,{mode:'duel',...opts})
+ // 01
+ add('Первый замер','sum','maximum',8,'Сколько чтений сделает А, складывая 8 чисел?','Каждый элемент считывается один раз.',{metric:'reads'})
+ add('Рекордсмен','maximum','sum',12,'Сколько сравнений значений выполнит А при поиске максимума?','Первое число сразу становится рекордом.',{metric:'checks'})
+ add('Мгновенный успех','linear','binary',16,'Цель 0 стоит первой. Сколько чтений нужно А?','После совпадения линейный поиск останавливается.',{p:0,metric:'reads'})
+ add('Пустой след','linear','sum',24,'Сколько чтений сделает А, если цели 24 нет среди чисел 0…23?','Без совпадения придётся дойти до конца.',{metric:'reads'})
+ add('Соседи','bubble','selection',6,'Сколько пар сравнит А за все проходы?','Сложи 5 + 4 + 3 + 2 + 1.',{metric:'checks'})
+ add('Цена перестановки','bubble','insert',2,'Два числа стоят по убыванию. Сколько записей в массив сделает А?','При обмене меняются две ячейки.',{metric:'writes',shape:'reverse'})
+ add('Идеальная полка','selection','insert',10,'Сколько записей сделает А на упорядоченном входе?','Обмен с собой пропускается.',{metric:'writes'})
+ add('Обратный строй','bubble','selection',5,'Сколько обменов выполнит А на обратном порядке?','Каждая пара значений меняет порядок ровно один раз.',{metric:'swaps',shape:'reverse'})
+ add('Двойной учёт','insert','smart',4,'Сколько обращений к массиву сделает А на обратном порядке?','Учитывай и чтения, и записи. Каждый ключ вставляется в начало.',{shape:'reverse'})
+ duel('Нулевой счёт','maximum','linear',20,'Кто выполнит меньше записей в исходный массив?','Поиск меняет только локальные переменные.',{metric:'writes'})
+ // 02
+ for(const [name,a,b,n,k,hint] of [
+ ['Телепорт','one','n',16,1,'Адрес известен заранее.'],['Длинный ряд','n','one',32,2,'Каждый новый объект требует одного шага.'],
+ ['Два обхода','twice','n',64,2,'Коэффициент 2 сокращается при делении.'],['Квадратная сетка','square','n',16,4,'Меняются обе стороны квадрата.'],
+ ['Кубический блок','cube','square',8,8,'Меняются три измерения.'],['Делитель','log','n',16,4/3,'От 8 до 16 добавляется одно деление.'],
+ ['Накладные расходы','offset','n',20,1.5,'Учитывай десять фиксированных шагов.'],['Слои','layers','square',16,8/3,'При переходе с 8 к 16 добавляется слой.'],
+ ['Все пары','pairs','square',8,28/6,'Пары с одинаковыми индексами исключены.'],['Репликатор','power','cube',8,16,'Вместо удвоения основания увеличивается показатель.']
+ ])model(name,a,b,n,'Во сколько раз выросла работа А при переходе от '+n/2+' к '+n+'? Округли до сотых.',hint,{mode:'ratio',from:n/2})
+ // 03
+ for(const [name,depth,factor,n] of [['Ряд',1,1,7],['Поле',2,1,9],['Куб',3,1,5],['Две линии',1,2,12],['Двойная сетка',2,2,6],['Парные кубы',3,2,4],['Тройной проход',1,3,15],['Три этажа',2,3,8],['Три реактора',3,3,6],['Контрольная сборка',3,4,8]]){
+  model(name,'n','n',n,'Настрой вложенность и число повторов. Эталон Б выполняет '+factor*n**depth+' операций при n = '+n+'. Совмести кривые на всех размерах.','Каждый вложенный цикл умножает объём на n. Последовательные повторы дают постоянный множитель.',{mode:'build',depth,factor})
+ }
+ // 04
+ for(const n of [7,8,15,16,31])model('Делитель · '+n,'log','n',n,'Пока n > 1, дели n на 2 с округлением вниз. Сколько делений сделает А?','Отбрасывай дробную часть на каждом шаге.')
+ for(const [name,a,b,n] of [['Неизвестный сканер','log','n',64],['Скрытые этажи','layers','square',32],['Секретный проход','twice','log',64],['Закрытая сетка','square','layers',16],['Постоянный сигнал','one','n',128]])
+ model(name,a,b,n,'Какая точная формула согласуется с измерениями чёрного ящика А?','Посмотри значения при 1, 2, 4 и 8. Сравни прирост при удвоении.',{mode:'black'})
+ // 05
+ for(const [name,n,p] of [['Левый край',16,0],['Середина',31,15],['Дальний край',32,31],['Нет совпадения',64,64],['Близкая цель',64,1],['Равный старт',1,0]])
+ duel(name,'linear','binary',n,'Массив 0…'+(n-1)+', цель '+p+'. Кто прочитает меньше элементов?','А идёт слева, Б начинает с нижней середины и останавливается на совпадении.',{p,metric:'reads'})
+ for(const [name,n,p] of [['Пять границ',31,30],['Шестой разрез',32,32],['Слева от нуля',128,-1],['Последний адрес',256,255]])
+ add(name,'binary','linear',n,'Сколько ячеек прочитает двоичный поиск А для цели '+p+'?','Интервал замкнут с обеих сторон. После проверки середина исключается.',{metric:'reads',p})
+ // 06
+ for(const [name,a,b,shape,metric] of [
+ ['Досрочный выход','smart','bubble','sorted','checks'],['Выбор против пузырьков','selection','bubble','random','checks'],
+ ['Плата за запись','selection','bubble','reverse','writes'],['Почти готово','insert','selection','near','checks'],
+ ['Большой разворот','merge','insert','reverse','checks'],['Короткий алфавит','count','merge','digits','writes'],
+ ['Единый цвет','smart','insert','equal','checks'],['Работа захватов','selection','bubble','random','swaps'],
+ ['Два проходчика','smart','bubble','reverse','checks'],['Разбор партии','merge','selection','random','work']])
+ duel(name,a,b,32,'Какой стенд потребует меньше '+({checks:'сравнений значений',writes:'записей в исходный массив',swaps:'обменов',work:'обращений к исходному массиву'})[metric]+' при n = 32?','Выбранный счётчик отражает только один вид затрат. Проверь итоговый массив.',{metric,shape})
+ // 07
+ for(const [name,n,goal] of [['Саботаж',5,10],['Баланс',6,7],['Один нарушитель',7,1],['Полный разворот',8,28],['На полпути',8,14]])
+ add(name,'bubble','insert',n,'Переставь числа так, чтобы А выполнил ровно '+goal+' соседних обменов.','Число обменов равно числу пар, стоящих в неправильном порядке. Перестановка соседей меняет его на единицу.',{mode:'arrange',goal,metric:'swaps'})
+ for(const [name,a,metric,n] of [['Средние обмены','bubble','swaps',8],['Поиск минимума','selection','checks',16],['Адаптивный проход','smart','checks',16],['Сдвиги и ключи','insert','writes',12],['Разные серии','merge','checks',32]])
+ add(name,a,'selection',n,'Найди среднее число '+({swaps:'обменов',checks:'сравнений',writes:'записей'})[metric]+' у А по восьми случайным перестановкам. Округли до сотых.','Сложи восемь результатов и раздели на восемь. Это выборочное среднее.',{shape:'random',mode:'mean',metric})
+ // 08
+ for(const [name,a,b,n,shape,cap] of [
+ ['Пустой буфер','insert','merge',16,'reverse',0],['Точно по размеру','merge','count',8,'sorted',8],['Один цвет','count','merge',32,'equal',4],
+ ['Малый диапазон','count','merge',64,'digits',10],['Ни одной ячейки','merge','count',32,'random',0],
+ ['Встроенный обмен','bubble','selection',16,'random',0],['Свободный стеллаж','merge','insert',32,'reverse',32],
+ ['Дефицит','merge','count',64,'sorted',63],['Разные цены','selection','count',64,'sorted',8],['Резерв','merge','count',128,'equal',3]])
+ add(name,a,b,n,'У каких стендов дополнительный буфер помещается в '+cap+' ячеек?','Считай только дополнительные массивы. У слияния n ячеек, у подсчёта max + 1. Регистры не входят.',{shape,metric:'peak',mode:'capacity',cap})
+ // 09
+ for(const [name,a,b,n] of [['Двоичные коды','power','square',5],['Очередь','fact','power',6],['Четыре флага','power','fact',4],['Пять мест','fact','cube',5],['Десять решений','power','cube',10]])
+ model(name,a,b,n,'Сколько вариантов построит А при n = '+n+'?','Для подмножеств каждый объект берут или пропускают. Для перестановок умножают все числа от 1 до n.')
+ for(const [name,a,b,n] of [['Точка встречи','power','square',4],['Рождение копий','power','cube',9],['Дальняя граница','power','cube',16],['Все маршруты','fact','power',10],['Предел реактора','fact','cube',15]])
+ model(name,a,b,n,'У какой модели меньше вариантов при n = '+n+'?','Сравни именно эту точку. Порядок при малых размерах может отличаться.',{mode:'duel'})
+ // 10
+ for(const [name,n,q] of [['Разовый запрос',256,1],['Пять запросов',1024,5],['Архивариус',1024,20],['Граница затрат',64,7],['Повторное сканирование',4096,100],['Каталог',16384,14],['Сеть датчиков',65536,17],['Малый архив',8,6],['Миллион · проба',1000000,10],['Проект «Миллион»',1000000,1000]])
+ model(name,'queries','prepared',n,'Для '+q+' запросов к '+n+' элементам выбери меньшие затраты. А каждый раз сканирует массив, Б один раз подготавливает индекс и ищет делением пополам.','Модель затрат Б включает подготовку и все запросы. Это оценка по заданным формулам, а не измерение секунд.',{mode:'duel',q})
+ return {chapters,tasks}
+}
+
+const Research=(()=>{
+ const engine=experimentEngine(LabVM),{tasks,chapters}=researchCampaign()
+ const labels={work:'Обращения к массиву',energy:'Энергия · чтение 1, запись 2',reads:'Чтения',writes:'Записи',checks:'Сравнения',swaps:'Обмены',peak:'Ячейки буфера',steps:'Команды робота'}
+ const shapes={sorted:'По возрастанию',reverse:'По убыванию',random:'Случайная перестановка',near:'Почти отсортирован',equal:'Все равны',digits:'Цифры 0…9',manual:'Свой массив',samples:'Тесты из лаборатории'}
+ const colors=['#12866e','#cc651d'],freeKey=260
+ const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+ const fmt=x=>x==null?'—':Number.isInteger(x)?x.toLocaleString('ru-RU'):Number(x.toFixed(2)).toLocaleString('ru-RU')
+ const seq=a=>a.length?'['+a.slice(0,20).join(', ')+(a.length>20?' …':'')+']':'[]'
+ const button=(name,action,style='')=>'<button class="'+style+'" onclick="Research.'+action+'">'+name+'</button>'
+ const opts=(data,chosen)=>Object.entries(data).map(([v,s])=>'<option value="'+esc(v)+'" '+(String(chosen)===v?'selected':'')+'>'+esc(s)+'</option>').join('')
+ const select=(title,id,list,val)=>'<label>'+title+'<select id="'+id+'" onchange="Research.change(this.id)">'+opts(list,val)+'</select></label>'
+ let current=0,free=false,task,cfg,rows=[],tick=0,end=1,ready=false,timer,worker,rev=0,programs={},settings=null,selected=-1,prediction='',modelled=false
+ const last=()=>rows[rows.length-1],metric=()=>cfg.metric
+ function pause(){clearTimeout(timer);timer=null;$('rcPlay').textContent='▶ Пуск'}
+ function close(){pause();rev++;worker?.terminate();worker=null}
+ function sources(){
+  programs={}
+  for(const [id,title] of Object.entries(engine.names))programs[id]={id,title,sort:['bubble','smart','selection','insert','merge','count'].includes(id)}
+  const library=db.library||{}
+  function add(id,code,title,k){
+   if(!code?.length)return
+   const lib={}
+   code.forEach(t=>{if(t.startsWith('@'))lib[t.slice(1)]=library[t.slice(1)]})
+   programs[id]={id,title,code,lib,origin:k,array:k!=null?labTasks[k].array:!code.some(t=>t.startsWith('!')),sort:[46,48,56,59,66,88,99].includes(k),find:[20,37].includes(k)}
+  }
+  labTasks.forEach((m,k)=>{
+   const item=db[40+k]
+   if(!item)return
+   const title='№'+(k+1)+' · '+m.name
+   add('lab'+k,item.code,title,k)
+   item.runs?.forEach((r,j)=>add('run'+k+'_'+j,r.code,title+' · запуск '+(j+1),k))
+  })
+  for(const [id,unit] of Object.entries(library))add('lib'+id,unit.code,'Команда · '+unit.name)
+ }
+ function open(k,own){
+  close();$('modal').close();window.scrollTo(0,0)
+  free=k===freeKey
+  if(!free)current=k-160
+  else current=db.experiment||0
+  index=k;db.current=k;db.experiment=current;db[k]??={};points();save()
+  task=tasks[current];sources()
+  $('rcDetails').open=false;$('rcLog').checked=false;prediction='';selected=-1
+  $('chapter').textContent='05 · Исследовательский центр / '+(free?'Свободный режим':chapters[Math.floor(current/10)]+' / '+(current+1)+' из 100')
+  $('name').textContent=free?'Свой эксперимент':task.name
+  $('task').textContent=free?'Выбери программы и сравни их на одинаковых входных данных.':task.text
+  $('rcMode').textContent=free?'Настройки опыта':'Протокол опыта'
+  $('rcToggle').textContent=free?'К заданиям':'Свободный опыт'
+  $('rcTiles').innerHTML='';$('rcAnswer').innerHTML='';$('rcEvidence').textContent=''
+  if(free){
+   if(own!=null||!settings){
+    const first=programs['lab'+own],sort=first?.sort
+    const previous=first&&Object.values(programs).find(v=>v.origin===own&&String(v.code)!==String(first.code))
+    settings={a:first?.id||'linear',b:previous?.id||(first?(sort?'insert':first.find?'linear':own===17?'maximum':own===11?'sum':first.id):'binary'),shape:first?'samples':'sorted',n:32,p:31,seed:12,metric:'work',mode:'real',q:10}
+   }
+   renderFree()
+  }else{
+   cfg={...task,seed:12}
+   if(task.mode==='arrange')cfg.manual=engine.make(task.n,'sorted')
+   if(task.mode==='build'){cfg.depth=1;cfg.factor=1}
+   renderMission()
+  }
+  preview()
+ }
+ function toggle(){load(free?160+current:freeKey)}
+ function renderFree(){
+  const s=settings,model=s.mode==='models',defs=model?engine.formulas:programs
+  const listing=Object.fromEntries(Object.entries(defs).map(([id,v])=>[id,model?v[0]+' · '+v[1]:v.title]))
+  if(!Object.hasOwn(defs,s.a))s.a=model?'n':'linear'
+  if(!Object.hasOwn(defs,s.b))s.b=model?'square':'binary'
+  const chosen=[programs[s.a],programs[s.b]],hasLab=chosen.some(p=>p?.origin!=null)
+  if(!hasLab&&s.shape==='samples')s.shape='sorted'
+  const metrics={...labels}
+  if(!chosen.every(p=>p?.code))delete metrics.steps
+  if(chosen.some(p=>p?.code))delete metrics.peak
+  if(chosen.some(p=>p?.code)&&!chosen.every(p=>p?.code))delete metrics.checks
+  if(!metrics[s.metric]||model)s.metric='work'
+  const available={...shapes}
+  if(!hasLab)delete available.samples
+  const max=model?(['fact'].some(id=>[s.a,s.b].includes(id))?18:[s.a,s.b].includes('power')?50:[s.a,s.b].includes('cube')?100000:1000000):512
+  s.n=Math.max(1,Math.min(max,s.n))
+  const hidden=!model&&['samples','manual'].includes(s.shape)
+  $('rcForm').innerHTML=select('Режим','mode',{real:'Выполнение программ',models:'Математические модели'},s.mode)+select('Стенд А','a',listing,s.a)+select('Стенд Б','b',listing,s.b)+
+   (model?'':select('Показатель','metric',metrics,s.metric)+select('Входные данные','shape',available,s.shape))+
+   (hidden?'':'<label>Размер n <input id="n" type="number" min="1" max="'+max+'" value="'+s.n+'" onchange="Research.change(this.id)"></label><input id="sizeSlider" aria-label="Размер массива" type="range" min="1" max="'+max+'" value="'+s.n+'" oninput="$(\'n\').value=this.value" onchange="Research.change(\'n\')"><div class="rcLine">'+button('÷2','resize(0.5)')+button('×2','resize(2)')+button('×10','resize(10)')+button('Макс.','resize('+max+')')+'</div>')+
+   (model?'<label>Запросов q <input id="q" type="number" min="1" max="1000000" value="'+s.q+'" onchange="Research.change(this.id)"></label>':
+    (s.shape==='manual'?'<label>Целые числа через пробел<input id="manual" type="text" value="'+esc(s.manual||'4 7 1 0 3')+'" onchange="Research.change(this.id)"></label>':'')+
+    (s.shape==='samples'?'': '<div class="rcLine"><label>Цель p<input id="p" type="number" value="'+s.p+'" onchange="Research.change(this.id)"></label>'+(['random','digits'].includes(s.shape)?button('Другой набор','shuffle()'):'')+'</div>'))+
+   '<p>'+button('Открыть лабораторию','toLab()','flat')+'</p>'
+  cfg={...s,model,manual:null}
+  if(!model&&s.shape==='manual'){
+   const raw=(s.manual??'4 7 1 0 3').trim()
+   cfg.manual=raw?raw.split(/[\s,;]+/).map(Number):[];cfg.n=cfg.manual.length
+  }
+  if(!model&&s.shape==='samples'){
+   const k=chosen.find(v=>v?.origin!=null).origin
+   cfg.tests=labTasks[k].tests;cfg.origin=k
+  }
+  $('rcActions').innerHTML=button('Провести серию','finish()','primary')+button('Выгрузить CSV','csv()')
+  $('rcAnswer').innerHTML=''
+ }
+ function change(key){
+  let val=$(key).value
+  if(['p','q','n','depth','factor'].includes(key))val=Math.trunc(Number(val)||0)
+  if(key==='q')val=Math.max(1,Math.min(1e6,val))
+  if(free){
+   settings[key]=val
+   if(key==='mode')settings.n=32
+   if((key==='a'||key==='b')&&programs[val]?.origin!=null)settings.shape='samples'
+   renderFree()
+  }else cfg[key]=val
+  preview()
+ }
+ function resize(r){settings.n=Math.max(1,Math.floor(settings.n*r));renderFree();preview()}
+ function shuffle(){settings.seed++;renderFree();preview()}
+ function renderMission(){
+  const m=task.mode
+  $('rcForm').innerHTML=m==='build'?'<div class="rcLine">'+select('Вложенность','depth',{1:'Один цикл',2:'Два цикла',3:'Три цикла'},cfg.depth)+select('Повторы','factor',{1:1,2:2,3:3,4:4},cfg.factor)+'</div><pre id="loopSketch" class="procedure"></pre>':m==='arrange'?'<p>Перетащи числа или нажми два по очереди.</p>':''
+  if(m==='arrange')tiles()
+  const answers=m==='duel'?{a:'Стенд А',b:'Стенд Б',equal:'Поровну'}:m==='capacity'?{a:'Только А',b:'Только Б',both:'Оба',neither:'Ни один'}:m==='black'?Object.fromEntries(Object.entries(engine.formulas).slice(0,9).map(([k,v])=>[k,v[1]])):null
+  $('rcAnswer').innerHTML=['build','arrange'].includes(m)?'':'<label><b id="rcPrompt">Моя гипотеза</b>'+(answers?'<select id="response"><option value="">Выбери ответ</option>'+opts(answers,'')+'</select>':'<input id="response" type="text" inputmode="decimal" placeholder="Ответ числом">')+'</label>'
+  $('rcActions').innerHTML=button('Проверить вывод','grade()','primary')+button('Заново','restart()')
+ }
+ function tiles(){
+  $('rcTiles').innerHTML=cfg.manual.map((v,j)=>'<button class="'+(j===selected?'picked':'')+'" onclick="Research.pick('+j+')">'+v+'</button>').join('')
+ }
+ function swap(a,b){
+  if(!cfg.manual||a===b)return
+  ;[cfg.manual[a],cfg.manual[b]]=[cfg.manual[b],cfg.manual[a]]
+  selected=-1;tiles();preview()
+ }
+ function pick(j){if(selected<0){selected=j;tiles()}else if(selected===j){selected=-1;tiles()}else swap(selected,j)}
+ function spec(id){return cfg.model?{id,title:engine.formulas[id][0]}:programs[id]}
+ function preview(){
+  close();rows=[];ready=false;tick=0
+  modelled=cfg.model
+  cfg.pair=[spec(cfg.a),spec(cfg.b)]
+  $('rcKind').textContent=modelled?'Расчёт по формулам':'Вычислительные стенды'
+  $('rcMessage').textContent='';$('rcEvidence').textContent='';$('rcLesson').textContent=''
+  $('rcNote').textContent='Нажми «Пуск» для анимации или «Серия опытов» для итогов.'
+  $('rcCaption').textContent=cfg.tests?'По тестам лаборатории':cfg.mode==='mean'?'По перестановкам':cfg.manual?'Один вход':'Рост затрат по n'
+  $('rcLegend').textContent=modelled?'Условные операции · модель без перебора объектов':labels[cfg.metric]+' · одинаковый вход на обоих стендах'
+  let a=modelled?[]:cfg.tests?.at(-1).a||cfg.manual||engine.make(cfg.n,cfg.shape,cfg.seed)
+  let info=modelled?'n = '+fmt(cfg.n)+(cfg.q?' · q = '+fmt(cfg.q):''):cfg.tests?'Тесты №'+(cfg.origin+1)+' · '+labTasks[cfg.origin].name:('n = '+a.length+' · '+shapes[cfg.shape]+' · p = '+cfg.p)
+  if(cfg.mode==='build'){
+   $('loopSketch').textContent='повторить '+cfg.factor+' раз\n'+Array.from({length:cfg.depth},(_,j)=>'  '.repeat(j+1)+'цикл n раз').join('\n')+'\n'+'  '.repeat(cfg.depth+1)+'операция'
+  }else if(modelled)info+='\nА · '+(cfg.mode==='black'?'скрыто':engine.formulas[cfg.a][1])+'\nБ · '+engine.formulas[cfg.b][1]
+  else info+='\n'+seq(a)
+  $('rcData').textContent=info
+  if($('rcPrompt'))$('rcPrompt').textContent='Моя гипотеза'
+  for(let j=0;j<2;j++)monitor(j,{a,work:0},0,1,'Готов')
+  chart()
+ }
+ function monitor(j,f,value,maximum,status,error=false){
+  const node=$('display'+j),id=cfg.pair[j],title=cfg.mode==='build'?(j?'Эталон':'Мои циклы'):cfg.mode==='black'&&!j?'Чёрный ящик':id.title
+  const a=f.a||[],step=Math.max(1,Math.ceil(a.length/60)),cols=Math.ceil(a.length/step),max=Math.max(1,...a.slice(0,512).map(Math.abs))
+  let svg=''
+  if(!modelled){
+   for(let x=0;x<cols;x++){
+    let h=Math.max(3,Math.abs(a[x*step])/max*76)
+    svg+='<rect x="'+(x*300/cols+1)+'" width="'+Math.max(1,300/cols-2)+'" y="'+(81-h)+'" height="'+h+'" rx="1" fill="'+(Math.floor(f.last/step)===x?'#fff5b9':'currentColor')+'"/>'
+    if(a.length<=12)svg+='<text x="'+((x+.5)*300/cols)+'" y="97" fill="#eee" font-size="12" text-anchor="middle">'+a[x]+'</text>'
+   }
+  }else{
+   let ratio=maximum?value/maximum:0
+   for(let x=0;x<70;x++)svg+='<rect x="'+(x%14*21+4)+'" y="'+(80-Math.floor(x/14)*19)+'" width="17" height="14" rx="3" fill="currentColor" opacity="'+(x<ratio*70?1:.13)+'"/>'
+  }
+  node.innerHTML='<h3><b>'+(j?'Б':'А')+'</b><span>'+esc(title)+'</span></h3><svg viewBox="0 0 300 102">'+svg+'</svg><div class="num">'+(error?'×':fmt(value))+'</div><div class="rcMeter"><div style="width:'+Math.min(100,100*value/(maximum||1))+'%"></div></div><div class="sub '+(error?'fail':'')+'">'+esc(status)+'</div>'
+ }
+
+ function calculate(engine,cfg){
+  if(cfg.mode==='mean')return Array.from({length:8},(_,j)=>engine.measure({...cfg,series:false,seed:12+j})[0])
+  const data=engine.measure(cfg)
+  if(cfg.mode==='ratio'&&!data.some(row=>row.n===cfg.from)){
+   data.push(engine.measure({...cfg,n:cfg.from,series:false})[0]);data.sort((a,b)=>a.n-b.n)
+  }
+  if(cfg.mode==='build')for(const row of data){
+   row.values[0].work=cfg.factor*row.n**cfg.depth
+   row.values[1].work=cfg.expectedFactor*row.n**cfg.expectedDepth
+  }
+  return data
+ }
+ function message(text,ok=false){$('rcMessage').className=ok?'win':'fail';$('rcMessage').textContent=text}
+ function begin(action){
+  if(rows.length)return action()
+  if(!Number.isSafeInteger(cfg.p??0))return message('Цель должна быть целым числом.')
+  if(cfg.manual&&(!cfg.manual.length||cfg.manual.length>512||cfg.manual.some(x=>!Number.isSafeInteger(x)||Math.abs(x)>1000000)))return message('Введи от 1 до 512 целых чисел в диапазоне от −1 000 000 до 1 000 000.')
+  if(!free&&$('response'))prediction=$('response').value
+  if(worker)return
+  $('rcNote').textContent='Идёт расчёт…'
+  const id=++rev
+  const payload={...cfg,expectedDepth:task.depth,expectedFactor:task.factor}
+  function done(data){
+   if(id!==rev)return
+   worker?.terminate();worker=null;rows=data
+   if($('rcPrompt'))$('rcPrompt').textContent='Вывод после опыта'
+   end=Math.max(1,...last().values.map(m=>m.work))
+   if(modelled)end=100
+   $('rcNote').textContent=modelled?'Плитки показывают относительную работу двух моделей.':'Общий такт — одно чтение или запись исходного массива. Длинные серии показаны с пропуском кадров.'
+   action()
+  }
+  function fallback(){if(id===rev){worker?.terminate();worker=null;done(calculate(engine,payload))}}
+  try{
+   const source=[labFactory,experimentEngine,calculate].map(f=>f.toString()).join('\n')+'\nonmessage=e=>postMessage(calculate(experimentEngine(labFactory()),e.data))'
+   const url=URL.createObjectURL(new Blob([source],{type:'text/javascript'}))
+   worker=new Worker(url);URL.revokeObjectURL(url)
+   worker.onmessage=e=>done(e.data);worker.onerror=fallback;worker.postMessage(payload)
+  }catch{fallback()}
+ }
+ function render(){
+  const done=tick>=end,row=last(),vals=row.values
+  const max=Math.max(1,...vals.map(v=>v[metric()]||0))
+  vals.forEach((v,j)=>{
+   const over=done||!modelled&&tick>=v.work
+   const f=modelled?{}:over?v.frames.at(-1):v.frames.findLast(s=>s.work<=tick)||v.frames[0]||{}
+   const value=over?v[metric()]:modelled?Math.round(v.work*tick/end):(f[metric()]??0)
+   let status=over?'Завершено':'Выполнение'
+   if(!modelled&&over)status=v.error||'Результат '+seq(v.answer)
+   monitor(j,f,value,max,status,over&&v.error)
+  })
+  if(done){
+   ready=true;pause();chart()
+   const errors=rows.filter(r=>r.values.some(v=>v.error)).length
+   $('rcNote').textContent=errors?'Ошибки на '+errors+' входах. Открой таблицу, чтобы найти причину.':modelled?'Точки рассчитаны по формулам. Это не время работы процессора.':'Последний вход · n = '+row.n+' · p = '+row.p+(row.a.length>60?' · столбцы прорежены':'')
+   const [u,v]=vals.map(m=>m[metric()])
+   const low=Math.min(u,v),hi=Math.max(u,v)
+   const mismatch=!modelled&&rows.some(r=>{const [a,b]=r.values;return !a.error&&!b.error&&(String(a.answer)!==String(b.answer)||a.truncated||b.truncated)})
+   if(!errors){
+    const same=u===v
+    const bigger=u>v?'А':'Б'
+    const ratio=low>0?' · ×'+fmt(hi/low):''
+    const status=same?'Значения равны.':('У стенда '+bigger+' показатель больше'+(low>0&&hi/low>=1.01?ratio:' на '+fmt(hi-low))+'.')
+    $('rcNote').textContent+=(free||task.mode!=='duel')?' '+status:''
+   }
+   if(free)explain()
+   $('rcEvidence').textContent=free?(modelled?'Сравни изменение затрат при удвоении размера.':cfg.tests?'Проверка по эталону действует для программ исходного задания. Сравнивай алгоритмы с одинаковой целью.':cfg.pair.some(v=>v.code)?'На новых входах общий результат программы не проверяется по тестам задания. Смотри ответы и условия задачи.':'Показаны затраты на выбранных данных. Серия измерений сама по себе не доказывает класс сложности.'):'Посмотри таблицу и проверь вывод. Исходную гипотезу можно изменить.'
+   if(free&&mismatch)message('Выводы программ различаются или сокращены. Проверь, что обе решают одну задачу.')
+   if(!free&&['mean','ratio','black','build'].includes(task.mode))$('rcDetails').open=true
+  }
+ }
+ function advance(auto){
+  if(tick>=end){tick=0;ready=false;chart()}
+  tick=Math.min(end,tick+(auto?Math.max(1,Math.ceil(end/80))*parseInt($('rcSpeed').value):1))
+  render()
+  if(auto&&tick<end){$('rcPlay').textContent='Ⅱ Пауза';timer=setTimeout(()=>advance(true),Math.min(360,Math.max(42,3200/end)))}
+ }
+ function play(){if(timer)return pause();begin(()=>advance(true))}
+ function step(){pause();begin(()=>advance(false))}
+ function finish(){pause();begin(()=>{tick=end;render()})}
+ function chart(){
+  const plot=$('plot'),table=$('rcTable'),log=$('rcLog').checked
+  const list=ready?rows:[]
+  const xLab=cfg.tests?'Тест':cfg.mode==='mean'?'Опыт':'n'
+  const val=(v)=>v.error?null:v[metric()]
+  const valText=v=>v.error?esc(v.error):fmt(val(v))
+  const top=Math.max(1,...list.flatMap(r=>r.values.map(v=>val(v)||0)))
+  const scale=x=>log?Math.log10(1+x)/Math.log10(1+top):x/top
+  const y=v=>172-145*scale(v)
+  const numeric=xLab==='n'&&list.length>1
+  const x=i=>list.length<2?320:76+452*(numeric?list[i].n/last().n:i/(list.length-1))
+  const compact=n=>n>=1e5?n.toExponential(1):fmt(Math.round(n*100)/100)
+  let svg='<svg viewBox="0 0 574 217" role="img" aria-label="График затрат по стендам">'
+  for(let i=0;i<5;i++){
+   const v=log?Math.pow(1+top,i/4)-1:top*i/4
+   svg+='<path d="M75 '+y(v)+'H548" stroke="#cbcdbc"/><text x="68" y="'+(y(v)+5)+'" text-anchor="end">'+compact(v)+'</text>'
+  }
+  if(!list.length)svg+='<text x="303" y="106" text-anchor="middle" fill="#657f78">Запусти опыт, чтобы построить график</text>'
+  for(let k=0;k<2;k++){
+   let d='',dots='',start=true
+   list.forEach((r,i)=>{
+    const v=val(r.values[k])
+    if(v==null){start=true;return}
+    const px=x(i),py=y(v)
+    d+=(start?'M':'L')+px+' '+py;start=false
+    dots+='<circle cx="'+px+'" cy="'+py+'" r="'+(k?3:5)+'" fill="'+colors[k]+'"><title>'+xLab+' '+(xLab==='n'?r.n:i+1)+' · '+fmt(v)+'</title></circle>'
+   })
+   svg+='<path fill="none" stroke="'+colors[k]+'" stroke-width="'+(k?2.5:4)+'" '+(k?'stroke-dasharray="7 3"':'')+' d="'+d+'"/>'+dots
+  }
+  list.forEach((r,i)=>{
+   if(!numeric)
+    svg+='<text x="'+x(i)+'" y="195" text-anchor="middle">'+(xLab==='n'?compact(r.n):i+1)+'</text>'
+  })
+  if(numeric){
+   const mx=last().n
+   const ticks=[...new Set(Array.from({length:5},(_,i)=>Math.round(mx*i/4)))]
+   for(const v of ticks)svg+='<text x="'+(76+452*v/mx)+'" y="195" text-anchor="middle">'+compact(v)+'</text>'
+  }
+  svg+='<text x="307" y="215" text-anchor="middle">'+(xLab==='n'?'Размер n':xLab)+(log?' · Y = log₁₀(1 + затраты)':'')+'</text></svg>'
+  plot.innerHTML=svg
+  table.innerHTML='<table><thead><tr><th>№</th><th>n</th><th>А</th><th>Б</th></tr></thead><tbody>'+list.map((r,j)=>'<tr><td>'+(j+1)+'</td><td>'+r.n+'</td><td>'+valText(r.values[0])+'</td><td>'+valText(r.values[1])+'</td></tr>').join('')+'</tbody></table>'
+ }
+ function grade(){
+  if(!ready){message('Сначала запусти опыт или серию.');return}
+  const [a,b]=last().values.map(v=>v[metric()]),m=task.mode
+  const raw=$('response')?.value.trim()||''
+  if(!raw&&!['build','arrange'].includes(m)){message('Запиши свой вывод.');return}
+  let right=a,why='А · '+fmt(a)+', Б · '+fmt(b)+'.'
+  if(m==='duel'){right=a===b?'equal':a<b?'a':'b';why='А · '+fmt(a)+', Б · '+fmt(b)+'. '+task.hint}
+  if(m==='ratio'){
+   const before=rows.find(r=>r.n===task.from).values[0].work
+   right=+(a/before).toFixed(2);why=fmt(a)+' ÷ '+fmt(before)+' ≈ '+fmt(right)+'.'
+  }
+  if(m==='black'){right=task.a;why='Для наблюдаемых точек подходит '+engine.formulas[right][1]+'.'}
+  if(m==='capacity')right=a<=task.cap?b<=task.cap?'both':'a':b<=task.cap?'b':'neither'
+  if(m==='mean'){right=+(rows.reduce((s,r)=>s+r.values[0][metric()],0)/rows.length).toFixed(2);why='Среднее по восьми запускам · '+fmt(right)+'.'}
+  let ok=typeof right==='number'?Math.abs(Number(raw.replace(',','.'))-right)<.00001:raw===right
+  if(m==='build'){ok=rows.every(r=>r.values[0].work===r.values[1].work);why='Получилось '+cfg.factor+' · n^'+cfg.depth+'.'}
+  if(m==='arrange'){ok=a===task.goal;why='Получено '+a+' обменов.'}
+  if(!ok){message('Пока не совпало. '+task.hint);return}
+  db[index]={won:true,prediction,answer:raw};save();points()
+  explain()
+  message('✓ Опыт зачтён. '+why,true)
+  $('rcMessage').insertAdjacentHTML('beforeend',current===99?button('Свои эксперименты','toggle()','primary'):button('Следующий опыт →','next()','primary'))
+ }
+ function explain(){
+  const theory={
+   one:['1','Один доступ независимо от размера.'],log:['log n','Каждое деление вдвое убирает один двоичный разряд.'],
+   n:['n','Удвоение длины удваивает работу.'],twice:['n','Два прохода меняют коэффициент, но рост остаётся линейным.'],
+   offset:['n','Десять шагов подготовки становятся менее заметны при больших n.'],
+   layers:['n log n','На каждом из примерно log₂ n этажей обрабатывается весь массив.'],
+   square:['n²','Если удвоить обе стороны, клеток станет в четыре раза больше.'],
+   pairs:['n²','Половина квадрата без диагонали всё равно растёт квадратично.'],
+   cube:['n³','Удвоение стороны увеличивает объём в восемь раз.'],
+   power:['2ⁿ','Каждый новый объект удваивает число подмножеств.'],
+   fact:['n!','Новый объект можно вставить в каждую из n + 1 позиций.'],
+   queries:['qn','При q запросах приходится оплатить до q полных обходов.'],
+   prepared:['(n + q) log n','Стоимость подготовки распределяется между запросами.'],
+   linear:['n','В худшем случае проверяются все n ячеек. На первой позиции достаточно одной.'],
+   binary:['log n','Отсортированный массив позволяет после промаха исключить половину области поиска.'],
+   sum:['n','Каждое число считывается один раз.'],maximum:['n','Первое число задаёт рекорд, затем достаточно n − 1 сравнения.'],
+   bubble:['n²','В этой версии число сравнений всегда равно n(n − 1)/2. Обмены зависят от порядка.'],
+   smart:['n²','Если обменов нет, хватит одного прохода. Худший случай квадратичен.'],
+   selection:['n²','Для выбора очередного минимума каждый раз просматривается весь остаток.'],
+   insert:['n²','Упорядоченная часть требует меньше сдвигов, когда вход почти отсортирован.'],
+   merge:['n log n','Каждый уровень слияния требует линейной работы. Дополнительный буфер содержит n ячеек.'],
+   count:['n + k','k — длина таблицы частот. Её заполнение тоже требует времени, хотя счётчик исходного массива этого не отражает.']
+  }
+  const lines=cfg.pair.map((spec,j)=>{
+   const key=cfg.mode==='build'?['','n','square','cube'][cfg.depth]:spec.id
+   const info=theory[key],tag=j?'Б':'А'
+   if(!info){
+    const valid=rows.filter(r=>!r.values[j].error),first=valid.at(-2),second=valid.at(-1)
+    return '<p><b>'+tag+' · своя программа.</b> '+(first&&second?'При n = '+first.n+' и '+second.n+' получены '+fmt(first.values[j][metric()])+' и '+fmt(second.values[j][metric()])+'. ':'')+'Для доказательства оценки изучи циклы.</p>'
+   }
+   return '<p><b>'+tag+' · O('+info[0]+')</b> '+info[1]+'</p>'
+  })
+  $('rcLesson').innerHTML='<h3>'+(modelled?'Порядок роста':'Время в худшем случае')+'</h3>'+lines.join('')+(modelled?'':'<p>Оценка относится ко всей работе алгоритма. Отдельный счётчик может расти иначе.</p>')
+ }
+
+ function csv(){
+  if(!ready)return message('Сначала проведи серию измерений.')
+  const header=['Опыт','n','Стенд','Показатель','Значение','Чтения','Записи','Сравнения','Обмены','Буфер','Ошибка']
+  const data=[header]
+  rows.forEach((r,i)=>r.values.forEach((v,j)=>data.push([i+1,r.n,cfg.pair[j].title,modelled?'Модель':labels[metric()],v.error?'':v[metric()],v.reads,v.writes,v.checks,v.swaps,v.peak,v.error])))
+  const text=data.map(row=>row.map(x=>'"'+String(x??'').replaceAll('"','""')+'"').join(';')).join('\r\n')
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+text],{type:'text/csv;charset=utf-8'}));a.download='AlgoFactory.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
+ }
+ function catalog(){
+  $('section').innerHTML='<h3>05 · Исследовательский центр</h3><button class="level primary" onclick="load(260)">Свободный опыт · свои алгоритмы</button>'+chapters.map((name,j)=>{
+   const chunk=tasks.slice(j*10,j*10+10)
+   return '<details '+(Math.floor(current/10)===j?'open':'')+'><summary>'+(j+1)+'. '+name+' · '+chunk.filter((_,k)=>db[160+j*10+k]?.won).length+'/10</summary>'+chunk.map((m,k)=>'<button class="level '+(index===160+j*10+k?'primary':'')+'" onclick="load('+(160+j*10+k)+')">'+(j*10+k+1)+'. '+m.name+'<span>'+(db[160+j*10+k]?.won?'✓':'')+'</span></button>').join('')+'</details>'
+  }).join('')
+ }
+ function guide(){
+  modal('Как проводить опыты','<p>Запиши гипотезу, запусти стенды и проверь вывод. Гипотезу можно менять без штрафа. «Шаг» продвигает опыт на одно обращение к массиву, «Серия опытов» показывает итог сразу. В режиме формул шаг продвигает индикатор на 1%.</p><p>Ось X показывает размер массива. В серии по тестам или перестановкам используется номер опыта. Зелёный график — А, рыжий — Б. Ошибочные точки пропускаются. Для сравнения разных порядков включи логарифмическую шкалу.</p><p>Обращения — чтения и записи исходного массива. Встроенные алгоритмы считают сравнения значений, программы лаборатории — все выполненные условия. Условная энергия равна числу чтений плюс удвоенное число записей исходного массива. Обмен — отдельная операция swap. Буфер — максимальная длина дополнительного массива без регистров. Показатель команд доступен при сравнении двух собственных программ.</p><p>Свободный опыт загружает текущие программы, прошлые запуски и команды библиотеки. В режиме тестов используется задание первой выбранной программы с номером. На других входах общая корректность не гарантируется. Для программы действует ограничение 150 000 команд на один запуск. Библиотечная команда стартует с нулевыми регистрами, i = 0, j = n − 1.</p><p>Модель показывает работу по заданной формуле. Для 2ⁿ и n! размеры ограничены. Оценки по конечным наборам не являются доказательством асимптотики.</p>')
+ }
+ function full(){
+  const box=$('centerLab')
+  if(document.fullscreenElement)return document.exitFullscreen()
+  if(box.requestFullscreen)box.requestFullscreen().catch(()=>message('Браузер не разрешил полноэкранный режим.'))
+  else message('Полноэкранный режим не поддерживается браузером.')
+ }
+ return {open,close,pause,play,step,finish,chart,grade,guide,catalog,change,shuffle,toggle,resize,csv,pick,swap,full,
+  rewind:preview,restart:()=>open(index),next:()=>load(index+1),toLab:()=>load(40+(cfg.origin??cfg.pair.find(s=>s.origin!=null)?.origin??0)),
+  hint(){if(free)guide();else modal('Подсказка','<p>'+esc(task.hint)+'</p>')}}
+})()
+
+
+sortable($('rcTiles'),'button',Research.swap,true)
+// END_CENTER_JS
+load(location.hash==='#research'?(db.current>=160&&db.current<260?db.current:160):location.hash==='#compare'?260:location.hash==='#workshop'?(db.current>=140&&db.current<160?db.current:140):location.hash==='#lab'?(db.current>=40&&db.current<140?db.current:40):db.current||0)
 </script></html>

@@ -116,7 +116,6 @@ dialog{color:inherit;width:min(560px,94%);padding:20px;max-height:88dvh;overflow
  .routes .flow{stroke-dasharray:6 6;animation:travel .5s linear infinite}
  @keyframes travel{to{stroke-dashoffset:-24}}
 }
-
 @media(max-width:440px){header nav svg{display:none}header nav b{font-size:17px}header nav button{font-size:12px;padding:6px}}</style>
 <header><nav><a class="school-link" href="../#school" aria-label="Вернуться в раздел Школа" title="Вернуться в раздел Школа">←<span> Школа</span></a><svg viewBox="0 0 50 46" fill="#ff8750"><path d="M22 6h5v10h-5z"/><circle cx="24.5" cy="6" r="5"/><rect y="14" width="49" height="31" rx="10"/><rect x="5" y="20" width="39" height="18" rx="8" fill="#173135"/><path stroke="#affece" stroke-width="5" stroke-linecap="round" d="M16 26v6m17-6v6"/></svg><b>Algo<span>Factory</span></b><span id="score"></span><button onclick="levels()">▦ Уровни</button><button onclick="help()">Помощь</button></nav></header>
 <main><div class="title"><div><small id="chapter"></small><h1 id="name"></h1><p id="task"></p></div><button onclick="hint()">Подсказка</button></div>
@@ -279,7 +278,86 @@ dialog button:hover:enabled{transform:none}
 <footer><button class="flat" onclick="Lab.fast()">Проверить все</button><button class="flat" onclick="Lab.history()">Варианты</button><button class="flat" onclick="Lab.undo()">Отменить</button><button class="flat" onclick="Lab.clear()">Очистить</button></footer>
 <div id="labStatus" aria-live="polite"></div>
 </div></aside></div>
-<!-- END_LAB_UI --></main>
+<!-- END_LAB_UI --><!-- WORK_UI -->
+<style>
+body.building main>.grid:not(#works),#works[hidden]{display:none}
+.building .title{margin:12px 0}.building h1{font-size:29px}
+#works{grid-template-columns:minmax(0,1.65fr) minmax(330px,1fr);margin-bottom:20px}
+#works .bar{padding:10px 13px}#works h2{font-size:18px}
+#works button,#works select{padding:8px;font-size:14px}
+#yard{isolation:isolate;position:relative;container-type:inline-size;aspect-ratio:2.22;background:radial-gradient(#437174,#20404a);overflow:hidden}
+#yard>svg{display:block;width:100%;height:100%}
+#yard .unit{position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%);background:#29434c;color:#c2d6c6;width:13%;height:28%;border:.45cqw dashed #89afa1;border-radius:1.6cqw;font:bold 4cqw Consolas,monospace;padding:0;box-shadow:0 .7cqw #112c34;touch-action:none;user-select:none}
+#yard .unit:before{content:attr(data-tag);position:absolute;top:-3.8cqw;left:0;width:100%;font:bold 2.2cqw monospace;color:#ffe9b0}
+#yard .unit.filled{background:#ffbf62;border-style:solid;border-color:#152f36;color:#233339;box-shadow:inset 0 .75cqw #ffe2a1,inset 0 -.8cqw #db7139,0 .75cqw #19323d;cursor:grab}
+#yard .unit.lower.filled{background:#7fd1bd;box-shadow:inset 0 .75cqw #a9f5d3,inset 0 -.8cqw #459584,0 .75cqw #19323d}
+#yard #unit0{font:bold 2cqw 'Segoe UI',sans-serif;width:17%;height:26%;background:#c9b8fc;color:#182f3a;border:solid .45cqw #142937;cursor:pointer;touch-action:manipulation}
+#yard .unit.chosen{outline:.45cqw solid #fff9d8;outline-offset:.45cqw}
+#yard .unit.running,#yard .unit.hoverSlot{outline:.65cqw solid #8effab;outline-offset:.5cqw;filter:brightness(1.1)}
+.cargo{position:absolute;z-index:5;transform:translate(-50%,-50%);padding:.6cqw;min-width:5cqw;text-align:center;border:.32cqw solid #223338;border-radius:1cqw;font:bold 3cqw monospace;color:#18323a;background:#ffe998;pointer-events:none}
+#supply{font:bold 16px monospace}#equipment{display:grid;grid-template-columns:1fr 1fr;padding:12px;gap:8px}
+#equipment button{text-align:left;display:flex;align-items:center;gap:4px;justify-content:center;flex-wrap:wrap}
+#equipment button.picked{background:#a6e0cb}
+#equipment small{font-size:12px;letter-spacing:0}
+#stationNote,#contract,.outlets{padding:10px 13px;font-size:15px;line-height:1.5}
+#stationNote{background:#efe8d5}
+.outlets{display:grid;grid-template-columns:1fr 1fr;gap:10px;font:600 16px Consolas,monospace}
+.outlets>div{border:2px solid #264144;border-radius:9px;padding:8px;background:#ffe4ad;overflow-wrap:anywhere}
+.outlets>div+div{background:#c4efdc}.outlets b,.outlets small{display:block;margin-bottom:4px}.outlets small{margin-top:7px}
+#lineButtons{display:flex;flex-wrap:wrap;gap:8px;padding:10px 12px;border-top:2px solid;align-items:center}
+#goLine{flex:1}
+@media(max-width:760px){#works{display:flex;gap:12px}#works aside{order:1}#works .bar{padding:7px}.building h1{font-size:22px}#works h2{font-size:15px}#works button,#works select{padding:6px;font-size:13px}.outlets{font-size:14px;padding:7px}#supply{font-size:13px}#equipment{padding:8px;gap:6px}#stationNote,#contract{font-size:13px;padding:6px}#lineButtons{gap:5px}}
+@media(max-width:760px){#yard .unit:before{font-size:2.9cqw;top:-4.6cqw}#yard #unit0{font-size:2.7cqw}#yard .unit{font-size:4.7cqw}#works #lineButtons button{padding:5px;font-size:12px}#lineButtons #power{font-size:13px}#works #lineButtons select{padding:4px;font-size:12px}#works #lineButtons{padding:8px 5px}}
+</style>
+<div id="works" class="grid" hidden>
+<section class="panel">
+<div class="bar"><small>Вход</small><span id="supply"></span><select id="batch" aria-label="Выбор партии" onchange="Workshop.resetLine()"></select></div>
+<div id="yard">
+<svg viewBox="0 0 720 324" preserveAspectRatio="none" aria-hidden="true">
+<defs>
+<pattern id="plate" width="48" height="48" patternUnits="userSpaceOnUse"><path d="M0 48V0H48" stroke="#90c4b0" stroke-width="2" opacity=".19" fill="none"/><circle cx="6" cy="6" r="2" fill="#162f39"/></pattern>
+<path id="lineA" d="M-20 162H144Q165 162 165 136V106Q165 81 190 81H730"/>
+<path id="lineB" d="M-20 162H144Q165 162 165 188V218Q165 243 190 243H730"/>
+<g id="paths" fill="none"><use href="#lineA"/><use href="#lineB"/></g>
+</defs>
+<rect width="720" height="324" fill="url(#plate)"/>
+<use href="#paths" stroke="#142c36" stroke-width="50"/>
+<use href="#paths" stroke="#789597" stroke-width="41"/>
+<use href="#paths" stroke="#294452" stroke-width="34"/>
+<use href="#paths" stroke="#597377" stroke-dasharray="6 14" stroke-width="32"/>
+<g font-family="monospace" font-size="33" font-weight="bold" fill="#ffdd86" text-anchor="middle">
+<text x="311" y="92">»</text><text x="469" y="92">»</text><text x="618" y="92">»</text>
+<text x="311" y="254">»</text><text x="469" y="254">»</text><text x="618" y="254">»</text>
+<rect x="650" y="45" width="62" height="72" rx="9" stroke="#172c34" stroke-width="5"/><rect x="650" y="207" width="62" height="72" rx="9" stroke="#172c34" stroke-width="5" fill="#88dfc7"/>
+<text x="681" y="93" fill="#19313c">А</text><text x="681" y="255" fill="#19313c">Б</text>
+</g></svg>
+<button class="unit" id="unit0" data-tag="УСЛОВИЕ" style="--x:11%;--y:50%" onclick="Workshop.choose(0)"></button>
+</div>
+<div class="outlets"><div><b>Порт А</b><span id="actualA"></span><small>Заказ А</small><span id="expectA"></span></div><div><b>Порт Б</b><span id="actualB"></span><small>Заказ Б</small><span id="expectB"></span></div></div>
+<div id="stationNote" aria-live="polite"></div>
+<div id="lineButtons"><b id="power"></b><button class="primary" id="goLine" onclick="Workshop.go(true)">▶ Пуск</button><button onclick="Workshop.back()" aria-label="Назад">↶</button><button onclick="Workshop.go()">Шаг</button><button onclick="Workshop.resetLine()">↺</button><select id="lineSpeed" aria-label="Скорость"><option>1×</option><option>3×</option><option>8×</option></select><button onclick="Workshop.go(false,true)">Проверить</button></div>
+<div id="contract" aria-live="polite"></div>
+</section>
+<aside class="panel"><div class="bar"><h2 id="socket">Устройство</h2><button class="flat" onclick="Workshop.guide()">Справочник ↗</button></div>
+<div id="equipment"></div><div class="bar"><button class="flat" onclick="Workshop.undo()">↶ Отменить</button><button class="flat" onclick="Workshop.clear()">Очистить</button></div></aside>
+</div>
+<style>
+#scene #cranes{display:none;position:absolute;inset:0;pointer-events:none;z-index:5;height:100%}
+.warehouse #scene #cranes{display:block}
+.waitingBox{position:absolute;transform:translate(-50%,-50%);width:7cqw;height:7cqw;line-height:6cqw;text-align:center;border:.35cqw solid;border-radius:.9cqw;background:#ffca66;font-size:3.3cqw;font-weight:bold}
+.cmd{touch-action:none;user-select:none;cursor:grab}
+.cmd small:before{content:'⠿';display:inline-block;margin-right:3px;color:#577d76;font-size:16px;vertical-align:middle}
+.cmd select,.cmd button{cursor:pointer}
+.cmd .expr{cursor:grab}
+.cmd.moving,.unit.moving{opacity:.35}
+.cmd.beforeRow{box-shadow:0 -4px #ec5d23}
+.cmd.afterRow{box-shadow:0 4px #ec5d23}
+.ghostCmd{position:fixed!important;margin:0!important;z-index:9999;pointer-events:none;box-shadow:0 6px 12px #112c3644!important;opacity:.94;background:#fff2b6!important;border:2px solid #264144!important;overflow:hidden;padding:4px;transform:rotate(-1deg)}
+.ghostCmd button{font-size:14px;padding:3px}.ghostCmd .expr{flex:1}
+@media(max-width:980px){.cmd small:before{font-size:12px;margin-right:1px}#labCode .cmd small{min-width:31px}}
+@media(max-width:400px){#list.routed .cmd{font-size:11px;padding:2px;gap:1px}#list.routed .cmd small{font-size:10px}#list.routed .cmd select{max-width:60px}}
+</style>
+<!-- END_WORK_UI --></main>
 <dialog id="modal"><div class="row"><h2 id="heading"></h2><button onclick="$('modal').close()" aria-label="Закрыть">×</button></div><div id="content"></div></dialog>
 <script>
 'use strict'
@@ -508,16 +586,19 @@ try{
 let index=0,mission,tests,program,runHistory,trace=null,pos=0,timer=null,undoStack=[]
 function save(){try{localStorage.setItem('af_v2',JSON.stringify(db))}catch{}}
 function record(){return db[index]}
-function points(){$('score').textContent='✓ '+Array.from({length:140},(_,k)=>db[k]?.won).filter(Boolean).length+' / 140'}
+function points(){$('score').textContent='✓ '+Array.from({length:160},(_,k)=>db[k]?.won).filter(Boolean).length+' / 160'}
 function load(k){
  window.scrollTo(0,0);
  $('modal').close();pause();Lab.stop()
- $('lab').hidden=k<40
- document.body.classList.toggle('research',k>=40)
+ Workshop.pauseLine();Crane.rest()
+ const building=k>=140,research=k>=40&&!building
+ $('works').hidden=!building;$('lab').hidden=!research
+ document.body.classList.toggle('research',research);document.body.classList.toggle('building',building)
+ if(building)return Workshop.open(k-140)
  if(k>=40)return Lab.loadLab(k-40)
  index=k;db.current=k;mission=missions[k];tests=mission[6]||base
  db[k]??={code:[],runs:[]};program=record().code;runHistory=record().runs;undoStack=[]
- $('chapter').textContent='04 · Инженерный цех / 0'+(1+Math.floor((k-20)/5))+' · '+chapters[Math.floor((k-20)/5)]+'  /  Уровень '+(k-19)
+ $('chapter').textContent='04 · Архив цеха / 0'+(1+Math.floor((k-20)/5))+' · '+chapters[Math.floor((k-20)/5)]+'  /  Уровень '+(k-19)
  $('name').textContent=mission[0];$('task').textContent=mission[1];points()
  $('test').innerHTML=tests.map((_,j)=>'<option value="'+j+'">Тест '+(j+1)+' из '+tests.length+'</option>').join('')
  if(!atomic())$('tools').innerHTML=[...mission[2]].map(key=>'<button title="'+ops[key][2]+'" onclick="add(\''+key+'\')">'+icon(key)+ops[key][1]+'</button>').join('')
@@ -566,7 +647,7 @@ function tick(auto){
  if(pos===trace.frames.length){
   let t=trace;pause();if(!atomic())trace=null;finish(t);return
  }
- if(auto){$('play').textContent='Ⅱ Пауза';timer=setTimeout(()=>tick(true),580/parseInt($('speed').value))}
+ if(auto){$('play').textContent='Ⅱ Пауза';timer=setTimeout(()=>tick(true),(atomic()&&f.mem&&'RWTLFBU'.includes(f.op)?1220:580)/parseInt($('speed').value))}
 }
 function assess(code){
  let runs=tests.map(a=>{let t=run(a,code),goal=mission[3](a);return {...t,goal,ok:!t.error&&String(t.a)===String(goal)}})
@@ -587,11 +668,11 @@ function finish(t){
  r.innerHTML=(win?'✓ Уровень пройден! ':'')+'Тесты '+correct+' / '+tests.length+' · максимум '+max+' из '+mission[4]+
  (win?'<p><button class="primary" onclick="'+(index===missions.length-1?'levels()':'load('+(index===19?40:index+1)+')')+'">'+(index===missions.length-1?'К уровням':'Следующий уровень →')+'</button></p>':'<p>Тест '+(bad+1)+' · '+(b.error||(b.ok?'Лимит превышен на '+(b.cost-mission[4]):'получено ['+display(b.a)+'], нужно ['+display(b.goal)+']'))+'</p><button onclick="$(\'test\').value='+bad+';reset()">Разобрать тест</button>')
 }
-function modal(title,html){pause();Lab.stop();$('heading').textContent=title;$('content').innerHTML=html;if(!$('modal').open)$('modal').showModal();$('modal').scrollTop=0}
+function modal(title,html){Workshop.pauseLine();pause();Lab.stop();$('heading').textContent=title;$('content').innerHTML=html;if(!$('modal').open)$('modal').showModal();$('modal').scrollTop=0}
 function levels(){catalog()}
-function hint(){if(index>=40)return Lab.hint();modal('Подсказка','<p>'+mission[5]+'</p>')}
+function hint(){if(index>=140)return Workshop.hint();if(index>=40)return Lab.hint();modal('Подсказка','<p>'+mission[5]+'</p>')}
 function manual(){if(atomic())return modal("Команды",[...mission[2]].map(k=>"<h3>"+commands[k][1]+"</h3><p>"+commands[k][2]+"</p>").join(""));modal('Операции цеха',[...mission[2]].map(k=>'<h3>'+ops[k][1]+'</h3><p>'+ops[k][2]+'</p>').join(''))}
-function help(){if(index>=40)return Lab.guide();if(atomic())return machineHelp();modal('Как играть','<p>Робот читает ящики слева направо. Собери программу, которая превратит вход в указанный результат на каждом тесте. Повторы чисел важны.</p><h3>Сборка и отладка</h3><p>Нажми на блок, чтобы добавить его. Стрелки меняют порядок, × удаляет блок. «Пуск» показывает выбранный тест и проверяет остальные. «Шаг» позволяет проследить отдельные действия. ↺ возвращает исходные ящики.</p><h3>Лимит на каждый тест</h3><p>Одна операция — одна проверка ящика, изменение номера, перенос при развороте или распределении, либо сравнение двух чисел. Обмен входит в сравнение. Управление циклом и вывод результата бесплатны.</p><p>Запусти разные программы и открой «Сравнить стратегии». Прогресс хранится в этом браузере.</p><button onclick="manual()">Справочник блоков</button>')}
+function help(){if(index>=140)return Workshop.guide();if(index>=40)return Lab.guide();if(atomic())return machineHelp();modal('Как играть','<p>Робот читает ящики слева направо. Собери программу, которая превратит вход в указанный результат на каждом тесте. Повторы чисел важны.</p><h3>Сборка и отладка</h3><p>Нажми на блок, чтобы добавить его. Перетаскивай команды за номер строки или используй стрелки, × удаляет блок. «Пуск» показывает выбранный тест и проверяет остальные. «Шаг» позволяет проследить отдельные действия. ↺ возвращает исходные ящики.</p><h3>Лимит на каждый тест</h3><p>Одна операция — одна проверка ящика, изменение номера, перенос при развороте или распределении, либо сравнение двух чисел. Обмен входит в сравнение. Управление циклом и вывод результата бесплатны.</p><p>Запусти разные программы и открой «Сравнить стратегии». Прогресс хранится в этом браузере.</p><button onclick="manual()">Справочник блоков</button>')}
 function detail(){
  const rows=tests.map((a,j)=>'<tr><td>'+display(a)+'</td>'+runHistory.slice(0,2).map(s=>{let t=run(a,decode(s));return '<td>'+t.cost+(t.error||String(t.a)!==String(mission[3](a))?' ×':'')+'</td>'}).join('')+'</tr>')
  return runHistory.length<2?'':'<h3>Два последних запуска</h3><table><tr><th>Вход</th><th>Сейчас</th><th>До этого</th></tr>'+rows.join('')+'</table><p>Числа показывают затраты на каждом тесте. × означает ошибку в результате.</p>'
@@ -704,6 +785,7 @@ function center(el){
 function sceneMotion(f,origin){
  const scene=$('scene'),hand=$('handBox'),shelf=$('heldBox'),bin=$('bins').children[f.cell]?.firstElementChild
  if(!motion()||!f.op||f.done||f.error)return
+ if(f.mem&&'RWTLFBU'.includes(f.op))return Crane.launch(f,origin)
  const ms=duration(),op=f.op
  let dest=hand,value=f.hand
  if(op==='W'){dest=document.querySelector('.exit');value=f.out.at(-1)}
@@ -742,6 +824,7 @@ function celebrate(win){
  }
 }
 function stateView(f={cursor:0,mem:mission[7],i:0,out:[],cost:0,pc:-1},animate=true){
+ Crane.rest()
  $('scene').querySelectorAll('.parcel,.spark').forEach(el=>el.remove())
  for(const id of ['heldBox','handBox'])$(id).getAnimations().forEach(a=>a.cancel())
  const origin=f.op==='R'?center($('belt').firstElementChild):'WPT'.includes(f.op)?center($('handBox')):null
@@ -767,17 +850,17 @@ function previous(){
  if(trace&&pos>0){pos--;$('result').innerHTML='';stateView(trace.frames[pos-1],false)}
 }
 function machineHelp(){
- modal('Как работает робот','<p>Первый ящик находится слева. На конвейере видны до шести ящиков, в зоне приёмки склада — до трёх. «Взять» снимает крайний левый ящик, заменяя число в руках. Пустой вход при чтении завершает программу. «Отправить» освобождает руки.</p><p>'+(index<10?'На полку помещается один ящик. Работа с полкой открывается в шестом задании. «Отложить» освобождает руки. «Вернуть» освобождает полку и заменяет число в руках.':'На складе выбери адрес прямо в строке команды. Запись и чтение копируют число. Знак «—» означает пустую ячейку, 0 — число. Начальные значения восстанавливаются для каждого теста.')+'</p><p>Линия слева соединяет команду перехода с её целью. При выполнении перехода линия и цель подсвечиваются зелёным. Число после стрелки — номер следующей строки при переходе. «Конец» указывает на строку за программой. При добавлении команды она занимает эту строку. Ложное условие ведёт к следующей команде.</p><p>Каждая выполненная команда стоит один шаг, включая переходы и чтение с пустой ленты. Пройди все тесты в пределах лимита. Стрелка назад позволяет повторить шаг.</p><button onclick="manual()">Справочник команд</button>')
+ modal('Как работает робот','<p>Перетаскивай команды за номер строки. Первый ящик находится слева. На конвейере видны до шести ящиков, в зоне приёмки склада — до трёх. «Взять» снимает крайний левый ящик, заменяя число в руках. Пустой вход при чтении завершает программу. «Отправить» освобождает руки.</p><p>'+(index<10?'На полку помещается один ящик. Работа с полкой открывается в шестом задании. «Отложить» освобождает руки. «Вернуть» освобождает полку и заменяет число в руках.':'На складе выбери адрес прямо в строке команды. Запись и чтение копируют число. Знак «—» означает пустую ячейку, 0 — число. Начальные значения восстанавливаются для каждого теста.')+'</p><p>Линия слева соединяет команду перехода с её целью. При выполнении перехода линия и цель подсвечиваются зелёным. Число после стрелки — номер следующей строки при переходе. «Конец» указывает на строку за программой. При добавлении команды она занимает эту строку. Ложное условие ведёт к следующей команде.</p><p>Каждая выполненная команда стоит один шаг, включая переходы и чтение с пустой ленты. Пройди все тесты в пределах лимита. Стрелка назад позволяет повторить шаг.</p><button onclick="manual()">Справочник команд</button>')
 }
 function catalog(){
  modal('Уровни · '+$('score').textContent,'<div class="tabs">'+['Конвейер','Склад','Лаборатория','Инженерный цех'].map((s,j)=>'<button onclick="sectionTab('+j*10+')">'+s+'</button>').join('')+'</div><div id="section"></div>')
- sectionTab(index<10?0:index<20?10:index<40?30:20)
+ sectionTab(index<10?0:index<20?10:index<40||index>=140?30:20)
 }
 function sectionTab(start){
  let last=start===30?40:start+10
  for(let [j,b] of [...document.querySelectorAll('.tabs button')].entries())b.classList.toggle('primary',start===j*10)
  if(start===20)return Lab.catalog()
- if(start===30)start=20
+ if(start===30)return Workshop.catalog()
  $('section').innerHTML='<h3>'+['01 · Поток и одна полка','02 · Ячейки массива','04 · Инженерный цех'][start/10]+'</h3>'+missions.slice(start,last).map((m,n)=>'<button class="level '+(index===start+n?'primary':'')+'" onclick="load('+(start+n)+')">'+(n+1)+'. '+m[0]+'<span>'+(db[start+n]?.won?'✓':'')+'</span></button>').join('')
 }
 
@@ -1060,7 +1143,7 @@ const Lab=(()=>{
   record().runs=[{code:lines,good,worst},...runs].slice(0,8)
   if(win){record().won=true;points()}
   save()
-  box.innerHTML='<b>Тесты '+good+' / '+results.length+' · максимум шагов — '+worst+'</b><br>'+(win?'✓ Опыт завершён. <button class="primary" onclick="load('+(num===99?20:index+1)+')">'+(num===99?'Инженерный цех':'Дальше →')+'</button>':'Тест '+(wrong+1)+' · '+esc(row.error||'Получено ['+row.actual.join(', ')+'], нужно ['+task.tests[wrong].goal.join(', ')+']')+' <button onclick="Lab.review('+wrong+')">Разобрать</button>')
+  box.innerHTML='<b>Тесты '+good+' / '+results.length+' · максимум шагов — '+worst+'</b><br>'+(win?'✓ Опыт завершён. <button class="primary" onclick="load('+(num===99?140:index+1)+')">'+(num===99?'Инженерный цех':'Дальше →')+'</button>':'Тест '+(wrong+1)+' · '+esc(row.error||'Получено ['+row.actual.join(', ')+'], нужно ['+task.tests[wrong].goal.join(', ')+']')+' <button onclick="Lab.review('+wrong+')">Разобрать</button>')
   if(win&&motion())$('bench').animate([{filter:'brightness(1.35)'},{filter:'brightness(1)'}],600)
  }
  function tick(auto){
@@ -1073,7 +1156,7 @@ const Lab=(()=>{
   modal('Последние варианты','<p>Нажми на программу, чтобы вернуть её. Сравни число пройденных тестов и максимальное число шагов.</p>'+ (record().runs.map(({code,worst,good},j)=>'<details><summary>'+good+' / '+task.tests.length+' · шаги '+worst+' · строки '+code.length+'</summary>'+listing(code)+'<button onclick="Lab.restore('+j+')">Вернуть программу</button></details>').join('')||'Запусти первую проверку.'))
  }
  function guide(){
-  modal('Справочник лаборатории','<p>Оранжевый захват A читает и записывает элемент i. Фиолетовый B работает с j. В начале i = 0, j = n − 1. Индексы можно сдвигать, но читать за границами нельзя.</p><p>n — длина, p — параметр поиска. Остальные регистры и десять счётчиков F[0…9] начинают с нуля. F[A] обращается к счётчику с номером, равным значению A.</p><h3>Как собрать цикл</h3><p>1. Если i ≥ n, перейди на 5.<br>2. Выведи A.<br>3. Прибавь 1 к i.<br>4. Перейди на 1.</p><p>При вставке в середину программы переходы на старые строки перенумеруются автоматически. Для перехода вперёд можно временно указать 1, затем изменить адрес. Нажми на строку, чтобы изменить её параметры. Номер за последней строкой завершает программу. Если добавить строку, переход попадёт на неё.</p><p>Переделай несколько строк в свою команду через «Библиотеку». Для изменения раскрой вызов в строки. Вложенные команды копируются при сохранении.</p><p>Проверяется либо массив на стенде, либо последовательность вывода. Каждый шаг, включая переходы и работу внутри команд, расходует лимит. «Проверить все» сразу показывает итог. Стрелка назад позволяет изучить уже выполненные шаги.</p>')
+  modal('Справочник лаборатории','<p>Оранжевый захват A читает и записывает элемент i. Фиолетовый B работает с j. В начале i = 0, j = n − 1. Индексы можно сдвигать, но читать за границами нельзя.</p><p>n — длина, p — параметр поиска. Остальные регистры и десять счётчиков F[0…9] начинают с нуля. F[A] обращается к счётчику с номером, равным значению A.</p><h3>Как собрать цикл</h3><p>1. Если i ≥ n, перейди на 5.<br>2. Выведи A.<br>3. Прибавь 1 к i.<br>4. Перейди на 1.</p><p>Перетаскивай строки за номер. При вставке в середину программы переходы на старые строки перенумеруются автоматически. Для перехода вперёд можно временно указать 1, затем изменить адрес. Нажми на строку, чтобы изменить её параметры. Номер за последней строкой завершает программу. Если добавить строку, переход попадёт на неё.</p><p>Переделай несколько строк в свою команду через «Библиотеку». Для изменения раскрой вызов в строки. Вложенные команды копируются при сохранении.</p><p>Проверяется либо массив на стенде, либо последовательность вывода. Каждый шаг, включая переходы и работу внутри команд, расходует лимит. «Проверить все» сразу показывает итог. Стрелка назад позволяет изучить уже выполненные шаги.</p>')
  }
  return {loadLab,stop,reset,compose,modify,accept,move,guide,library,inspect,store,use,expand,history,
   restore(j){close();commit(record().runs[j].code)},clear(){commit([])},undo(){if(past.length)commit(past.pop(),false)},
@@ -1089,5 +1172,326 @@ const Lab=(()=>{
   }}
 })()
 // END_LAB_JS
-load(location.hash==='#lab'&&!(db.current>=40)?40:db.current||0)
+// WORK_JS
+const plantGoals=[[{"a":[4,0,6],"b":[7,3,9],"limit":6},{"a":[0,2,2],"b":[5,5,7,5],"limit":7},{"a":[],"b":[1,1,1,9,3],"limit":5},{"a":[2,4,0,6],"b":[],"limit":4},{"a":[0,4,8,2],"b":[9,5,1,7],"limit":8},{"a":[0],"b":[],"limit":1},{"a":[8,6,8,0,4],"b":[5,3,5],"limit":8},{"a":[0,8,8,2,2,2],"b":[1,1],"limit":8}],[{"a":[4,0,3],"b":[7,6,9],"limit":6},{"a":[0,2,2],"b":[5,5,7,5],"limit":7},{"a":[1,1,1,3],"b":[9],"limit":5},{"a":[2,4,0],"b":[6],"limit":4},{"a":[0,4,1,2],"b":[9,5,7,8],"limit":8},{"a":[0],"b":[],"limit":1},{"a":[3,0,4],"b":[8,6,8,5,5],"limit":8},{"a":[1,0,1,2,2,2],"b":[8,8],"limit":8}],[{"a":[4,0,6],"b":[7,3,9],"limit":6},{"a":[5,0,2,5],"b":[5,2,7],"limit":7},{"a":[1,1,3],"b":[1,9],"limit":5},{"a":[2,0],"b":[4,6],"limit":4},{"a":[9,5,1,8],"b":[0,4,7,2],"limit":8},{"a":[0],"b":[],"limit":1},{"a":[8,8,3,0],"b":[6,5,5,4],"limit":8},{"a":[1,1,8,2],"b":[0,8,2,2],"limit":8}],[{"a":[1],"b":[4,7,3,6,9],"limit":7},{"a":[1],"b":[5,5,2,2,7,5],"limit":8},{"a":[],"b":[1,1,1,9,3],"limit":5},{"a":[1],"b":[2,4,6],"limit":5},{"a":[1],"b":[9,5,4,1,7,8,2],"limit":9},{"a":[1],"b":[],"limit":2},{"a":[1],"b":[8,6,8,5,3,5,4],"limit":9},{"a":[1],"b":[1,1,8,8,2,2,2],"limit":9}],[{"a":[8,0,12],"b":[7,3,9],"limit":9},{"a":[0,4,4],"b":[5,5,7,5],"limit":10},{"a":[],"b":[1,1,1,9,3],"limit":5},{"a":[4,8,0,12],"b":[],"limit":8},{"a":[0,8,16,4],"b":[9,5,1,7],"limit":12},{"a":[0],"b":[],"limit":2},{"a":[16,12,16,0,8],"b":[5,3,5],"limit":13},{"a":[0,16,16,4,4,4],"b":[1,1],"limit":14}],[{"a":[6,5,8],"b":[5,1,4],"limit":12},{"a":[4,4,6,4],"b":[1,3,3],"limit":14},{"a":[8],"b":[2,2,2,4],"limit":10},{"a":[5],"b":[3,5,1],"limit":8},{"a":[8,4,6,7],"b":[1,5,2,3],"limit":16},{"a":[],"b":[1],"limit":2},{"a":[7,5,7,4,4],"b":[4,1,5],"limit":16},{"a":[7,7],"b":[2,1,2,3,3,3],"limit":16}],[{"a":[6,0,4],"b":[7,3,9],"limit":15},{"a":[2,2,0],"b":[5,5,7,5],"limit":16},{"a":[],"b":[1,1,1,9,3],"limit":5},{"a":[6,0,4,2],"b":[],"limit":16},{"a":[2,8,4,0],"b":[9,5,1,7],"limit":20},{"a":[0],"b":[],"limit":4},{"a":[4,0,8,6,8],"b":[5,3,5],"limit":23},{"a":[2,2,2,8,8,0],"b":[1,1],"limit":26}],[{"a":[4,3],"b":[7,6,9],"limit":9},{"a":[2,2],"b":[5,5,7,5],"limit":10},{"a":[1,1,1,3],"b":[9],"limit":9},{"a":[2,4],"b":[6],"limit":7},{"a":[4,1,2],"b":[9,5,7,8],"limit":12},{"a":[],"b":[],"limit":2},{"a":[3,4],"b":[8,6,8,5,5],"limit":11},{"a":[1,1,2,2,2],"b":[8,8],"limit":14}],[{"a":[4,0,6],"b":[7,7,3,3,9,9],"limit":15},{"a":[5,0,2,5],"b":[5,5,2,2,7,7],"limit":16},{"a":[1,1,3],"b":[1,1,9,9],"limit":11},{"a":[2,0],"b":[4,4,6,6],"limit":10},{"a":[9,5,1,8],"b":[0,0,4,4,7,7,2,2],"limit":20},{"a":[0],"b":[],"limit":1},{"a":[8,8,3,0],"b":[6,6,5,5,5,5,4,4],"limit":20},{"a":[1,1,8,2],"b":[0,0,8,8,2,2,2,2],"limit":20}],[{"a":[10,2,14],"b":[6,2,8],"limit":15},{"a":[2,6,6],"b":[4,4,6,4],"limit":17},{"a":[],"b":[0,0,0,8,2],"limit":10},{"a":[6,10,2,14],"b":[],"limit":12},{"a":[2,10,18,6],"b":[8,4,0,6],"limit":20},{"a":[2],"b":[],"limit":3},{"a":[18,14,18,2,10],"b":[4,2,4],"limit":21},{"a":[2,18,18,6,6,6],"b":[0,0],"limit":22}],[{"a":[9,6,7],"b":[8,0,6],"limit":18},{"a":[5,7,5,5],"b":[0,4,4],"limit":22},{"a":[9],"b":[2,2,2,6],"limit":12},{"a":[6],"b":[4,8,0],"limit":10},{"a":[8,7,5,9],"b":[0,8,2,4],"limit":24},{"a":[],"b":[0],"limit":2},{"a":[5,5,8,6,8],"b":[6,0,8],"limit":26},{"a":[8,8],"b":[2,0,2,4,4,4],"limit":20}],[{"a":[4,4,10],"b":[7,10,19],"limit":18},{"a":[0,2,4],"b":[5,10,17,22],"limit":21},{"a":[],"b":[1,2,3,12,15],"limit":15},{"a":[2,6,6,12],"b":[],"limit":12},{"a":[0,4,12,14],"b":[9,14,15,22],"limit":24},{"a":[0],"b":[],"limit":3},{"a":[8,14,22,22,26],"b":[5,8,13],"limit":24},{"a":[0,8,16,18,20,22],"b":[1,2],"limit":24}],[{"a":[4,6],"b":[10,9],"limit":18},{"a":[5,7],"b":[7,7],"limit":21},{"a":[2,3],"b":[10],"limit":15},{"a":[2],"b":[10],"limit":12},{"a":[14,9],"b":[4,9],"limit":24},{"a":[0],"b":[],"limit":3},{"a":[16,3],"b":[11,9],"limit":24},{"a":[2,10],"b":[8,4],"limit":24}],[{"a":[4,0,3],"b":[7,6,9],"limit":12},{"a":[0,2],"b":[5,7,5],"limit":14},{"a":[1,3],"b":[9],"limit":10},{"a":[2,4,0],"b":[6],"limit":8},{"a":[0,4,1,2],"b":[9,5,7,8],"limit":16},{"a":[0],"b":[],"limit":2},{"a":[3,0,4],"b":[8,6,8,5],"limit":16},{"a":[1,0,1,2],"b":[8],"limit":16}],[{"a":[10],"b":[19],"limit":18},{"a":[4],"b":[22],"limit":21},{"a":[],"b":[15],"limit":15},{"a":[12],"b":[],"limit":12},{"a":[14],"b":[22],"limit":24},{"a":[0],"b":[],"limit":3},{"a":[26],"b":[13],"limit":24},{"a":[22],"b":[2],"limit":24}],[{"a":[8,12],"b":[7,7,3,3,9,9],"limit":20},{"a":[4,4],"b":[5,5,5,5,7,7,5,5],"limit":24},{"a":[],"b":[1,1,1,1,1,1,9,9,3,3],"limit":20},{"a":[4,8,12],"b":[],"limit":11},{"a":[8,16,4],"b":[9,9,5,5,1,1,7,7],"limit":27},{"a":[],"b":[],"limit":2},{"a":[16,12,16,8],"b":[5,5,3,3,5,5],"limit":26},{"a":[16,16,4,4,4],"b":[1,1,1,1],"limit":25}],[{"a":[9,13],"b":[4,3],"limit":21},{"a":[12,10],"b":[2,2],"limit":24},{"a":[9],"b":[1,1,1,3],"limit":14},{"a":[6],"b":[2,4],"limit":12},{"a":[15,14],"b":[4,1,2],"limit":26},{"a":[],"b":[],"limit":2},{"a":[5,13,14],"b":[3,4],"limit":30},{"a":[16],"b":[1,1,2,2,2],"limit":21}],[{"a":[6,6,10],"b":[19,10,7],"limit":36},{"a":[5,7,7,12],"b":[14,7,5],"limit":42},{"a":[3,4,5],"b":[10,1],"limit":30},{"a":[0,2],"b":[10,4],"limit":24},{"a":[8,9,14,23],"b":[13,11,4,0],"limit":48},{"a":[0],"b":[],"limit":6},{"a":[0,3,11,19],"b":[20,16,11,6],"limit":48},{"a":[2,10,11,12],"b":[12,10,8,0],"limit":48}],[{"a":[5,5,1,1,7,7],"b":[6,2,8],"limit":24},{"a":[1,1,3,3,3,3],"b":[4,4,6,4],"limit":27},{"a":[],"b":[8,2],"limit":15},{"a":[3,3,5,5,1,1,7,7],"b":[],"limit":20},{"a":[1,1,5,5,9,9,3,3],"b":[8,4,6],"limit":32},{"a":[1,1],"b":[],"limit":5},{"a":[9,9,7,7,9,9,1,1,5,5],"b":[4,2,4],"limit":34},{"a":[1,1,9,9,9,9,3,3,3,3,3,3],"b":[],"limit":36}],[{"a":[14],"b":[9,15,22],"limit":32},{"a":[8],"b":[5,12,17],"limit":34},{"a":[4,8],"b":[9],"limit":25},{"a":[12],"b":[6],"limit":18},{"a":[10,4],"b":[8,15,20,29],"limit":44},{"a":[],"b":[],"limit":2},{"a":[14],"b":[5,13,19,27],"limit":41},{"a":[4,8,4],"b":[8],"limit":34}]]
+const plantOrders=[
+ ['Развилка','Направь чётные номера в порт А, нечётные в Б.','Выбери распределитель «Чётные». Пустые гнёзда пропускают груз.'],
+ ['Два калибра','А принимает номера меньше 5, Б — остальные.','Распределитель проверяет каждый ящик до обработки веток.'],
+ ['По очереди','Первый ящик направь в А, второй в Б, третий в А и так далее.','Переключай направление после каждого ящика.'],
+ ['Ремонт маркировки','Нули отправляй в А и заменяй единицей. Остальные в Б без изменений.','Проверь равенство нулю, затем используй +1 только сверху.'],
+ ['Двойная мощность','В А удвой чётные, в Б оставь нечётные как есть.','Удвоитель нужен лишь на одной ветке.'],
+ ['Два стандарта','Числа от 5 направь в А и вычти 1. Остальные направь в Б и прибавь 1.','Используй разные корректоры на двух ветках.'],
+ ['Отражатель','Чётные отправь в А в обратном порядке. Нечётные направь в Б в исходном порядке.','Буфер разворота ждёт всю партию.'],
+ ['Отбраковка','Распредели номера меньше 5 в А, остальные в Б. Убери нули из А.','Фильтр снимает только ящики с нулём.'],
+ ['Дубликаты','Попеременно направляй груз в А и Б. В Б выдай каждый ящик дважды подряд.','Копир создаёт две посылки, удвоитель меняет число.'],
+ ['Точная настройка','В А отправь чётные, прибавив 1 и затем удвоив. В Б вычти 1 из нечётных.','Проверь порядок устройств на ветке А.'],
+ ['Обратный отсчёт','Номера от 5 направь в А в обратном порядке. Остальные удвой и направь в Б.','Разворот и удвоение работают независимо.'],
+ ['Нарастающий итог','Для чётных в А и нечётных в Б выводи отдельные накопленные суммы.','У каждого сумматора своя память.'],
+ ['Пакеты','Подавай по очереди в А и Б. В каждом порту суммируй соседние пары. Последний одиночный ящик оставляй.','Упаковщик берёт два номера за раз.'],
+ ['Только изменения','Числа меньше 5 направь в А, прочие в Б. В обеих ветках сожми серии одинаковых соседей до одного ящика.','После развилки соседями могут стать ящики, стоявшие далеко друг от друга.'],
+ ['Вес заказа','А выдаёт сумму всех чётных, Б — всех нечётных. При отсутствии ящиков порт молчит.','Используй весы для всей партии, а не для каждой пары.'],
+ ['От чистого листа','В А удвой чётные без нулей. В Б продублируй каждый нечётный номер.','Снимай нули до удвоения, чтобы сэкономить энергию.'],
+ ['Хрупкий груз','А принимает номера от 5, суммирует их попарно и выдаёт пары в обратном порядке. Б выводит остальные без нулей.','Сначала закрой пары. Только потом разворачивай партию.'],
+ ['Зеркальный баланс','Распредели по очереди. В А накопи сумму справа налево, в Б выдай накопленные слева суммы в обратном порядке.','Размести одинаковые устройства в противоположной последовательности.'],
+ ['Экономный тираж','Чётные увеличь на 1 и скопируй каждый дважды в А. Нечётные уменьши на 1 и убери получившиеся нули в Б.','Копируй после изменения. Нули удаляй после уменьшения.'],
+ ['Две сборочные линии','А принимает числа меньше 5, удаляет нули, суммирует пары и удваивает результат. Б сжимает повторы остальных, разворачивает поток и выводит накопленные суммы.','На каждой ветке задействуй все три гнезда. Сначала сократи объём работы.']
+]
+const stationTypes={
+ '.':['—','Прямо',0,a=>a],
+ '+':['+1','Плюс один',1,a=>a.map(x=>x+1)],
+ '-':['−1','Минус один',1,a=>a.map(x=>x-1)],
+ d:['×2','Удвоить',1,a=>a.map(x=>x*2)],
+ f:['≠0','Без нулей',1,a=>a.filter(x=>x!==0)],
+ r:['⇄','Разворот',3,a=>a.slice().reverse()],
+ c:['×2 шт','Копир',3,a=>a.flatMap(x=>[x,x])],
+ a:['Σ+','Накопить',2,a=>{let s=0;return a.map(x=>s+=x)}],
+ p:['2→1','Пары',2,a=>a.flatMap((x,i)=>i%2?[]:[x+(a[i+1]??0)])],
+ u:['≠','Без серий',1,a=>a.filter((x,i)=>!i||x!==a[i-1])],
+ s:['Σ','Весы',2,a=>a.length?[a.reduce((x,y)=>x+y)]:[]]
+}
+const switches={'.':['Выбрать',()=>true],e:['Чётные',x=>x%2===0],l:['< 5',x=>x<5],h:['≥ 5',x=>x>=5],z:['= 0',x=>x===0],t:['По очереди',(_,i)=>i%2===0]}
+function routeBatch(code,src){
+ let a=[],b=[],frames=[],energy=0
+ function snap(unit,msg,load=[],branch=-1){
+  frames.push({a:a.slice(),b:b.slice(),energy,unit,msg,load,branch})
+ }
+ snap(-1,'Партия на входе')
+ src.forEach((v,j)=>{
+  let top=switches[code[0]][1](v,j)
+  ;(top?a:b).push(v);energy++
+  snap(0,'Ящик '+v+' → '+(top?'А':'Б'),[v],top?0:1)
+ })
+ for(let q=1;q<=3;q++){
+  for(let side=0;side<2;side++){
+   const k=q+side*3,op=stationTypes[code[k]],part=side?b:a
+   if(code[k]==='.'||!part.length)continue
+   energy+=op[2]*part.length
+   if(side)b=op[3](part);else a=op[3](part)
+   snap(k,(side?'Б':'А')+' · '+op[1]+' · +'+op[2]*part.length+' энергии',part,side)
+  }
+ }
+ snap(7,'Партия доставлена')
+ return {a,b,frames,energy}
+}
+const Workshop=(()=>{
+ const samples=[[4,7,0,3,6,9],[5,5,0,2,2,7,5],[1,1,1,9,3],[2,4,0,6],[9,0,5,4,1,7,8,2],[0],[8,6,8,5,3,5,0,4],[1,0,1,8,8,2,2,2]]
+ const fmt=a=>a.length?a.join(' · '):'—'
+ let n,code,selected,past,frame,frames,timer,order
+ const test=()=>+$('batch').value
+ const goal=()=>plantGoals[n][test()]
+ function pauseLine(){clearTimeout(timer);timer=null;$('goLine').textContent='▶ Пуск'}
+ function open(k){
+  n=k;index=k+140;db.current=index;db[index]??={code:[... '.......']}
+  code=record().code;order=plantOrders[n];selected=0;past=[];save();points()
+  $('chapter').textContent='04 · Инженерный цех / Заказ '+(k+1)+' из 20'
+  $('name').textContent=order[0];$('task').textContent=order[1]
+  $('batch').innerHTML=samples.map((_,j)=>'<option value="'+j+'">Партия '+(j+1)+' / 8</option>').join('')
+  resetLine();choose(0)
+ }
+ function resetLine(){
+  pauseLine();frame=0;frames=routeBatch(code,samples[test()]).frames
+  $('contract').innerHTML='';$('supply').textContent=fmt(samples[test()])
+  $('expectA').textContent=fmt(goal().a);$('expectB').textContent=fmt(goal().b)
+  paint()
+ }
+ function paint(){
+  const f=frames[frame]
+  $('yard').querySelectorAll('.cargo').forEach(el=>el.remove())
+  code.forEach((id,j)=>{
+   const node=$('unit'+j),type=j?stationTypes[id]:switches[id]
+   node.classList.toggle('filled',id!=='.');node.classList.toggle('running',f.unit===j)
+   node.textContent=j&&id==='.'?'+':type[0]
+   node.title=(j?type[1]:type[0])+(j?' · '+type[2]+' энергии за ящик':'')
+  })
+  $('actualA').textContent=fmt(f.a);$('actualB').textContent=fmt(f.b)
+  $('power').textContent='⚡ '+f.energy+' / '+goal().limit
+  $('power').className=f.energy>goal().limit?'fail':''
+  $('stationNote').textContent=frame===0?'Настрой развилку и устройства. Пустое гнездо пропускает груз.':f.msg
+  if(frame>0&&motion()){
+   const top=f.branch===0,yy=top?25:75,x=f.unit===0?10:21+(f.unit-1)%3*22
+   const cargo=document.createElement('span');cargo.className='cargo'
+   cargo.textContent=f.unit===7?'✓':f.unit===0?f.load[0]:f.load.length+'×'
+   $('yard').append(cargo)
+   cargo.animate(f.unit===7?[{left:'82%',top:'50%'},{left:'94%',top:'50%'}]:[{left:x+'%',top:(f.unit===0?50:yy)+'%'},{left:(x+11)+'%',top:yy+'%'},{left:(x+18)+'%',top:yy+'%',opacity:.2}],{duration:420/parseInt($('lineSpeed').value),fill:'forwards'}).onfinish=()=>cargo.remove()
+  }
+ }
+ function choose(j){
+  selected=j
+  code.forEach((_,k)=>$('unit'+k).classList.toggle('chosen',k===j))
+  $('socket').textContent=j?(j>3?'Б':'А')+((j-1)%3+1)+' · устройство':'Распределитель'
+  const choices=j?stationTypes:switches
+  $('equipment').innerHTML=Object.entries(choices).filter(([id])=>j||id!=='.').map(([id,t])=>'<button class="'+(id===code[j]?'picked':'')+'" onclick="Workshop.install(\''+id+'\')">'+(j?'<b>'+t[0]+'</b> '+t[1]+' <small>⚡'+t[2]+'</small>':t[0])+'</button>').join('')
+ }
+ function commit(next,remember=true){
+  if(remember)past.push(code)
+  code=record().code=next;save();resetLine();choose(selected)
+ }
+ function install(id){
+  const next=code.slice();next[selected]=id
+  commit(next)
+  if(selected===0&&n>=3)choose(1)
+ }
+ function exchange(a,b){
+  if(!a||!b||a===b)return
+  let next=code.slice();[next[a],next[b]]=[next[b],next[a]];selected=b;commit(next)
+ }
+ function check(){
+  pauseLine()
+  let bad=-1,cost=false,good=0
+  samples.forEach((src,j)=>{
+   const r=routeBatch(code,src),g=plantGoals[n][j],same=String(r.a)===String(g.a)&&String(r.b)===String(g.b)
+   if(same&&r.energy<=g.limit)good++
+   else if(bad<0){bad=j;cost=same}
+  })
+  const box=$('contract')
+  box.className=bad<0?'win':'fail'
+  if(bad<0){
+   record().won=true;save();points()
+   box.innerHTML='✓ Принято 8 из 8 партий. <button class="primary" onclick="'+(n<19?'load('+(index+1)+')':'levels()')+'">'+(n<19?'Следующий заказ →':'К уровням')+'</button>'
+  }else box.innerHTML='Принято '+good+' / 8. Партия '+(bad+1)+(cost?' превышает лимит энергии.':' не соответствует заказу.')+' <button onclick="Workshop.review('+bad+')">Показать</button>'
+ }
+ function go(auto=false,fast=false){
+  if(auto&&timer){pauseLine();return}
+  pauseLine()
+  if(code[0]==='.'){choose(0);$('stationNote').textContent='Сначала выбери условие на развилке.';return}
+  $('contract').innerHTML=''
+  if(frame===frames.length-1)frame=0
+  frame=fast?frames.length-1:frame+1;paint()
+  if(frame===frames.length-1)check()
+  else if(auto){$('goLine').textContent='Ⅱ Пауза';timer=setTimeout(()=>{timer=null;go(true)},560/parseInt($('lineSpeed').value))}
+ }
+ function guide(){
+  modal('Сборка линии','<p>Нажми на развилку. Подходящие ящики уйдут по верхней ветке А, остальные по нижней Б. «По очереди» чередует ветки начиная с А.</p><p>Нажми на любое из шести гнёзд и выбери устройство. Поток идёт слева направо. Поменяй модули местами перетягиванием. «Прямо» освобождает гнездо.</p><p>Распределитель тратит единицу энергии на ящик. Устройства берут указанную плату за каждый поступивший ящик. Сокращай поток до дорогих операций. Проверяются обе очереди и энергия на всех восьми партиях.</p><p>«Копир» повторяет каждый ящик дважды. «Без серий» оставляет первый из одинаковых соседей. «Пары» складывают по два, оставляя одинокий хвост. «Накопить» выдаёт текущую сумму после каждого ящика. «Весы» выдают одну общую сумму для непустой ветки.</p>')
+ }
+ function catalog(){
+  $('section').innerHTML='<h3>04 · Сборка линий</h3>'+plantOrders.map((m,j)=>'<button class="level '+(index===140+j?'primary':'')+'" onclick="load('+(140+j)+')">'+(j+1)+'. '+m[0]+'<span>'+(db[140+j]?.won?'✓':'')+'</span></button>').join('')+'<details '+(index>=20&&index<40?'open':'')+'><summary>Архив цеха · 20 заданий</summary>'+missions.slice(20).map((m,j)=>'<button class="level" onclick="load('+(20+j)+')">'+(j+1)+'. '+m[0]+'<span>'+(db[20+j]?.won?'✓':'')+'</span></button>').join('')+'</details>'
+ }
+ return {open,choose,install,exchange,resetLine,go,guide,catalog,pauseLine,review(j){$('batch').value=j;resetLine();frame=frames.length-1;paint()},undo(){if(past.length)commit(past.pop(),false)},back(){pauseLine();frame=Math.max(0,frame-1);$('contract').innerHTML='';paint()},clear(){commit([...'.......']);choose(0)},hint(){modal('Подсказка','<p>'+order[2]+'</p>')}}
+})()
+// Portal cranes work in the warehouse's 760 x 350 drawing coordinates.
+const Crane=(()=>{
+ const layer=document.createElementNS('http://www.w3.org/2000/svg','svg')
+ layer.id='cranes'
+ layer.setAttribute('viewBox','0 0 760 350')
+ layer.setAttribute('aria-hidden','true')
+ $('scene').append(layer)
+ layer.innerHTML='<path d="M0 10H760" stroke="#142d34" stroke-width="20"/><path d="M0 10H760" stroke="#8ba7a5" stroke-width="11"/><path d="M0 10H760" stroke="#395562" stroke-width="6" stroke-dasharray="6 9"/>'+['#ffac49','#53d2bc'].map((color,j)=>`
+ <g id="lift${j}" stroke="#162d36" stroke-linejoin="round">
+ <path class="piston" stroke-width="15"/><path class="rod" stroke="#a9c5c6" stroke-width="8"/>
+ <rect x="-32" y="0" width="64" height="23" rx="6" fill="${color}" stroke-width="4"/>
+ <circle cx="-20" cy="11" r="6" fill="#435960" stroke-width="3"/><circle cx="20" cy="11" r="6" fill="#435960" stroke-width="3"/>
+ <circle class="beacon" cy="11" r="5" fill="#fff4af" stroke-width="2"/>
+ <g class="claw" fill="${color}" stroke-width="4">
+ <g class="package"><rect x="-31" y="-30" width="62" height="60" rx="8" fill="#ffd47a"/><path d="M-25 -22H25" stroke="#ffedbd" stroke-width="6"/><text y="11" stroke="none" fill="#1e3437" text-anchor="middle" font-family="monospace" font-weight="bold" font-size="29"></text></g>
+ <path class="jawL"/><path class="jawR"/>
+ <rect x="-25" y="-51" width="50" height="23" rx="6"/><path d="M-15 -39h30" stroke-width="5"/>
+ <circle cx="-20" cy="-37" r="4" fill="#bcced0" stroke-width="2"/><circle cx="20" cy="-37" r="4" fill="#bcced0" stroke-width="2"/>
+ </g></g>`).join('')
+ const arms=[0,1].map(j=>{
+  const g=$('lift'+j),el=key=>g.querySelector('.'+key)
+  return {g,claw:el('claw'),rod:el('rod'),piston:el('piston'),jawL:el('jawL'),jawR:el('jawR'),pkg:el('package'),beacon:el('beacon'),home:j?720:38}
+ })
+ let request,finish
+ function place(arm,x,y,closed=0,val=null){
+  arm.g.setAttribute('transform','translate('+x+' 0)')
+  for(const p of [arm.rod,arm.piston])p.setAttribute('d','M0 21V'+(y-43))
+  arm.claw.setAttribute('transform','translate(0 '+y+')')
+  arm.pkg.style.display=val==null?'none':''
+  const spread=49-15*closed
+  for(let dir of [-1,1]){
+   const jaw=dir<0?arm.jawL:arm.jawR
+   jaw.setAttribute('d','M'+dir*18+' -39 L'+dir*spread+' -21 V10 l'+(-dir*9)+' 9 h'+(-dir*4)+' l'+(dir*4)+' -14 V-16 L'+dir*15+' -30 Z')
+  }
+ }
+ function rest(){
+  cancelAnimationFrame(request);finish?.();finish=null
+  arms.forEach(a=>{a.beacon.setAttribute('fill','#fff4af');place(a,a.home,65,.72)})
+ }
+ function launch(f,origin){
+  const put=f.op==='T',read='LFBU'.includes(f.op),bin=$('bins').children[f.cell]?.firstElementChild
+  const dest=f.op==='W'?null:put?bin:$('handBox')
+  const box=layer.getBoundingClientRect()
+  if(!box.width)return
+  const local=([x,y])=>[(x-box.left)*760/box.width,(y-box.top)*350/box.height]
+  const start=local(read?center(bin):origin),end=dest?local(center(dest)):[106,372]
+  const arm=arms[read?1:0],home=[arm.home,65],value=read?f.mem[f.cell]:put?f.mem[f.cell]:f.op==='W'?f.out.at(-1):f.hand
+  arm.pkg.querySelector('text').textContent=value
+  arm.beacon.setAttribute('fill','#8bff6f')
+  const copy=f.op==='R'?document.createElement('span'):null
+  if(copy){
+   copy.className='waitingBox';copy.textContent=value
+   copy.style.left=(100*start[0]/760)+'%';copy.style.top=(100*start[1]/350)+'%'
+   $('scene').append(copy)
+  }
+  if(dest)dest.style.opacity=0
+  finish=()=>{if(dest)dest.style.opacity='';copy?.remove()}
+  const transit=put||read?75:Math.min(start[1],end[1])-48
+  const path=[[0,home,0],[.12,[start[0],70],0],[.28,start,0],[.35,start,1],[.48,[start[0],transit],1],[.65,[end[0],transit],1],[.76,end,1],[.82,end,0],[.92,[end[0],70],0],[1,home,.72]]
+  const now=performance.now(),ms=1110/parseInt($('speed').value)
+  function animate(t){
+   const u=Math.max(0,(t-now)/ms)
+   if(u>=1){rest();return}
+   const k=path.findIndex(v=>v[0]>u)
+   const [t0,p0,z0]=path[k-1],[t1,p1,z1]=path[k]
+   const h=(u-t0)/(t1-t0),r=h*h*(3-2*h),mix=(a,b)=>a+(b-a)*r
+   if(u>=.35)copy?.remove()
+   if(u>=.79&&dest)dest.style.opacity=''
+   place(arm,mix(p0[0],p1[0]),mix(p0[1],p1[1]),mix(z0,z1),u>=.35&&u<.79?value:null)
+   request=requestAnimationFrame(animate)
+  }
+  request=requestAnimationFrame(animate)
+ }
+ rest()
+ return {rest,launch}
+})()
+// Reorder models through the same functions as keyboard-accessible arrow buttons.
+function sortable(container,selector,apply,grid=false){
+ let drag=null,block=false
+ const items=()=>[...container.querySelectorAll(selector)]
+ function locate(){
+  const {x,y,rows,from}=drag,rect=container.getBoundingClientRect()
+  rows.forEach(el=>el.classList.remove('beforeRow','afterRow','hoverSlot'))
+  drag.to=from
+  if(x<rect.left-24||x>rect.right+24||y<rect.top-36||y>rect.bottom+36)return
+  let nearest=Infinity
+  rows.forEach((row,k)=>{
+   const b=row.getBoundingClientRect()
+   const d=grid?Math.hypot(x-b.left-b.width/2,y-b.top-b.height/2):Math.abs(y-b.top-b.height/2)
+   if(d<nearest){nearest=d;drag.to=k}
+  })
+  if(drag.to!==from)rows[drag.to].classList.add(grid?'hoverSlot':drag.to<from?'beforeRow':'afterRow')
+ }
+ function scroll(){
+  if(!drag?.ghost)return
+  const r=container.getBoundingClientRect(),y=drag.y
+  if(!grid&&performance.now()-drag.started>270){
+   if(y<r.top+28)container.scrollTop-=8
+   if(y>r.bottom-28)container.scrollTop+=8
+   if(y<36&&container.scrollTop===0)window.scrollBy(0,-7)
+   if(y>innerHeight-36&&container.scrollTop+container.clientHeight>=container.scrollHeight-1)window.scrollBy(0,7)
+   locate()
+  }
+  drag.raf=requestAnimationFrame(scroll)
+ }
+ function end(cancel){
+  if(!drag)return
+  const {ghost,row,rows,from,to,id,raf}=drag
+  drag=null
+  if(container.hasPointerCapture(id))container.releasePointerCapture(id)
+  if(!ghost)return
+  cancelAnimationFrame(raf);ghost.remove()
+  rows.forEach(el=>el.classList.remove('beforeRow','afterRow','hoverSlot','moving'))
+  block=true;setTimeout(()=>block=false,80)
+  if(!cancel&&from!==to&&row.isConnected)apply(from,to)
+ }
+ container.addEventListener('pointerdown',e=>{
+  if(drag||!e.isPrimary||e.button!==0||e.target.closest('select,button:not(.expr):not(.unit)'))return
+  const row=e.target.closest(selector)
+  if(!row)return
+  const rows=items(),from=rows.indexOf(row)
+  if(rows.length<2)return
+  const b=row.getBoundingClientRect()
+  drag={id:e.pointerId,x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,dx:e.clientX-b.left,dy:e.clientY-b.top,rows,row,from,to:from}
+ })
+ window.addEventListener('pointermove',e=>{
+  if(!drag||drag.id!==e.pointerId)return
+  const d=drag
+  d.x=e.clientX;d.y=e.clientY
+  if(!d.ghost){
+   if(Math.hypot(d.x-d.sx,d.y-d.sy)<6)return
+   if(!d.row.isConnected){end(true);return}
+   pause();Lab.stop();Workshop.pauseLine()
+   container.setPointerCapture(e.pointerId)
+   d.started=performance.now()
+   const b=d.row.getBoundingClientRect()
+   d.ghost=d.row.cloneNode(true);d.ghost.removeAttribute('id')
+   d.ghost.querySelectorAll('[id]').forEach(el=>el.removeAttribute('id'))
+   d.ghost.classList.add('ghostCmd');d.ghost.style.width=b.width+'px';d.ghost.style.height=b.height+'px'
+   document.body.append(d.ghost);d.row.classList.add('moving')
+   scroll()
+  }
+  d.ghost.style.left=d.x-d.dx+'px';d.ghost.style.top=d.y-d.dy+'px'
+  locate()
+ })
+ window.addEventListener('pointerup',e=>{if(drag?.id===e.pointerId)end(false)})
+ window.addEventListener('pointercancel',e=>{if(drag?.id===e.pointerId)end(true)})
+ window.addEventListener('blur',()=>end(true))
+ window.addEventListener('keydown',e=>{if(e.key==='Escape')end(true)})
+ container.addEventListener('click',e=>{if(block){e.stopImmediatePropagation();e.preventDefault()}},true)
+}
+sortable($('list'),'.cmd',(a,b)=>atomic()?reorder(a,b-a):move(a,b-a))
+sortable($('labCode'),'.cmd',(a,b)=>Lab.move(a,b-a))
+for(let k=1;k<=6;k++){
+ const node=document.createElement('button')
+ node.className='unit socket'+(k>3?' lower':'');node.id='unit'+k
+ node.dataset.tag=(k>3?'Б':'А')+((k-1)%3+1)
+ node.setAttribute('aria-label','Гнездо '+node.dataset.tag)
+ node.style.setProperty('--x',33+(k-1)%3*22+'%')
+ node.style.setProperty('--y',k>3?'75%':'25%')
+ node.onclick=()=>Workshop.choose(k)
+ $('yard').append(node)
+}
+sortable($('yard'),'.socket',(a,b)=>Workshop.exchange(a+1,b+1),true)
+// END_WORK_JS
+load(location.hash==='#workshop'?(db.current>=140?db.current:140):location.hash==='#lab'?(db.current>=40&&db.current<140?db.current:40):db.current||0)
 </script></html>

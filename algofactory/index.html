@@ -88,13 +88,39 @@ dialog{color:inherit;width:min(560px,94%);padding:20px;max-height:88dvh;overflow
 .atomic .cmd{min-height:36px}
 @media(min-width:981px){.atomic .cmd{padding:2px 6px;margin-bottom:4px}.atomic .cmd .flat{padding:1px 5px}.atomic .palette .bar{padding:4px 0}.atomic #tools button{padding:4px}}
 @media(max-width:760px){.atomic #list{max-height:158px}.atomic .cmd button{min-width:24px}.atomic .cmd{gap:2px}}
+
+#rack{top:2%;left:42%;width:21%;height:37%;background:#355656;border:.5cqw solid #203638;border-bottom:1.2cqw solid #e8a55f;box-shadow:0 .45cqw #203638,inset 0 0 0 .4cqw #67837a}
+#rack:before{font-size:2cqw;padding:.3cqw;color:#ffebbe}
+#rack:after{content:'';position:absolute;left:8%;width:84%;bottom:-2.8cqw;height:1.4cqw;background:linear-gradient(135deg,#203638 10%,transparent 10% 90%,#203638 90%)}
+#scene #depot,#bins,.warehouse #factory{display:none}
+.warehouse #scene #depot{display:block}
+.warehouse #bins{position:absolute;display:grid;grid-template-columns:repeat(var(--cols),1fr);grid-template-rows:1fr 1fr;inset:10.8% 5% 11.6% 32.5%}
+.bin{position:relative;display:grid;place-items:center;border-inline:.32cqw solid #1e313a;padding-bottom:2.4cqw;background:linear-gradient(#14212d70,transparent 55%)}
+.bin span{position:absolute;bottom:.2cqw;z-index:1;font:bold 2.45cqw monospace;background:#ffe9bb;color:#243739;min-width:8cqw;text-align:center;border:.32cqw solid #1f3036;border-radius:.65cqw}
+.bin b{display:grid;place-items:center;background:linear-gradient(90deg,transparent 40%,#ffe4a8 40% 60%,transparent 60%) top/100% 2cqw no-repeat,#e9a754;color:#273437;border:.5cqw solid #192c31;border-radius:1cqw;width:11cqw;height:10.6cqw;font:bold 4.4cqw monospace;padding-top:.9cqw;box-shadow:inset 0 .6cqw #ffdb82,inset 0 -.8cqw #b56a40,0 .5cqw #172a32}
+.bin b:empty{border:.36cqw dashed #89a0a1;background:#21364370;box-shadow:none}
+.bin.selected{background:#ffbc434a}.bin.selected span{background:#ff8844}
+.bin.pointed span{background:#9affe0}.bin.pointed span:before{content:'i ▸ '}
+.warehouse #belt{inset:80% 73% 5% 2%;gap:6%;justify-content:center;align-items:end}
+.warehouse #belt .box{width:28%;font-size:15cqw;border-width:1.6cqw;box-shadow:inset 0 2cqw #ffe8ac,inset 0 -2cqw #ce8040}
+.warehouse #belt>b{font-size:2.4cqw;color:#fff4ce}
+.warehouse #handBox{left:10.5%;bottom:21.5%}
+#list.routed{padding-left:var(--gutter)}
+.routes{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
+.cmd.destination,.endMark.destination{background:#adf2d4;border-color:#096858}
+.endMark{border:2px dashed #778780;border-radius:8px;text-align:center;padding:4px;font-weight:bold}
+@media(max-width:980px){#list.routed .cmd{gap:2px;font-size:12px;padding:3px}#list.routed .cmd button{font-size:15px;min-width:18px}#list.routed .cmd select{max-width:70px;padding:1px}#list.routed .cmd small{min-width:14px}}
+@media(prefers-reduced-motion:no-preference){
+ .routes .flow{stroke-dasharray:6 6;animation:travel .5s linear infinite}
+ @keyframes travel{to{stroke-dashoffset:-24}}
+}
 </style>
 <header><nav><svg viewBox="0 0 50 46" fill="#ff8750"><path d="M22 6h5v10h-5z"/><circle cx="24.5" cy="6" r="5"/><rect y="14" width="49" height="31" rx="10"/><rect x="5" y="20" width="39" height="18" rx="8" fill="#173135"/><path stroke="#affece" stroke-width="5" stroke-linecap="round" d="M16 26v6m17-6v6"/></svg><b>Algo<span>Factory</span></b><span id="score"></span><button onclick="levels()">▦ Уровни</button><button onclick="help()">Помощь</button></nav></header>
 <main><div class="title"><div><small id="chapter"></small><h1 id="name"></h1><p id="task"></p></div><button onclick="hint()">Подсказка</button></div>
 <div class="grid"><div>
 <section class="panel"><div class="bar"><h2 id="station">Конвейер</h2><select id="test" aria-label="Тест" onchange="reset()"></select></div>
 <div id="scene">
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 278">
+<svg id="factory" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 278">
 <defs>
 <pattern id="window" width="73" height="54" patternUnits="userSpaceOnUse"><rect width="73" height="54" fill="#ffe7ad" stroke="#698b84" stroke-width="6"/><path d="M5 48L42 4h16L21 48" fill="#fff6d2" opacity=".6"/></pattern>
 <pattern id="wheel" width="42" height="40" patternUnits="userSpaceOnUse" y="219"><circle cx="21" cy="20" r="16" fill="#708781" stroke="#192e32" stroke-width="3"/><circle cx="21" cy="20" r="6" fill="#263e41"/></pattern>
@@ -110,7 +136,7 @@ dialog{color:inherit;width:min(560px,94%);padding:20px;max-height:88dvh;overflow
 <path d="M285 0v29M515 0v29"/><g id="lamp"><ellipse cx="285" cy="55" rx="20" ry="12" fill="#fff6be"/><path d="M244 55l20-27h42l20 27z" fill="#2f7269"/><rect x="272" y="18" width="26" height="11" rx="4" fill="#385555"/></g><use href="#lamp" x="230"/>
 <path d="M661 212v-81h99v81" fill="#6b9488"/><rect x="673" y="139" width="72" height="28" rx="6" fill="#314e4b"/><circle cx="688" cy="153" r="7" fill="#80f2b1"/><path d="M703 153h32M681 181h47m-47 10h47"/>
 <rect y="222" width="760" height="59" fill="#4a635f"/><rect x="104" y="215" width="680" height="49" rx="24" fill="#22383b"/><rect x="112" y="219" width="662" height="40" rx="20" fill="url(#wheel)"/>
-<g transform="rotate(-6 100 149)">
+<g id="bot" transform="rotate(-6 100 149)">
 <path d="M93 89V60" stroke-width="7"/><circle cx="93" cy="58" r="10" fill="#ff693d"/>
 <rect x="17" y="115" width="155" height="45" rx="12" fill="#526965"/>
 <rect x="50" y="179" width="91" height="67" rx="22" fill="#ed6333"/>
@@ -123,7 +149,33 @@ dialog{color:inherit;width:min(560px,94%);padding:20px;max-height:88dvh;overflow
 </g>
 <rect x="-7" y="221" width="199" height="71" rx="10" fill="#66837c"/><path fill="#22383b" d="M0 247h191v24H0z"/><path fill="url(#stripe)" stroke="none" d="M0 251h189v16H0z"/>
 <g id="paw" fill="#ff8e44"><rect x="18" y="207" width="50" height="26" rx="12"/><path d="M34 220v12m17-12v12"/></g><use href="#paw" x="104"/>
-</g></svg><div id="belt"></div><div id="rack" hidden><div id="heldBox"></div></div><div id="handBox" hidden></div></div>
+</g></svg>
+<svg id="depot" viewBox="0 0 760 350" aria-label="Склад с зоной приёмки и стеллажами">
+<defs>
+ <pattern id="bricks" width="104" height="48" patternUnits="userSpaceOnUse"><rect width="104" height="48" fill="#af7460"/><path d="M0 0H104M0 24H104M52 0V24M0 24V48" fill="none" stroke="#d89e78" stroke-width="4"/></pattern>
+ <pattern id="shutter" width="178" height="18" patternUnits="userSpaceOnUse"><rect width="178" height="18" fill="#729397"/><path d="M0 2H178" stroke="#9ab4ab" stroke-width="4"/><path d="M0 16H178" stroke="#486369" stroke-width="4"/></pattern>
+ <g id="beam" stroke="#242f38" stroke-width="4"><rect width="520" height="17" rx="3" fill="#ed8840"/><path d="M4 4H516" stroke="#ffc669"/><path d="M10 9h6m488 0h6"/></g>
+ <g id="upright" stroke="#202f36" stroke-width="4"><rect width="22" height="306" rx="3" fill="#577982"/><path d="M11 8V290" stroke-dasharray="7 12" stroke-width="6"/><rect x="-5" y="291" width="32" height="15" rx="2" fill="#335057"/></g>
+</defs>
+<rect width="760" height="350" fill="url(#bricks)"/>
+<path d="M0 266H760V350H0" fill="#89877b"/><path d="M0 315H760M55 350L154 266M605 266L714 350" stroke="#6b6d67" stroke-width="4"/>
+<g stroke="#24373c" stroke-width="4" stroke-linejoin="round">
+<rect x="14" y="58" width="192" height="221" fill="#3c545b" rx="6"/><rect x="26" y="76" width="168" height="190" fill="url(#shutter)"/>
+<rect x="20" y="13" width="180" height="39" rx="6" fill="#ffe5aa"/>
+<text x="110" y="40" font-family="Arial" font-weight="900" font-size="21" fill="#26373a" stroke="none" text-anchor="middle" letter-spacing="2">ПРИЁМКА</text>
+<rect x="27" y="60" width="165" height="13" rx="5" fill="#ffefae"/>
+<ellipse cx="113" cy="279" rx="108" ry="15" fill="#505550" stroke="none"/>
+<g transform="translate(15 18)"><use href="#bot"/><rect x="3" y="217" width="181" height="46" rx="13" fill="#eb9340"/><path d="M10 242H176" stroke="#303e40" stroke-width="15"/>
+<circle cx="37" cy="253" r="15" fill="#456066"/><circle cx="151" cy="253" r="15" fill="#456066"/>
+<use href="#paw"/><use href="#paw" x="104"/></g>
+<rect x="16" y="331" width="188" height="14" rx="3" fill="#e1ae67"/><path d="M36 335v8m75-8v8m74-8v8" stroke-width="13"/>
+<rect x="235" y="24" width="500" height="285" fill="#304651"/>
+<path d="M244 35L726 302M244 302L726 35" stroke="#4b6670" stroke-width="12"/>
+<use href="#upright" x="226" y="18"/><use href="#upright" x="722" y="18"/>
+<use href="#beam" x="225" y="22"/><use href="#beam" x="225" y="158"/><use href="#beam" x="225" y="294"/>
+<path d="M244 337H735" stroke="#ffda77" stroke-dasharray="29 15" stroke-width="6"/>
+</g></svg>
+<div id="bins"></div><div id="belt"></div><div id="rack" hidden><div id="heldBox"></div></div><div id="handBox" hidden></div></div>
 <div id="debug" hidden></div><div class="bar"><span class="label">Нужно получить</span><div id="goal"></div></div><div id="info" aria-live="polite"></div></section>
 <div class="palette"><div class="bar"><h2 id="commands">Операции</h2><button class="flat" onclick="manual()">Как работают блоки ↗</button></div><div id="tools"></div></div>
 </div>
@@ -294,12 +346,12 @@ function execute(source,emit,code,initial,limit,watch){
  let hand=null,held=null,i=0,pc=0,cost=0,error='',done=false
  while(pc<code.length&&!done&&!error){
   const line=pc++, [op,arg]=code[line].split(':'), addr=arg==='i'?i:Number(arg)
-  let msg=commands[op][1],cell=-1
+  let msg=commands[op][1],cell=-1,branch=null
   cost++
   if('WZNPASIDTBUFH'.includes(op)&&hand===null)error='Руки пусты. Сначала возьми ящик.'
   else if(jumps.includes(op)){
    let yes=op==='J'||op==='Z'&&hand===0||op==='N'&&hand<0||op==='E'&&source.empty()
-   if(yes)pc=Number(arg)-1
+   if(yes)pc=branch=Number(arg)-1
    msg+=(yes?' → '+(pc===code.length?'конец':'строка '+arg):' · нет, идём дальше')
   }else if(addressed.includes(op)||op==='F'){
    cell=op==='F'?hand:addr
@@ -327,7 +379,7 @@ function execute(source,emit,code,initial,limit,watch){
   }
   if(hand!==null&&!Number.isSafeInteger(hand))error='Слишком большое число.'
   if(cost>limit)error='Лимит шагов исчерпан. Проверь переходы и длину цикла.'
-  watch({pc:line,cost,msg:error||msg,hand,held,i,mem:mem?.slice(),cell})
+  watch({pc:line,branch,op,error,done,cost,msg:error||msg,hand,held,i,mem:mem?.slice(),cell})
  }
  if(!error&&!source.empty())error='На входе остались ящики. Проверь цикл.'
  return {cost,error}
@@ -390,7 +442,7 @@ function display(a){return a.length?a.join(', '):'пусто'}
 function show(a,msg,cost=0,marks=[],active=-1,done=false){
  let old=[...$('belt').children].map(el=>[el.innerText,el.getBoundingClientRect().left])
  $('belt').innerHTML=a.map((v,j)=>'<div class="box '+(marks.includes(j)?'hot':done?'done':'')+'">'+v+'</div>').join('')||'<b>Пусто</b>'
- if(!matchMedia('(prefers-reduced-motion: reduce)').matches)for(let el of $('belt').children){
+ if(motion())for(let el of $('belt').children){
   let j=old.findIndex(([v])=>v===el.innerText)
   if(j>=0){let dx=old.splice(j,1)[0][1]-el.getBoundingClientRect().left
    if(dx)el.animate([{translate:dx+'px 0'},{translate:'0px 0'}],{duration:270/parseInt($('speed').value),easing:'ease-out'})}
@@ -400,7 +452,7 @@ function show(a,msg,cost=0,marks=[],active=-1,done=false){
 }
 function pause(){clearTimeout(timer);timer=null;$('play').textContent='▶ Пуск'}
 function reset(){
- pause();trace=null;pos=0;$('result').innerHTML=''
+ pause();$('scene').querySelectorAll('.parcel,.spark').forEach(el=>el.remove());trace=null;pos=0;$('result').innerHTML=''
  $('goal').innerHTML=mission[3](input()).map(n=>'<span class="chip">'+n+'</span>').join('')||'Пустая лента'
  if(atomic())return stateView()
  show(input(),program.length?'«Пуск» проверит все тесты. «Шаг» покажет одно действие.':index===20?'Начни с блока «Чётные» внизу, затем нажми «Пуск».':'Собери программу из блоков и нажми «Пуск».')
@@ -429,6 +481,7 @@ function finish(t){
  if(!atomic())show(t.a,t.error||'Результат · '+display(t.a)+'  /  '+(current.ok?'порядок верный':'сравни с целью'),t.cost,[],-1,current.ok)
  let key=program.join(atomic()?',':'');runHistory=record().runs=[key,...runHistory.filter(s=>s!==key)].slice(0,8)
  if(win){record().won=true;points()}save()
+ celebrate(win)
  let r=$('result');r.className=win?'win':'fail'
  let b=runs[bad]
  r.innerHTML=(win?'✓ Уровень пройден! ':'')+'Тесты '+correct+' / '+tests.length+' · максимум '+max+' из '+mission[4]+
@@ -466,7 +519,11 @@ function configure(){
  $('debug').hidden=!atomic()
  $('back').hidden=!atomic()
  $('commands').textContent=atomic()?'Команды':'Операции'
- $('rack').hidden=index>=10||!mission[2].includes('P')
+ $('rack').hidden=index>=10
+ $('rack').style.pointerEvents='auto'
+ $('rack').title=mission[2].includes('P')?'Полка на один ящик':'Команда «Отложить» откроется в задании 6'
+ document.body.classList.toggle('warehouse',index>=10&&atomic())
+ $('list').classList.remove('routed')
  $('handBox').hidden=!atomic()
  if(!atomic())return
  $('chapter').textContent=(index<10?'01 · Поток':'02 · Массивы')+' / Задание '+(index%10+1)+' из 10'
@@ -488,6 +545,40 @@ function reorder(j,d){
   return k+':'+(target===program.length?order.length+1:!d&&target===j?j+1:order.indexOf(target)+1)
  }))
 }
+function drawRoutes(active,branch){
+ const list=$('list')
+ list.querySelector('.routes')?.remove()
+ list.querySelector('.destination')?.classList.remove('destination')
+ const links=[]
+ program.forEach((token,j)=>{
+  if(jumps.includes(token[0]))links.push({j,target:Number(token.split(':')[1])-1})
+ })
+ list.classList.toggle('routed',links.length>0)
+ if(!links.length)return
+ const g=Math.min(innerWidth<981?37:59,24+6*links.length)
+ list.style.setProperty('--gutter',g+'px')
+ if(links.some(l=>l.target===program.length)&&!list.querySelector('.endMark'))list.insertAdjacentHTML('beforeend','<div class="endMark">Конец</div>')
+ const rows=list.children
+ if(branch!=null)rows[branch]?.classList.add('destination')
+ const middle=n=>rows[n].offsetTop+rows[n].offsetHeight/2
+ const h=list.scrollHeight
+ let paths=''
+ links.forEach(({j,target},n)=>{
+  const y=middle(j)+6,z=middle(target)-6,x=g-1,via=5+((g-18)*n/Math.max(1,links.length-1))
+  const on=active===j&&branch===target
+  const color=on?'#05785e':active===j?'#ac7556':['#7950b4','#326dba','#a64b77','#447b82'][n%4]
+  const line='M'+x+' '+y+' H'+via+' V'+z+' H'+(x-5)
+  const shape='<g fill="'+color+'"><circle cx="'+(x-2)+'" cy="'+y+'" r="3"/><path d="'+line+'" stroke="'+color+'" stroke-width="'+(on?4:2.3)+'" fill="none" stroke-linejoin="round"/>'+(on?'<path class="flow" d="'+line+'" stroke="#abffe0" stroke-width="2" fill="none"/>':'')+'<path d="M'+x+' '+z+' l-9 -5 v10Z"/></g>'
+  paths=on?paths+shape:shape+paths
+ })
+ list.insertAdjacentHTML('beforeend','<svg class="routes" width="'+g+'" height="'+h+'" aria-hidden="true">'+paths+'</svg>')
+}
+new ResizeObserver(()=>{
+ if(atomic()&&program?.length){
+  const f=trace?.frames[pos-1]
+  drawRoutes(f?.pc,f?.branch)
+ }
+}).observe($('list'))
 function renderCode(active){
  let list=$('list'),old=list.scrollTop
  list.innerHTML=program.map((token,j)=>{
@@ -495,33 +586,88 @@ function renderCode(active){
   if(!jump&&options&&mission[2].includes('V'))options.push('i')
   let select=arg?'<select aria-label="'+(jump?'Строка перехода':'Адрес')+'" onchange="changeArg('+j+',this.value)">'+options.map(v=>'<option value="'+v+'" '+(String(v)===arg?'selected':'')+'>'+(jump?'→ '+(v>program.length?'конец':v):'['+v+']')+'</option>').join('')+'</select>':''
   return '<div class="cmd '+(j===active?'active':'')+'"><small>'+(j+1)+'</small>'+badge(k)+'<strong>'+commands[k][1]+'</strong>'+select+[-1,1,0].map((d,l)=>'<button class="flat" aria-label="'+['Выше','Ниже','Удалить'][l]+'" onclick="reorder('+j+','+d+')" '+(j+d<0||j+d>=program.length?'disabled':'')+'>'+['↑','↓','×'][l]+'</button>').join('')+'</div>'
- }).join('')||'<div class="empty"><b>Собери программу</b>Нажимай на команды под конвейером. Робот начнёт с первой строки.</div>'
+ }).join('')||'<div class="empty"><b>Собери программу</b>Нажимай на кнопки в разделе «Команды». Робот начнёт с первой строки.</div>'
+ const branch=trace?.frames[pos-1]?.branch
+ drawRoutes(active,branch)
  list.scrollTop=old
- const row=list.children[active]
+ const row=list.children[branch??active]
  if(row&&row.offsetTop<list.scrollTop)list.scrollTop=row.offsetTop
  if(row&&row.offsetTop+row.offsetHeight>list.scrollTop+list.clientHeight)list.scrollTop=row.offsetTop+row.offsetHeight-list.clientHeight
 }
-function stateView(f={cursor:0,mem:mission[7],i:0,out:[],cost:0,pc:-1}){
- let a=input().slice(f.cursor,f.cursor+6),left=input().length-f.cursor
+const motion=()=>!matchMedia('(prefers-reduced-motion: reduce)').matches
+function duration(){return 435/parseInt($('speed').value)}
+function center(el){
+ if(!el)return null
+ const r=el.getBoundingClientRect()
+ return [r.left+r.width/2,r.top+r.height/2]
+}
+function sceneMotion(f,origin){
+ const scene=$('scene'),hand=$('handBox'),shelf=$('heldBox'),bin=$('bins').children[f.cell]?.firstElementChild
+ if(!motion()||!f.op||f.done||f.error)return
+ const ms=duration(),op=f.op
+ let dest=hand,value=f.hand
+ if(op==='W'){dest=document.querySelector('.exit');value=f.out.at(-1)}
+ if(op==='P'){dest=shelf;value=f.held}
+ if(op==='T')dest=bin
+ if('GLFBU'.includes(op))origin=center(op==='G'?shelf:bin)
+ if('AS'.includes(op))origin=center(shelf)
+ if('ID'.includes(op))hand.animate([{scale:1},{scale:1.26,rotate:'8deg'},{scale:1}],ms)
+ if(!origin||!dest||value==null)return
+ const end=center(dest),r=scene.getBoundingClientRect()
+ if(op==='W'){end[0]=r.left+r.width*.16;end[1]=r.bottom}
+ const size=r.width*.083
+ const dx=origin[0]-end[0],dy=origin[1]-end[1]
+ const transfer=document.createElement('div')
+ transfer.className='parcel'
+ transfer.textContent=op==='B'||op==='U'?f.mem[f.cell]:'AS'.includes(op)?f.held:value
+ transfer.style.cssText='position:absolute;pointer-events:none;z-index:4;text-align:center;background:#ffca66;border:.46cqw solid #253839;border-radius:1cqw;box-shadow:inset 0 .7cqw #ffe4a0,0 .6cqw #142f3950;font:bold 3.6cqw/7.4cqw monospace;width:8.3cqw;height:8.3cqw;left:'+(end[0]-r.left-size/2)+'px;top:'+(end[1]-r.top-size/2)+'px'
+ scene.append(transfer)
+ if(op!=='W')dest.animate([{opacity:0},{opacity:0,offset:.72},{opacity:1}],ms)
+ const flight=transfer.animate([{translate:dx+'px '+dy+'px'},{translate:dx*.5+'px '+(dy*.5-r.width*.05)+'px',rotate:'-10deg',scale:1.13},{translate:'0px 0px',opacity:op==='W'?0:1}],{duration:ms,easing:'ease-in-out'})
+ flight.onfinish=()=>transfer.remove()
+ const robot=$('bot')
+ robot.animate([{translate:'0 0'},{translate:'4px -6px'},{translate:'0 0'}],ms)
+ if(op==='W')dest.animate([{color:'#fff'},{color:'#ffcb71'},{color:'#aff2c8'}],ms+100)
+}
+function celebrate(win){
+ if(!motion())return
+ if(!win){$('info').animate([0,-6,5,-4,3,0].map(x=>({translate:x+'px 0'})),330);return}
+ for(let j=0;j<20;j++){
+  const p=document.createElement('div')
+  p.className='spark'
+  p.style.cssText='position:absolute;z-index:6;left:13%;top:48%;width:1.3cqw;height:2.2cqw;pointer-events:none;background:'+['#ff7839','#ffc747','#65ffbd','#fff6c1'][j%4]
+  $('scene').append(p)
+  let dx=(j*37%85)-13
+  p.animate([{translate:'0 0'},{translate:dx*.55+'cqw -'+(8+j%9)+'cqw',rotate:'210deg',offset:.4},{translate:dx+'cqw 24cqw',rotate:'555deg',opacity:0}],{duration:850+j*18,easing:'ease-out'}).onfinish=()=>p.remove()
+ }
+}
+function stateView(f={cursor:0,mem:mission[7],i:0,out:[],cost:0,pc:-1},animate=true){
+ $('scene').querySelectorAll('.parcel,.spark').forEach(el=>el.remove())
+ for(const id of ['heldBox','handBox'])$(id).getAnimations().forEach(a=>a.cancel())
+ const origin=f.op==='R'?center($('belt').firstElementChild):'WPT'.includes(f.op)?center($('handBox')):null
+ if(f.mem){
+  $('bins').style.setProperty('--cols',Math.ceil(f.mem.length/2))
+  $('bins').innerHTML=f.mem.map((x,j)=>'<div class="bin '+(j===f.cell?'selected ':'')+(mission[2].includes('V')&&j===f.i?'pointed':'')+'"><b style="font-size:'+Math.min(4.4,14/String(x??'').length)+'cqw">'+(x??'')+'</b><span>['+j+']</span></div>').join('')
+ }
+ let a=input().slice(f.cursor,f.cursor+(f.mem?3:6)),left=input().length-f.cursor
  show(a,f.msg||(index===0?'Добавь «Взять» и «Отправить», затем нажми «Пуск».':'Собери программу. «Шаг» выполнит одну команду.'),f.cost,[],f.pc)
  for(const [id,value] of [['handBox',f.hand],['heldBox',f.held]]){
-  const el=$(id),before=el.textContent
+  const el=$(id)
   el.textContent=value??''
   el.style.fontSize=Math.min(4,11/Math.max(1,el.textContent.length))+'cqw'
-  if(before!==el.textContent&&value!=null&&!matchMedia('(prefers-reduced-motion: reduce)').matches)
-   el.animate([{translate:id==='handBox'?'6cqw -3cqw':'-8cqw 4cqw',opacity:.25},{translate:'0 0',opacity:1}],{duration:225/Math.sqrt(parseInt($('speed').value))})
  }
  $('station').textContent=(index<10?'Конвейер':'Склад')+' · вход '+left
  const slot=(label,v,on=false)=>'<div class="slot '+(on?'lit':'')+'"><small>'+label+'</small><b>'+(v??'—')+'</b></div>'
  $('debug').innerHTML='<div class="slots">'+slot('Руки',f.hand,true)+(f.mem?(mission[2].includes('V')?slot('i',f.i):'')+f.mem.map((x,j)=>slot('['+j+']',x,j===f.cell)).join(''):slot('Полка',f.held))+'</div><div class="exit"><small>Выход</small> '+(f.out.length?f.out.join(' · '):'—')+'</div>'
  $('back').disabled=pos===0
+ if(animate)sceneMotion(f,origin)
 }
 function previous(){
  pause()
- if(trace&&pos>0){pos--;$('result').innerHTML='';stateView(trace.frames[pos-1])}
+ if(trace&&pos>0){pos--;$('result').innerHTML='';stateView(trace.frames[pos-1],false)}
 }
 function machineHelp(){
- modal('Как работает робот','<p>Вход движется справа налево. На ленте видны ближайшие шесть ящиков. «Взять» снимает крайний левый ящик, заменяя число в руках. Пустой вход при чтении завершает программу. «Отправить» освобождает руки.</p><p>'+(index<10?'На полку помещается один ящик. «Отложить» освобождает руки. «Вернуть» освобождает полку и заменяет число в руках.':'На складе выбери адрес прямо в строке команды. Запись и чтение копируют число. Знак «—» означает пустую ячейку, 0 — число. Начальные значения восстанавливаются для каждого теста.')+'</p><p>Число после стрелки — номер следующей строки при переходе. «Конец» указывает на строку за программой. При добавлении команды она занимает эту строку. Ложное условие ведёт к следующей команде.</p><p>Каждая выполненная команда стоит один шаг, включая переходы и чтение с пустой ленты. Пройди все тесты в пределах лимита. Стрелка назад позволяет повторить шаг.</p><button onclick="manual()">Справочник команд</button>')
+ modal('Как работает робот','<p>Первый ящик находится слева. На конвейере видны до шести ящиков, в зоне приёмки склада — до трёх. «Взять» снимает крайний левый ящик, заменяя число в руках. Пустой вход при чтении завершает программу. «Отправить» освобождает руки.</p><p>'+(index<10?'На полку помещается один ящик. Работа с полкой открывается в шестом задании. «Отложить» освобождает руки. «Вернуть» освобождает полку и заменяет число в руках.':'На складе выбери адрес прямо в строке команды. Запись и чтение копируют число. Знак «—» означает пустую ячейку, 0 — число. Начальные значения восстанавливаются для каждого теста.')+'</p><p>Линия слева соединяет команду перехода с её целью. При выполнении перехода линия и цель подсвечиваются зелёным. Число после стрелки — номер следующей строки при переходе. «Конец» указывает на строку за программой. При добавлении команды она занимает эту строку. Ложное условие ведёт к следующей команде.</p><p>Каждая выполненная команда стоит один шаг, включая переходы и чтение с пустой ленты. Пройди все тесты в пределах лимита. Стрелка назад позволяет повторить шаг.</p><button onclick="manual()">Справочник команд</button>')
 }
 function catalog(){
  modal('Уровни · '+$('score').textContent,'<div class="tabs">'+['Конвейер','Склад','Лаборатория'].map((s,j)=>'<button onclick="sectionTab('+j*10+')">'+s+'</button>').join('')+'</div><div id="section"></div>')
